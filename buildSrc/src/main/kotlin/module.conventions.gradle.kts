@@ -31,18 +31,18 @@ plugins {
 
 val overrunglModule = extensions.create<OverrunGLModuleExtension>("overrunglModule")
 
-val projGroupId = rootProject.providers.gradleProperty("projGroupId").get()
-val projName = rootProject.providers.gradleProperty("projName").get()
-val projVersion = rootProject.providers.gradleProperty("projVersion").get()
+val projGroupId = providers.gradleProperty("projGroupId").get()
+val projName = providers.gradleProperty("projName").get()
+val projVersion = providers.gradleProperty("projVersion").get()
 
-val jdkVersion = rootProject.providers.gradleProperty("jdkVersion").get()
-val jdkEnablePreview = rootProject.providers.gradleProperty("jdkEnablePreview").get()
+val jdkVersion = providers.gradleProperty("jdkVersion").get()
+val jdkEnablePreview = providers.gradleProperty("jdkEnablePreview").get()
 
 val targetJavaVersion = jdkVersion.toInt()
 
-val graalvmVersion = rootProject.providers.gradleProperty("graalvmVersion").get()
-val jspecifyVersion = rootProject.providers.gradleProperty("jspecifyVersion").get()
-val junitVersion = rootProject.providers.gradleProperty("junitVersion").get()
+val graalvmVersion = providers.gradleProperty("graalvmVersion").get()
+val jspecifyVersion = providers.gradleProperty("jspecifyVersion").get()
+val junitVersion = providers.gradleProperty("junitVersion").get()
 
 group = projGroupId
 version = projVersion
@@ -61,14 +61,14 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.withType<JavaCompile> {
+tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     if (jdkEnablePreview.toBoolean()) options.compilerArgs.add("--enable-preview")
     options.release.set(targetJavaVersion)
     options.javaModuleVersion.set(projVersion)
 }
 
-tasks.withType<Test> {
+tasks.withType<Test>().configureEach {
     if (jdkEnablePreview.toBoolean()) jvmArgs("--enable-preview")
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     useJUnitPlatform()

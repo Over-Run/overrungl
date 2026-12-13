@@ -31,6 +31,10 @@ pluginManagement {
     }
 }
 
+plugins {
+    id("io.github.ben-manes.versions") version "0.67.0"
+}
+
 val projName = settings.providers.gradleProperty("projName").get()
 
 rootProject.name = projName

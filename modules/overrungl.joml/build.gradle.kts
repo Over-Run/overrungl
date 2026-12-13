@@ -8,7 +8,7 @@ overrunglModule {
     publishInfo = Artifact.JOML
 }
 
-val jomlVersion = rootProject.providers.gradleProperty("jomlVersion").get()
+val jomlVersion = providers.gradleProperty("jomlVersion").get()
 
 dependencies {
     api("org.joml:joml:$jomlVersion")

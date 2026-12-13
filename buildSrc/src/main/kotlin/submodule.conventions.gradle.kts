@@ -18,8 +18,8 @@ plugins {
     `java-library`
 }
 
-val projVersion = rootProject.providers.gradleProperty("projVersion").get()
-val lwjglVersion = rootProject.providers.gradleProperty("lwjglVersion").get()
+val projVersion = providers.gradleProperty("projVersion").get()
+val lwjglVersion = providers.gradleProperty("lwjglVersion").get()
 val lwjglNatives = rootProject.ext["lwjglNatives"]
 
 dependencies {

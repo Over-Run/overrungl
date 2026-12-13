@@ -21,12 +21,12 @@ plugins {
     java
 }
 
-val overrunPlatformVersion = rootProject.providers.gradleProperty("overrunPlatformVersion").get()
-val graalvmVersion = rootProject.providers.gradleProperty("graalvmVersion").get()
-val jomlVersion = rootProject.providers.gradleProperty("jomlVersion").get()
-val jspecifyVersion = rootProject.providers.gradleProperty("jspecifyVersion").get()
+val overrunPlatformVersion = providers.gradleProperty("overrunPlatformVersion").get()
+val graalvmVersion = providers.gradleProperty("graalvmVersion").get()
+val jomlVersion = providers.gradleProperty("jomlVersion").get()
+val jspecifyVersion = providers.gradleProperty("jspecifyVersion").get()
 
-val jdkVersion = rootProject.providers.gradleProperty("jdkVersion").get()
+val jdkVersion = providers.gradleProperty("jdkVersion").get()
 val targetJavaVersion = jdkVersion.toInt()
 
 val projectsToDoc = Artifact.entries.map { rootProject.project(it.subprojectName) }

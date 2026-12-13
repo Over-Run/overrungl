@@ -6,12 +6,12 @@ plugins {
     `maven-publish`
 }
 
-val projGroupId = rootProject.providers.gradleProperty("projGroupId").get()
-val projVersion = rootProject.providers.gradleProperty("projVersion").get()
+val projGroupId = providers.gradleProperty("projGroupId").get()
+val projVersion = providers.gradleProperty("projVersion").get()
 
-val jdkVersion = rootProject.providers.gradleProperty("jdkVersion").get()
-val jdkEnablePreview = rootProject.providers.gradleProperty("jdkEnablePreview").get()
-val jdkEarlyAccessDoc = rootProject.providers.gradleProperty("jdkEarlyAccessDoc").orNull
+val jdkVersion = providers.gradleProperty("jdkVersion").get()
+val jdkEnablePreview = providers.gradleProperty("jdkEnablePreview").get()
+val jdkEarlyAccessDoc = providers.gradleProperty("jdkEarlyAccessDoc").orNull
 
 val targetJavaVersion = jdkVersion.toInt()
 
@@ -19,7 +19,7 @@ group = projGroupId
 version = projVersion
 
 allprojects {
-    tasks.withType<Javadoc> {
+    tasks.withType<Javadoc>().configureEach {
         options {
             if (this is CoreJavadocOptions) {
                 if (jdkEnablePreview.toBoolean()) {

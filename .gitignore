@@ -20,6 +20,7 @@ build/
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
+!.idea/copyright/
 
 ### Eclipse ###
 .apt_generated

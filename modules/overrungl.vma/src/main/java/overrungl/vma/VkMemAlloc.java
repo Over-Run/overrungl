@@ -487,14 +487,6 @@ public final class VkMemAlloc {
         return Vma.nvmaCreateBuffer(allocator.address(), pBufferCreateInfo.address(), pAllocationCreateInfo.address(), pBuffer.address(), pAllocation.address(), pAllocationInfo.address());
     }
 
-    /// Invokes `vmaCreateBufferWithAlignment`.
-    /// ```
-    /// (int) VkResult vmaCreateBufferWithAlignment((struct VmaAllocator *) VmaAllocator allocator, const VkBufferCreateInfo* pBufferCreateInfo, const VmaAllocationCreateInfo* pAllocationCreateInfo, (uint64_t) VkDeviceSize minAlignment, VkBuffer* pBuffer, VmaAllocation* pAllocation, VmaAllocationInfo* pAllocationInfo);
-    /// ```
-    public static int vmaCreateBufferWithAlignment(@NonNull MemorySegment allocator, @NonNull MemorySegment pBufferCreateInfo, @NonNull MemorySegment pAllocationCreateInfo, long minAlignment, @NonNull MemorySegment pBuffer, @NonNull MemorySegment pAllocation, @NonNull MemorySegment pAllocationInfo) {
-        return Vma.nvmaCreateBufferWithAlignment(allocator.address(), pBufferCreateInfo.address(), pAllocationCreateInfo.address(), minAlignment, pBuffer.address(), pAllocation.address(), pAllocationInfo.address());
-    }
-
     /// Invokes `vmaCreateAliasingBuffer`.
     /// ```
     /// (int) VkResult vmaCreateAliasingBuffer((struct VmaAllocator *) VmaAllocator allocator, (struct VmaAllocation *) VmaAllocation allocation, const VkBufferCreateInfo* pBufferCreateInfo, VkBuffer* pBuffer);

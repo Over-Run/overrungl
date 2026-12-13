@@ -23,7 +23,7 @@
  */
 
 plugins {
-    id("me.champeau.jmh") version "0.7.3"
+    id("me.champeau.jmh") version "0.7.4"
     id("module.conventions")
     id("submodule.conventions")
 }
@@ -40,12 +40,16 @@ val lwjglNatives = rootProject.ext["lwjglNatives"]
 dependencies {
     Artifact.entries.forEach { artifact ->
         implementation(project(artifact.subprojectName))
-        runtimeOnly(project.project(artifact.subprojectName).overrunglModule.lwjglArtifactName.map {
-            if (it == "lwjgl-vulkan" && lwjglNatives != "natives-macos" && lwjglNatives != "natives-macos-arm64") {
-                return@map null
-            }
-            "org.lwjgl:$it:$lwjglVersion:$lwjglNatives"
-        })
+        runtimeOnly("org.lwjgl:lwjgl::$lwjglNatives")
+        runtimeOnly("org.lwjgl:lwjgl-glfw::$lwjglNatives")
+        runtimeOnly("org.lwjgl:lwjgl-nfd::$lwjglNatives")
+        runtimeOnly("org.lwjgl:lwjgl-openal::$lwjglNatives")
+        runtimeOnly("org.lwjgl:lwjgl-shaderc::$lwjglNatives")
+        runtimeOnly("org.lwjgl:lwjgl-stb::$lwjglNatives")
+        runtimeOnly("org.lwjgl:lwjgl-tinyfd::$lwjglNatives")
+        runtimeOnly("org.lwjgl:lwjgl-vma::$lwjglNatives")
+        if (lwjglNatives == "natives-macos" || lwjglNatives == "natives-macos-arm64")
+            runtimeOnly("org.lwjgl:lwjgl-vulkan::$lwjglNatives")
     }
     implementation("io.github.over-run:timer:$timerVersion")
     jmh("org.openjdk.jmh:jmh-core:$jmhVersion")
