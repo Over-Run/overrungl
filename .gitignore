@@ -1,26 +1,17 @@
 .run/
 run/
 
-.gradle
+.gradle/
 build/
 !gradle/wrapper/gradle-wrapper.jar
-!**/src/main/**/build/
-!**/src/test/**/build/
-!/doc/build/
 
 ### IntelliJ IDEA ###
-.idea/
-#.idea/modules.xml
-#.idea/jarRepositories.xml
-#.idea/compiler.xml
-#.idea/libraries/
+.idea/*
+!.idea/copyright/
 *.iws
 *.iml
 *.ipr
 out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-!.idea/copyright/
 
 ### Eclipse ###
 .apt_generated
@@ -31,8 +22,6 @@ out/
 .springBeans
 .sts4-cache
 bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
 
 ### NetBeans ###
 /nbproject/private/
