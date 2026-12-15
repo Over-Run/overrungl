@@ -1,218 +1,30 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.glfw;
 
+import org.lwjgl.system.ffm.*;
 import java.lang.foreign.*;
-import java.lang.foreign.MemoryLayout.PathElement;
-import java.lang.invoke.*;
-import java.util.function.*;
-import org.jspecify.annotations.*;
-import overrungl.struct.*;
-import overrungl.util.*;
+import static org.lwjgl.system.ffm.FFM.*;
 
-/// Represents `GLFWAllocator`.
-/// ## Layout
-/// ```
-/// struct GLFWAllocator {
-///     (void* (*GLFWAllocateFun)(size_t size, void* user)) GLFWallocatefun allocate;
-///     (void* (*GLFWReallocateFun)(void* block, size_t size, void* user)) GLFWreallocatefun reallocate;
-///     (void (*GLFWDeallocateFun)(void* block, void* user)) GLFWdeallocatefun deallocate;
-///     void* user;
-/// };
-/// ```
-public final class GLFWAllocator extends GroupType {
-    /// The struct layout of `GLFWAllocator`.
-    public static final StructLayout LAYOUT = LayoutBuilder.struct(
-        ValueLayout.ADDRESS.withName("allocate"),
-        ValueLayout.ADDRESS.withName("reallocate"),
-        ValueLayout.ADDRESS.withName("deallocate"),
-        ValueLayout.ADDRESS.withName("user")
-    );
-    /// The byte offset of `allocate`.
-    public static final long OFFSET_allocate = LAYOUT.byteOffset(PathElement.groupElement("allocate"));
-    /// The memory layout of `allocate`.
-    public static final MemoryLayout LAYOUT_allocate = LAYOUT.select(PathElement.groupElement("allocate"));
-    /// The [VarHandle] of `allocate` of type `(MemorySegment base, long baseOffset, long index)MemorySegment`.
-    public static final VarHandle VH_allocate = LAYOUT.arrayElementVarHandle(PathElement.groupElement("allocate"));
-    /// The byte offset of `reallocate`.
-    public static final long OFFSET_reallocate = LAYOUT.byteOffset(PathElement.groupElement("reallocate"));
-    /// The memory layout of `reallocate`.
-    public static final MemoryLayout LAYOUT_reallocate = LAYOUT.select(PathElement.groupElement("reallocate"));
-    /// The [VarHandle] of `reallocate` of type `(MemorySegment base, long baseOffset, long index)MemorySegment`.
-    public static final VarHandle VH_reallocate = LAYOUT.arrayElementVarHandle(PathElement.groupElement("reallocate"));
-    /// The byte offset of `deallocate`.
-    public static final long OFFSET_deallocate = LAYOUT.byteOffset(PathElement.groupElement("deallocate"));
-    /// The memory layout of `deallocate`.
-    public static final MemoryLayout LAYOUT_deallocate = LAYOUT.select(PathElement.groupElement("deallocate"));
-    /// The [VarHandle] of `deallocate` of type `(MemorySegment base, long baseOffset, long index)MemorySegment`.
-    public static final VarHandle VH_deallocate = LAYOUT.arrayElementVarHandle(PathElement.groupElement("deallocate"));
-    /// The byte offset of `user`.
-    public static final long OFFSET_user = LAYOUT.byteOffset(PathElement.groupElement("user"));
-    /// The memory layout of `user`.
-    public static final MemoryLayout LAYOUT_user = LAYOUT.select(PathElement.groupElement("user"));
-    /// The [VarHandle] of `user` of type `(MemorySegment base, long baseOffset, long index)MemorySegment`.
-    public static final VarHandle VH_user = LAYOUT.arrayElementVarHandle(PathElement.groupElement("user"));
-
-    /// Creates `GLFWAllocator` with the given segment.
-    /// @param segment      the memory segment
-    /// @param elementCount the element count of this struct buffer
-    public GLFWAllocator(MemorySegment segment, long elementCount) { super(segment, LAYOUT, elementCount); }
-
-    /// Creates `GLFWAllocator` with the given segment.
-    /// @param segment the memory segment
-    /// @return the created instance or `null` if the segment is `NULL`
-    public static GLFWAllocator of(MemorySegment segment) { return MemoryUtil.isNullPointer(segment) ? null : new GLFWAllocator(segment, estimateCount(segment, LAYOUT)); }
-
-    /// Creates `GLFWAllocator` with the given segment.
-    ///
-    /// Reinterprets the segment if zero-length.
-    /// @param segment the memory segment
-    /// @return the created instance or `null` if the segment is `NULL`
-    public static GLFWAllocator ofNative(MemorySegment segment) { return MemoryUtil.isNullPointer(segment) ? null : new GLFWAllocator(segment.reinterpret(LAYOUT.byteSize()), 1); }
-
-    /// Creates `GLFWAllocator` with the given segment.
-    ///
-    /// Reinterprets the segment if zero-length.
-    /// @param segment the memory segment
-    /// @param count   the count of the buffer
-    /// @return the created instance or `null` if the segment is `NULL`
-    public static GLFWAllocator ofNative(MemorySegment segment, long count) { return MemoryUtil.isNullPointer(segment) ? null : new GLFWAllocator(segment.reinterpret(LAYOUT.scale(0, count)), count); }
-
-    /// Allocates a `GLFWAllocator` with the given segment allocator.
-    /// @param allocator the segment allocator
-    /// @return the allocated `GLFWAllocator`
-    public static GLFWAllocator alloc(SegmentAllocator allocator) { return new GLFWAllocator(allocator.allocate(LAYOUT), 1); }
-
-    /// Allocates a `GLFWAllocator` with the given segment allocator and count.
-    /// @param allocator the segment allocator
-    /// @param count     the count
-    /// @return the allocated `GLFWAllocator`
-    public static GLFWAllocator alloc(SegmentAllocator allocator, long count) { return new GLFWAllocator(allocator.allocate(LAYOUT, count), count); }
-
-    /// Copies from the given source.
-    /// @param src the source
-    /// @return `this`
-    public GLFWAllocator copyFrom(GLFWAllocator src) { this.segment().copyFrom(src.segment()); return this; }
-
-    /// Reinterprets this buffer with the given count.
-    /// @param count the new count
-    /// @return the reinterpreted buffer
-    public GLFWAllocator reinterpret(long count) { return new GLFWAllocator(this.segment().reinterpret(LAYOUT.scale(0, count)), count); }
-
-    /// {@return `allocate` at the given index}
-    /// @param segment the segment of the struct
-    /// @param index the index of the struct buffer
-    public static MemorySegment allocate(MemorySegment segment, long index) { return (MemorySegment) VH_allocate.get(segment, 0L, index); }
-    /// {@return `allocate`}
-    public MemorySegment allocate() { return allocate(this.segment(), 0L); }
-    /// Sets `allocate` with the given value at the given index.
-    /// @param segment the segment of the struct
-    /// @param index the index of the struct buffer
-    /// @param value the value
-    public static void allocate(MemorySegment segment, long index, MemorySegment value) { VH_allocate.set(segment, 0L, index, value); }
-    /// Sets `allocate` with the given value.
-    /// @param value the value
-    /// @return `this`
-    public GLFWAllocator allocate(MemorySegment value) { allocate(this.segment(), 0L, value); return this; }
-
-    /// {@return `reallocate` at the given index}
-    /// @param segment the segment of the struct
-    /// @param index the index of the struct buffer
-    public static MemorySegment reallocate(MemorySegment segment, long index) { return (MemorySegment) VH_reallocate.get(segment, 0L, index); }
-    /// {@return `reallocate`}
-    public MemorySegment reallocate() { return reallocate(this.segment(), 0L); }
-    /// Sets `reallocate` with the given value at the given index.
-    /// @param segment the segment of the struct
-    /// @param index the index of the struct buffer
-    /// @param value the value
-    public static void reallocate(MemorySegment segment, long index, MemorySegment value) { VH_reallocate.set(segment, 0L, index, value); }
-    /// Sets `reallocate` with the given value.
-    /// @param value the value
-    /// @return `this`
-    public GLFWAllocator reallocate(MemorySegment value) { reallocate(this.segment(), 0L, value); return this; }
-
-    /// {@return `deallocate` at the given index}
-    /// @param segment the segment of the struct
-    /// @param index the index of the struct buffer
-    public static MemorySegment deallocate(MemorySegment segment, long index) { return (MemorySegment) VH_deallocate.get(segment, 0L, index); }
-    /// {@return `deallocate`}
-    public MemorySegment deallocate() { return deallocate(this.segment(), 0L); }
-    /// Sets `deallocate` with the given value at the given index.
-    /// @param segment the segment of the struct
-    /// @param index the index of the struct buffer
-    /// @param value the value
-    public static void deallocate(MemorySegment segment, long index, MemorySegment value) { VH_deallocate.set(segment, 0L, index, value); }
-    /// Sets `deallocate` with the given value.
-    /// @param value the value
-    /// @return `this`
-    public GLFWAllocator deallocate(MemorySegment value) { deallocate(this.segment(), 0L, value); return this; }
-
-    /// {@return `user` at the given index}
-    /// @param segment the segment of the struct
-    /// @param index the index of the struct buffer
-    public static MemorySegment user(MemorySegment segment, long index) { return (MemorySegment) VH_user.get(segment, 0L, index); }
-    /// {@return `user`}
-    public MemorySegment user() { return user(this.segment(), 0L); }
-    /// Sets `user` with the given value at the given index.
-    /// @param segment the segment of the struct
-    /// @param index the index of the struct buffer
-    /// @param value the value
-    public static void user(MemorySegment segment, long index, MemorySegment value) { VH_user.set(segment, 0L, index, value); }
-    /// Sets `user` with the given value.
-    /// @param value the value
-    /// @return `this`
-    public GLFWAllocator user(MemorySegment value) { user(this.segment(), 0L, value); return this; }
-
-    /// Creates a slice of `GLFWAllocator`.
-    /// @param index the index of the struct buffer
-    /// @return the slice of `GLFWAllocator`
-    public GLFWAllocator asSlice(long index) { return new GLFWAllocator(this.segment().asSlice(LAYOUT.scale(0L, index), LAYOUT), 1); }
-
-    /// Creates a slice of `GLFWAllocator`.
-    /// @param index the index of the struct buffer
-    /// @param count the count
-    /// @return the slice of `GLFWAllocator`
-    public GLFWAllocator asSlice(long index, long count) { return new GLFWAllocator(this.segment().asSlice(LAYOUT.scale(0L, index), LAYOUT.byteSize() * count), count); }
-
-    /// Visits `GLFWAllocator` buffer at the given index.
-    /// @param index the index of this buffer
-    /// @param func  the function to run with the slice of this buffer
-    /// @return `this`
-    public GLFWAllocator at(long index, Consumer<GLFWAllocator> func) { func.accept(asSlice(index)); return this; }
-
-    /// {@return `allocate` at the given index}
-    /// @param index the index of the struct buffer
-    public MemorySegment allocateAt(long index) { return allocate(this.segment(), index); }
-    /// Sets `allocate` with the given value at the given index.
-    /// @param index the index of the struct buffer
-    /// @param value the value
-    /// @return `this`
-    public GLFWAllocator allocateAt(long index, MemorySegment value) { allocate(this.segment(), index, value); return this; }
-
-    /// {@return `reallocate` at the given index}
-    /// @param index the index of the struct buffer
-    public MemorySegment reallocateAt(long index) { return reallocate(this.segment(), index); }
-    /// Sets `reallocate` with the given value at the given index.
-    /// @param index the index of the struct buffer
-    /// @param value the value
-    /// @return `this`
-    public GLFWAllocator reallocateAt(long index, MemorySegment value) { reallocate(this.segment(), index, value); return this; }
-
-    /// {@return `deallocate` at the given index}
-    /// @param index the index of the struct buffer
-    public MemorySegment deallocateAt(long index) { return deallocate(this.segment(), index); }
-    /// Sets `deallocate` with the given value at the given index.
-    /// @param index the index of the struct buffer
-    /// @param value the value
-    /// @return `this`
-    public GLFWAllocator deallocateAt(long index, MemorySegment value) { deallocate(this.segment(), index, value); return this; }
-
-    /// {@return `user` at the given index}
-    /// @param index the index of the struct buffer
-    public MemorySegment userAt(long index) { return user(this.segment(), index); }
-    /// Sets `user` with the given value at the given index.
-    /// @param index the index of the struct buffer
-    /// @param value the value
-    /// @return `this`
-    public GLFWAllocator userAt(long index, MemorySegment value) { user(this.segment(), index, value); return this; }
-
+@FFMDefinition("""
+    struct GLFWAllocator {
+        GLFWallocatefun allocate;
+        GLFWreallocatefun reallocate;
+        GLFWdeallocatefun deallocate;
+        void* user;
+    }""")
+public interface GLFWAllocator {
+    StructBinder<GLFWAllocator> $ = ffmStruct(GLFWAllocator.class)
+        .m("allocate", opaque.p().typedef("GLFWAllocateFun"))
+        .m("reallocate", opaque.p().typedef("GLFWReallocateFun"))
+        .m("deallocate", opaque.p().typedef("GLFWDeallocateFun"))
+        .m("user", opaque.p())
+        .build();
+    MemorySegment allocate();
+    MemorySegment reallocate();
+    MemorySegment deallocate();
+    MemorySegment user();
+    GLFWAllocator allocate(@FFMNullable MemorySegment allocate);
+    GLFWAllocator reallocate(@FFMNullable MemorySegment reallocate);
+    GLFWAllocator deallocate(@FFMNullable MemorySegment deallocate);
+    GLFWAllocator user(@FFMNullable MemorySegment user);
 }

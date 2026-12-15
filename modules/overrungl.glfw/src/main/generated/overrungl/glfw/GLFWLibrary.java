@@ -3,13 +3,23 @@ package overrungl.glfw;
 import overrungl.OverrunGL;
 import overrungl.internal.RuntimeHelper;
 import java.lang.foreign.*;
+import java.lang.invoke.*;
 import java.util.*;
 import java.util.function.*;
+import static org.lwjgl.system.ffm.FFM.*;
 
 /// Accessor of symbol lookup of module `glfw`.
 public final class GLFWLibrary {
     private static SymbolLookup customLookup;
     private GLFWLibrary() {}
+
+    static {
+        var cfg = ffmConfigBuilder(MethodHandles.lookup()).build();
+        ffmConfig(GLFWLibrary.class.getClassLoader().getDefinedPackage("overrungl.glfw"), cfg);
+    }
+
+    /// Initializes this class.
+    public static void init() {}
 
     /// {@return a supplier of the default symbol lookup which tries loading from local and classpath}
     ///

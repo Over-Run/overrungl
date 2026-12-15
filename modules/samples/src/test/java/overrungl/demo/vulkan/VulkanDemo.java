@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Overrun Organization
+ * Copyright (c) 2025-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -25,7 +25,6 @@
 package overrungl.demo.vulkan;
 
 import overrungl.demo.util.IOUtil;
-import overrungl.glfw.GLFW;
 import overrungl.glfw.GLFWVidMode;
 import overrungl.util.*;
 import overrungl.vulkan.*;
@@ -41,6 +40,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.*;
 
+import static overrungl.demo.Libraries.glfw;
 import static overrungl.glfw.GLFW.*;
 import static overrungl.shaderc.Shaderc.*;
 import static overrungl.vulkan.VK10.*;
@@ -81,20 +81,20 @@ public class VulkanDemo {
     private long inFlightFence = VK_NULL_HANDLE;
 
     private void init() {
-        if (!glfwInit()) {
+        if (!glfw.Init()) {
             throw new IllegalStateException("failed to initialize GLFW");
         }
 
-        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-        glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
-        GLFWVidMode videoMode = GLFWVidMode.ofNative(glfwGetVideoMode(glfwGetPrimaryMonitor()));
+        glfw.WindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+        glfw.WindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+        GLFWVidMode videoMode = glfw.GetVideoMode(glfw.GetPrimaryMonitor());
         if (videoMode != null) {
-            glfwWindowHint(GLFW_POSITION_X, (videoMode.width() - WIDTH) / 2);
-            glfwWindowHint(GLFW_POSITION_Y, (videoMode.height() - HEIGHT) / 2);
+            glfw.WindowHint(GLFW_POSITION_X, (videoMode.width() - WIDTH) / 2);
+            glfw.WindowHint(GLFW_POSITION_Y, (videoMode.height() - HEIGHT) / 2);
         }
 
         try (MemoryStack stack = MemoryStack.pushLocal()) {
-            window = glfwCreateWindow(WIDTH, HEIGHT, stack.allocateFrom("vulkan-test"), MemorySegment.NULL, MemorySegment.NULL);
+            window = glfw.CreateWindow(WIDTH, HEIGHT, stack.allocateFrom("vulkan-test"), MemorySegment.NULL, MemorySegment.NULL);
         }
         if (MemoryUtil.isNullPointer(window)) {
             throw new IllegalStateException("failed to create window");
@@ -104,7 +104,7 @@ public class VulkanDemo {
     }
 
     private void initVulkan() {
-        VK.create(GLFW::glfwGetInstanceProcAddress);
+        VK.create(glfw::GetInstanceProcAddress);
         createInstance();
         pickPhysicalDevice();
         createDevice();
@@ -172,7 +172,7 @@ public class VulkanDemo {
 
         try (MemoryStack stack = MemoryStack.pushLocal()) {
             IntPtr pExtCount = stack.allocIntPtr();
-            MemorySegment extensions = glfwGetRequiredInstanceExtensions(pExtCount.segment());
+            MemorySegment extensions = glfw.GetRequiredInstanceExtensions(pExtCount.segment());
 
             VkInstanceCreateInfo createInfo = VkInstanceCreateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO)
@@ -336,7 +336,7 @@ public class VulkanDemo {
     private void createSurface() {
         try (MemoryStack stack = MemoryStack.pushLocal()) {
             LongPtr p = stack.allocLongPtr();
-            check(glfwCreateWindowSurface(instance.segment(), window, MemorySegment.NULL, p.segment()), "failed to create surface");
+            check(glfw.CreateWindowSurface(instance.segment(), window, MemorySegment.NULL, p.segment()), "failed to create surface");
             surface = p.value();
         }
     }
@@ -374,7 +374,7 @@ public class VulkanDemo {
             }
 
             var imageExtent = VkExtent2D.alloc(stack);
-            glfwGetFramebufferSize(window, imageExtent.segment(), imageExtent.segment().asSlice(4));
+            glfw.GetFramebufferSize(window, imageExtent.segment(), imageExtent.segment().asSlice(4));
             swapChainWidth = imageExtent.width();
             swapChainHeight = imageExtent.height();
 
@@ -676,11 +676,11 @@ public class VulkanDemo {
     }
 
     private void run() {
-        while (!glfwWindowShouldClose(window)) {
-            if (glfwGetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE) {
-                glfwWaitEvents();
+        while (!glfw.WindowShouldClose(window)) {
+            if (glfw.GetWindowAttrib(window, GLFW_ICONIFIED) == GLFW_TRUE) {
+                glfw.WaitEvents();
             }
-            glfwPollEvents();
+            glfw.PollEvents();
             render();
         }
         vkDeviceWaitIdle(device);
@@ -795,11 +795,11 @@ public class VulkanDemo {
             vkDestroyInstance(instance, MemorySegment.NULL);
         }
 
-        glfwDestroyWindow(window);
-        glfwTerminate();
+        glfw.DestroyWindow(window);
+        glfw.Terminate();
     }
 
-    public static void main(String[] args) {
+    static void main() {
         VulkanDemo app = new VulkanDemo();
         try {
             app.init();

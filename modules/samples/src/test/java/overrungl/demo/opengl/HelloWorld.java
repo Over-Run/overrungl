@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2024-2025 Overrun Organization
+ * Copyright (c) 2024-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -12,20 +12,27 @@
  *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
-import overrungl.glfw.*;
+import overrungl.glfw.GLFW;
+import overrungl.glfw.GLFWErrorCallback;
 import overrungl.opengl.GL;
 import overrungl.util.MemoryUtil;
-
-import java.lang.foreign.Arena;
-import java.lang.foreign.MemorySegment;
 
 import static overrungl.glfw.GLFW.*;
 import static overrungl.opengl.GL.*;
 
 static final int INIT_WIDTH = 300;
 static final int INIT_HEIGHT = 300;
+static final GLFW glfw = GLFW.load();
 /// The arena of the window
 Arena windowArena = null;
 /// The window handle
@@ -38,28 +45,26 @@ void start() {
     // Set up an error callback. The default implementation
     // will print the error message in System.err.
     // We simply use a global arena to manage the upcall stub.
-    glfwSetErrorCallback(GLFWErrorCallback.createPrint().stub(Arena.global()));
+    glfw.SetErrorCallback(Arena.global(), GLFWErrorCallback.createPrint());
 
     // Initialize GLFW. Most GLFW functions will not work before doing this.
     // If you are using Kotlin, you can use the builtin check function
-    if (!glfwInit()) {
+    if (!glfw.Init()) {
         throw new IllegalStateException("Failed to initialize GLFW");
     }
 
     // Configure GLFW
     // optional, the current window hints are already the default
-    glfwDefaultWindowHints();
+    glfw.DefaultWindowHints();
     // the window will be resizable
-    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+    glfw.WindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
     // Get the resolution of the primary monitor
-    // GLFWVidMode::ofNative is used since glfwGetVideoMode is a native function,
-    // and it returns a zero-length segment
-    var vidMode = GLFWVidMode.ofNative(glfwGetVideoMode(glfwGetPrimaryMonitor()));
+    var vidMode = glfw.GetVideoMode(glfw.GetPrimaryMonitor());
     if (vidMode != null) {
         // Center the window
-        glfwWindowHint(GLFW_POSITION_X, (vidMode.width() - INIT_WIDTH) / 2);
-        glfwWindowHint(GLFW_POSITION_Y, (vidMode.height() - INIT_HEIGHT) / 2);
+        glfw.WindowHint(GLFW_POSITION_X, (vidMode.width() - INIT_WIDTH) / 2);
+        glfw.WindowHint(GLFW_POSITION_Y, (vidMode.height() - INIT_HEIGHT) / 2);
     }
 
     // The window arena for us to create window callbacks.
@@ -68,33 +73,33 @@ void start() {
     // Create the window
     // As glfwCreateWindow copies the string,
     // we can use MemoryUtil::allocString to allocate a string managed with GC.
-    window = glfwCreateWindow(INIT_WIDTH, INIT_HEIGHT, MemoryUtil.allocString("Hello World!"), MemorySegment.NULL, MemorySegment.NULL);
+    window = glfw.CreateWindow(INIT_WIDTH, INIT_HEIGHT, MemoryUtil.allocString("Hello World!"), MemorySegment.NULL, MemorySegment.NULL);
     if (MemoryUtil.isNullPointer(window)) {
         throw new IllegalStateException("Failed to create the GLFW window");
     }
 
     // Set up a key callback. It will be called every time a key is pressed, repeated or released.
-    glfwSetKeyCallback(window, GLFWKeyFun.alloc(windowArena, (handle, key, _, action, _) -> {
+    glfw.SetKeyCallback(windowArena, window, (handle, key, _, action, _) -> {
         if (key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE) {
             // We will detect this in the rendering loop
-            glfwSetWindowShouldClose(handle, true);
+            glfw.SetWindowShouldClose(handle, true);
         }
-    }));
-    glfwSetFramebufferSizeCallback(window, GLFWFramebufferSizeFun.alloc(windowArena, (_, width, height) -> {
+    });
+    glfw.SetFramebufferSizeCallback(windowArena, window, (_, width, height) -> {
         // Resize the viewport
         if (GL_VALUE.isBound()) {
             GL_VALUE.get().Viewport(0, 0, width, height);
         }
-    }));
+    });
 
     // Make the OpenGL context current
-    glfwMakeContextCurrent(window);
+    glfw.MakeContextCurrent(window);
     // Enable v-sync
-    glfwSwapInterval(1);
+    glfw.SwapInterval(1);
 
     // Load OpenGL capabilities with GLFW.
     // This uses core profile, which cannot access deprecated and removed functions.
-    ScopedValue.where(GL_VALUE, new GL(GLFW::glfwGetProcAddress))
+    ScopedValue.where(GL_VALUE, new GL(glfw::GetProcAddress))
         .run(() -> {
             initGL();
             run();
@@ -110,10 +115,10 @@ void initGL() {
 void run() {
     // Run the rendering loop until the user has attempted to close
     // the window or has pressed the ESCAPE key.
-    while (!glfwWindowShouldClose(window)) {
+    while (!glfw.WindowShouldClose(window)) {
         // Poll for window events. The key callback above will only be
         // invoked during this call.
-        glfwPollEvents();
+        glfw.PollEvents();
         render();
     }
 }
@@ -123,17 +128,17 @@ void render() {
     // clear the framebuffer
     gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     // swap the color buffers
-    glfwSwapBuffers(window);
+    glfw.SwapBuffers(window);
 }
 
 void dispose() {
     // Destroy the window
-    glfwDestroyWindow(window);
+    glfw.DestroyWindow(window);
     // Closes the window arena, which also releases callbacks
     windowArena.close();
 
     // Terminate GLFW
-    glfwTerminate();
+    glfw.Terminate();
 }
 
 void main() {

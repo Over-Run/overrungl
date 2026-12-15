@@ -1,45 +1,13 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.glfw;
 
+import org.lwjgl.system.ffm.*;
 import java.lang.foreign.*;
-import java.lang.invoke.*;
-import overrungl.internal.*;
-import overrungl.upcall.*;
-import overrungl.util.*;
+import static org.lwjgl.system.ffm.FFM.*;
 
-/// ```
-/// typedef void* (*GLFWReallocateFun)(void* block, size_t size, void* user);
-/// ```
+@FFMDefinition("void* (*GLFWReallocateFun)(void* block, size_t size, void* user)")
 @FunctionalInterface
-public interface GLFWReallocateFun extends Upcall {
-    /// The function descriptor.
-    FunctionDescriptor DESCRIPTOR = FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, CanonicalTypes.SIZE_T, ValueLayout.ADDRESS);
-    /// The method handle of the target method.
-    MethodHandle HANDLE = Upcall.findTarget(GLFWReallocateFun.class, RuntimeHelper.upcallTarget("invoke", DESCRIPTOR), DESCRIPTOR);
-
-    /// Allocates `GLFWReallocateFun`.
-    /// @param arena the arena
-    /// @param func  the function
-    /// @return the upcall stub
-    static MemorySegment alloc(Arena arena, GLFWReallocateFun func) {
-        if (func == null) return MemorySegment.NULL;
-        return func.stub(arena);
-    }
-
-    /// The target method of the upcall.
-    MemorySegment invoke(MemorySegment block, long size, MemorySegment user);
-
-    /// The target method of the upcall. Chosen at runtime.
-    default MemorySegment invokeP(MemorySegment block, int size, MemorySegment user) {
-        return invoke(block, MemoryUtil.wideningToLong(CanonicalTypes.SIZE_T, size), user);
-    }
-
-    /// The target method of the upcall. Chosen at runtime.
-    default MemorySegment invokeP(MemorySegment block, long size, MemorySegment user) {
-        return invoke(block, MemoryUtil.wideningToLong(CanonicalTypes.SIZE_T, size), user);
-    }
-
-    @Override
-    default MemorySegment stub(Arena arena) { return Linker.nativeLinker().upcallStub(HANDLE.bindTo(this), DESCRIPTOR, arena); }
-
+public interface GLFWReallocateFun {
+    UpcallBinder<GLFWReallocateFun> $ = ffmUpcall(GLFWReallocateFun.class);
+    MemorySegment invoke(@FFMNullable MemorySegment block, @FFMCLong long size, @FFMNullable MemorySegment user);
 }

@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2024-2025 Overrun Organization
+ * Copyright (c) 2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,27 +22,11 @@
  * SOFTWARE.
  */
 
-package overrungl.glfw
+package overrungl.demo;
 
-import overrungl.gen.file.DefinitionFile
-import overrungl.gen.file.int_boolean
-import overrungl.gen.file.registerDefType
-import overrungl.gen.generateLookupAccessor
-import overrungl.gen.writeNativeImageRegistration
+import overrungl.glfw.GLFW;
 
-const val glfwPackage = "overrungl.glfw"
-const val glfwLookup = "GLFWLibrary.lookup()"
-
-fun main() {
-    registerDefType("GLFWboolean", int_boolean)
-    DefinitionFile("glfw3.gen").compile(glfwPackage, "GLFW", glfwLookup)
-    DefinitionFile("glfw3native.gen").compile(glfwPackage, "GLFWNative", glfwLookup)
-
-    writeNativeImageRegistration(glfwPackage)
-    generateLookupAccessor(
-        packageName = "glfw",
-        className = "GLFWLibrary",
-        moduleName = "glfw",
-        lwjglLib = "org.lwjgl.glfw.GLFW.getLibrary()"
-    )
+/// @since 0.3.0
+public class Libraries {
+    public static final GLFW glfw = GLFW.load();
 }

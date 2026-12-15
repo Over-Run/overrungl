@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2022-2025 Overrun Organization
+ * Copyright (c) 2022-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -12,6 +12,14 @@
  *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 package overrungl.demo.glfw;
@@ -23,6 +31,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
+import static overrungl.demo.Libraries.glfw;
 import static overrungl.glfw.GLFW.*;
 
 /**
@@ -39,54 +48,54 @@ public final class GLFWJoystickTest {
         init();
         loop();
 
-        glfwDestroyWindow(window);
+        glfw.DestroyWindow(window);
         windowArena.close();
 
-        glfwTerminate();
-        glfwSetErrorCallback(MemorySegment.NULL);
+        glfw.Terminate();
+        glfw.SetErrorCallback(MemorySegment.NULL);
     }
 
     private void init() {
-        glfwSetErrorCallback(GLFWErrorCallback.createPrint().stub(Arena.global()));
-        if (!glfwInit()) throw new IllegalStateException("Unable to initialize GLFW");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+        glfw.SetErrorCallback(Arena.global(), GLFWErrorCallback.createPrint());
+        if (!glfw.Init()) throw new IllegalStateException("Unable to initialize GLFW");
+        glfw.DefaultWindowHints();
+        glfw.WindowHint(GLFW_VISIBLE, GLFW_FALSE);
+        glfw.WindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+        glfw.WindowHint(GLFW_CLIENT_API, GLFW_NO_API);
         windowArena = Arena.ofConfined();
-        window = glfwCreateWindow(200, 100, MemoryUtil.allocString("Holder"), MemorySegment.NULL, MemorySegment.NULL);
+        window = glfw.CreateWindow(200, 100, MemoryUtil.allocString("Holder"), MemorySegment.NULL, MemorySegment.NULL);
         if (MemoryUtil.isNullPointer(window)) throw new IllegalStateException("Failed to create the GLFW window");
-        glfwSetKeyCallback(window, GLFWKeyFun.alloc(windowArena, (_, key, _, action, _) -> {
+        glfw.SetKeyCallback(windowArena, window, (_, key, _, action, _) -> {
             if (key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE) {
-                glfwSetWindowShouldClose(window, true);
+                glfw.SetWindowShouldClose(window, true);
             }
-        }));
-        glfwSetJoystickCallback(GLFWJoystickFun.alloc(Arena.global(), (jid, event) -> {
+        });
+        glfw.SetJoystickCallback(Arena.global(), (jid, event) -> {
             switch (event) {
                 case GLFW_CONNECTED -> {
-                    boolean isGamepad = glfwJoystickIsGamepad(jid);
+                    boolean isGamepad = glfw.JoystickIsGamepad(jid);
                     var prefix = isGamepad ? "Gamepad " : "Joystick ";
-                    System.out.println(prefix + jid + ": \"" + (isGamepad ? glfwGetGamepadName(jid) : glfwGetJoystickName(jid)) + "\" has connected");
+                    System.out.println(prefix + jid + ": \"" + (isGamepad ? glfw.GetGamepadName(jid) : glfw.GetJoystickName(jid)) + "\" has connected");
                 }
                 case GLFW_DISCONNECTED -> System.out.println("Joystick " + jid + " has disconnected");
             }
-        }));
+        });
 
-        glfwShowWindow(window);
+        glfw.ShowWindow(window);
     }
 
     private void loop() {
         try (Arena arena = Arena.ofConfined()) {
             var states = new GLFWGamepadState[GLFW_JOYSTICK_LAST + 1];
             for (int i = 0; i < states.length; i++) {
-                states[i] = GLFWGamepadState.alloc(arena);
+                states[i] = GLFWGamepadState.$.allocate(arena);
             }
-            while (!glfwWindowShouldClose(window)) {
+            while (!glfw.WindowShouldClose(window)) {
                 for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
-                    if (glfwJoystickPresent(i)) {
-                        if (glfwJoystickIsGamepad(i)) {
+                    if (glfw.JoystickPresent(i)) {
+                        if (glfw.JoystickIsGamepad(i)) {
                             var state = states[i];
-                            if (glfwGetGamepadState(i, state.segment())) {
+                            if (glfw.GetGamepadState(i, state)) {
                                 System.out.printf("""
                                         Get gamepad state for [jid=%d,name=%s] successful:
                                         Buttons: [A(Cross)=%d, B(Circle)=%d, X(Square)=%d, Y(Triangle)=%d,
@@ -96,7 +105,7 @@ public final class GLFWJoystickTest {
                                         Axis: [Left(x=%f, y=%f), Right(x=%f, y=%f), Trigger(left=%f, right%f)]
                                         %n""",
                                     i,
-                                    glfwGetGamepadName(i),
+                                    glfw.GetGamepadName(i),
                                     gpsButton(state, GLFW_GAMEPAD_BUTTON_A),
                                     gpsButton(state, GLFW_GAMEPAD_BUTTON_B),
                                     gpsButton(state, GLFW_GAMEPAD_BUTTON_X),
@@ -122,7 +131,7 @@ public final class GLFWJoystickTest {
                         }
                     }
                 }
-                glfwWaitEventsTimeout(3);
+                glfw.WaitEventsTimeout(3);
             }
         }
     }
@@ -135,7 +144,7 @@ public final class GLFWJoystickTest {
         return state.axes().getAtIndex(ValueLayout.JAVA_FLOAT, axis);
     }
 
-    public static void main(String[] args) {
+    static void main() {
         new GLFWJoystickTest().run();
     }
 }

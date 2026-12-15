@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Overrun Organization
+ * Copyright (c) 2025-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,10 +26,12 @@ package overrungl.gen.file
 
 import overrungl.gen.*
 import java.nio.file.Files
+import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.createParentDirectories
 
 val compiledUpcallTypes = mutableListOf<String>()
+val ffmPackages = mutableSetOf<String>()
 
 /**
  * the definition file is often suffixed with `.gen`.
@@ -59,14 +61,46 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         }
     }
 
+    private fun compileUpcallNew(
+        fallbackPackageName: String,
+        className: String,
+        upcallType: UpcallType,
+        targetPath: Path
+    ) {
+        val packageName = upcallType.packageName ?: fallbackPackageName
+        ffmPackages.add(packageName)
+        val path = targetPath.resolve("src/main/generated/", packageName.replace('.', '/'), "$className.java")
+        path.createParentDirectories()
+        writeString(path, buildString {
+            appendLine(
+                """
+                    |$commentedFileHeader
+                    |package $packageName;
+                    |
+                    |import org.lwjgl.system.ffm.*;
+                    |import java.lang.foreign.*;
+                    |import static org.lwjgl.system.ffm.FFM.*;
+                    |
+                    |@FFMDefinition("${upcallType.originalName}")
+                    |@FunctionalInterface
+                    |public interface $className {
+                    |    UpcallBinder<$className> $ = ffmUpcall($className.class);
+                    |    ${upcallType.returnType.javaType} invoke(${upcallType.parameters.joinToString { p -> "${p.javaTypename(true)} ${p.name}" }});
+                    |}
+                """.trimMargin()
+            )
+        })
+    }
+
     private fun compileUpcall(
         fallbackPackageName: String,
         className: String,
-        upcallType: UpcallType
+        upcallType: UpcallType,
+        targetPath: Path
     ) {
         val packageName = upcallType.packageName ?: fallbackPackageName
         val basePath = Path(packageName.replace('.', '/'), "$className.java")
-        val path = Path("src/main/generated/").resolve(basePath)
+        val path = targetPath.resolve("src/main/generated/").resolve(basePath)
         path.createParentDirectories()
         val sb = StringBuilder()
         sb.appendLine(commentedFileHeader)
@@ -250,14 +284,68 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         compiledUpcallTypes.add("$packageName.$className")
     }
 
+    private fun compileGroupClassNew(
+        fallbackPackageName: String,
+        className: String,
+        groupClass: GroupLayoutType,
+        targetPath: Path
+    ) {
+        val packageName = groupClass.packageName ?: fallbackPackageName
+        ffmPackages.add(packageName)
+        val path = targetPath.resolve("src/main/generated/", packageName.replace('.', '/'), "$className.java")
+        path.createParentDirectories()
+        writeString(path, buildString {
+            appendLine(
+                """
+                    |$commentedFileHeader
+                    |package $packageName;
+                    |
+                    |import org.lwjgl.system.ffm.*;
+                    |import java.lang.foreign.*;
+                    |import static org.lwjgl.system.ffm.FFM.*;
+                    |
+                    |@FFMDefinition(${"\"\"\""}
+                """.trimMargin()
+            )
+            appendLine("    ${groupClass.kind.typedef} ${groupClass.name} {")
+            groupClass.members.forEach {
+                append(
+                    "        ${it.pair.type.originalName} ${it.pair.name}${
+                        if (it.pair.dimensions.isNotEmpty()) it.pair.dimensions.joinToString("") { d -> "[$d]" }
+                        else ""
+                    }"
+                )
+                if (it.bits != null) {
+                    append(" : ${it.bits}")
+                }
+                appendLine(";")
+            }
+            appendLine("    }\"\"\")")
+            appendLine("public interface $className {")
+            appendLine("    StructBinder<$className> $ = ffmStruct($className.class)")
+            groupClass.members.forEach {
+                appendLine("        .m(\"${it.pair.name}\", ${it.pair.dataMapping})")
+            }
+            appendLine("        .build();")
+            groupClass.members.forEach {
+                appendLine("    ${it.pair.javaTypename(false)} ${it.pair.name}();")
+            }
+            groupClass.members.forEach {
+                appendLine("    $className ${it.pair.name}(${it.pair.javaTypename(true)} ${it.pair.name});")
+            }
+            appendLine("}")
+        })
+    }
+
     private fun compileGroupClass(
         fallbackPackageName: String,
         className: String,
-        groupClass: GroupLayoutType
+        groupClass: GroupLayoutType,
+        targetPath: Path
     ) {
         val packageName = groupClass.packageName ?: fallbackPackageName
         val basePath = Path(packageName.replace('.', '/'), "$className.java")
-        val path = Path("src/main/generated/").resolve(basePath)
+        val path = targetPath.resolve("src/main/generated/").resolve(basePath)
         path.createParentDirectories()
         val sb = StringBuilder()
         sb.appendLine(commentedFileHeader)
@@ -713,15 +801,90 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         return layout
     }
 
+    private fun compileDowncallNew(
+        packageName: String,
+        className: String,
+        libraryClass: String,
+        targetPath: Path,
+        prefix: String,
+        customCode: String?
+    ) {
+        ffmPackages.add(packageName)
+        val path = targetPath.resolve("src/main/generated/", packageName.replace('.', '/'), "$className.java")
+        path.createParentDirectories()
+
+        writeString(path, buildString {
+            appendLine(
+                """
+                    |$commentedFileHeader
+                    |package $packageName;
+                    |
+                    |import org.jspecify.annotations.*;
+                    |import org.lwjgl.system.ffm.*;
+                    |import java.lang.foreign.*;
+                    |import java.lang.invoke.*;
+                    |import static org.lwjgl.system.ffm.FFM.*;
+                    |
+                    |@FFMCharset(FFMCharset.Type.UTF8)
+                    |@FFMPrefix("$prefix")
+                    |@NullMarked
+                    |public interface $className {
+                """.trimMargin()
+            )
+
+            interpreter.macros.values.forEach { (val type, val name, val value) ->
+                appendLine(
+                    "    $type $name = $value;"
+                )
+            }
+            interpreter.enums.forEach { [name, value] ->
+                appendLine(
+                    "    int $name = $value;"
+                )
+            }
+            appendLine()
+
+            interpreter.functions.forEach { [_, func] ->
+                writeFunctionNew(func, prefix, false)
+                if (func.parameters.any { it.type is UpcallType }) {
+                    writeFunctionNew(func, prefix, true)
+                }
+            }
+            appendLine()
+
+            appendLine(
+                """
+                    |    static $className create(SymbolLookup lookup) {
+                    |        $libraryClass.init();
+                    |        var cfg = ffmConfigBuilder(MethodHandles.lookup()).withSymbolLookup(lookup).build();
+                    |        return ffmGenerate($className.class, cfg);
+                    |    }
+                    |
+                    |    static $className load() {
+                    |        return create($libraryClass.lookup());
+                    |    }
+                """.trimMargin()
+            )
+            appendLine()
+
+            if (customCode != null) {
+                appendLine(customCode)
+            }
+
+            appendLine("}")
+        })
+    }
+
     private fun compileDowncall(
         packageName: String,
         className: String,
         symbolLookup: String,
-        writeWholeFile: Boolean
+        writeWholeFile: Boolean,
+        targetPath: Path
     ) {
         val basePath = Path(packageName.replace('.', '/'), "$className.java")
-        val path = (if (writeWholeFile) Path("src/main/generated/")
-        else Path("src/main/java/")).resolve(basePath)
+        val path = (if (writeWholeFile) targetPath.resolve("src/main/generated/")
+        else targetPath.resolve("src/main/java/")).resolve(basePath)
         path.createParentDirectories()
         val sb = StringBuilder()
 
@@ -813,18 +976,26 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         writeString(path, finalString)
     }
 
-    fun compileUpcalls(upcallPackageName: String) {
+    fun compileUpcalls(upcallPackageName: String, targetPath: Path = Path("."), isNew: Boolean = false) {
         interpreter.upcalls.forEach {
             val value = it.value
-            compileUpcall(upcallPackageName, value.name, value)
+            if (isNew) {
+                compileUpcallNew(upcallPackageName, value.name, value, targetPath)
+            } else {
+                compileUpcall(upcallPackageName, value.name, value, targetPath)
+            }
         }
     }
 
-    fun compileStructs(structPackageName: String) {
+    fun compileStructs(structPackageName: String, targetPath: Path = Path("."), isNew: Boolean = false) {
         interpreter.structs.forEach {
             val value = it.value
             if (!value.opaque) {
-                compileGroupClass(structPackageName, value.name, value)
+                if (isNew) {
+                    compileGroupClassNew(structPackageName, value.name, value, targetPath)
+                } else {
+                    compileGroupClass(structPackageName, value.name, value, targetPath)
+                }
             }
         }
     }
@@ -832,16 +1003,25 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
     fun compile(
         packageName: String,
         className: String,
-        symbolLookup: String,
+        symbolLookup: String = "",
         writeWholeFile: Boolean = false,
         structPackageName: String = packageName,
         upcallPackageName: String = packageName,
         hasDowncall: Boolean = true,
+        targetPath: Path = Path("."),
+        prefix: String? = null,
+        isNew: Boolean = false,
+        customCode: String? = null,
+        libraryClass: String? = null,
     ) {
-        compileUpcalls(upcallPackageName)
-        compileStructs(structPackageName)
+        compileUpcalls(upcallPackageName, targetPath, isNew)
+        compileStructs(structPackageName, targetPath, isNew)
         if (hasDowncall) {
-            compileDowncall(packageName, className, symbolLookup, writeWholeFile)
+            if (isNew) {
+                compileDowncallNew(packageName, className, libraryClass!!, targetPath, prefix!!, customCode)
+            } else {
+                compileDowncall(packageName, className, symbolLookup, writeWholeFile, targetPath)
+            }
         }
     }
 }
@@ -875,6 +1055,38 @@ val typesWithoutAnnotation = hashMapOf(
 
 fun insertNonNullAnnotation(type: String) =
     if (typesWithoutAnnotation.containsKey(type)) type else "@NonNull $type"
+
+fun StringBuilder.writeFunctionNew(
+    func: DefinitionFunction,
+    prefix: String,
+    upcallOverload: Boolean
+) {
+    appendLine(
+        """
+            |    @FFMDefinition("${func.returnType.originalName} ${func.entrypoint}(${
+            func.parameters.joinToString { (val type, val name, val dimensions) ->
+                "${type.originalName} $name${
+                    if (dimensions.isNotEmpty()) dimensions.joinToString("") { "[$it]" }
+                    else ""
+                }"
+            }
+        })")
+        """.trimMargin()
+    )
+    append("    ${func.javaReturnType} ${func.name.substringAfter(prefix)}(")
+    when (func.allocatorRequirement) {
+        AllocatorRequirement.NONE -> {}
+        AllocatorRequirement.SEGMENT_ALLOCATOR -> append("@Nullable SegmentAllocator allocator, ")
+        AllocatorRequirement.ARENA -> if (upcallOverload) {
+            append("@Nullable Arena arena, ")
+        }
+    }
+    append(func.parameters.joinToString(separator = ", ") {
+        "${if (upcallOverload && it.type is UpcallType) "@Nullable ${it.type.name}" else it.javaTypename(true)} ${it.name}"
+    })
+    appendLine(");")
+    appendLine()
+}
 
 fun writeFunction(
     sb: StringBuilder,

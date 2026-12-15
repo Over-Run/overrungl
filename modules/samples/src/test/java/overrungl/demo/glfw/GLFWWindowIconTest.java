@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2022-2025 Overrun Organization
+ * Copyright (c) 2022-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -12,6 +12,14 @@
  *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 package overrungl.demo.glfw;
@@ -27,8 +35,10 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
 import static java.lang.foreign.ValueLayout.JAVA_INT;
+import static overrungl.demo.Libraries.glfw;
 import static overrungl.glfw.GLFW.*;
-import static overrungl.opengl.GL.*;
+import static overrungl.opengl.GL.GL_COLOR_BUFFER_BIT;
+import static overrungl.opengl.GL.GL_DEPTH_BUFFER_BIT;
 import static overrungl.stb.STBImage.*;
 
 /**
@@ -49,21 +59,21 @@ public final class GLFWWindowIconTest {
         }
         loop();
 
-        glfwDestroyWindow(window);
+        glfw.DestroyWindow(window);
         windowArena.close();
 
-        glfwTerminate();
-        glfwSetErrorCallback(MemorySegment.NULL);
+        glfw.Terminate();
+        glfw.SetErrorCallback(MemorySegment.NULL);
     }
 
     private void init(Arena arena) {
-        glfwSetErrorCallback(GLFWErrorCallback.createPrint().stub(Arena.global()));
-        if (!glfwInit()) throw new IllegalStateException("Unable to initialize GLFW");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+        glfw.SetErrorCallback(Arena.global(), GLFWErrorCallback.createPrint());
+        if (!glfw.Init()) throw new IllegalStateException("Unable to initialize GLFW");
+        glfw.DefaultWindowHints();
+        glfw.WindowHint(GLFW_VISIBLE, GLFW_FALSE);
+        glfw.WindowHint(GLFW_RESIZABLE, GLFW_TRUE);
         windowArena = Arena.ofConfined();
-        window = glfwCreateWindow(300, 300, MemoryUtil.allocString("Hello World!"), MemorySegment.NULL, MemorySegment.NULL);
+        window = glfw.CreateWindow(300, 300, MemoryUtil.allocString("Hello World!"), MemorySegment.NULL, MemorySegment.NULL);
         if (MemoryUtil.isNullPointer(window)) throw new IllegalStateException("Failed to create the GLFW window");
 
         try {
@@ -75,30 +85,29 @@ public final class GLFWWindowIconTest {
                 buffer, Math.toIntExact(buffer.byteSize()),
                 px, py, pc, STBI_rgb_alpha
             );
-            glfwSetWindowIcon(window, 1, GLFWImage.alloc(arena)
+            glfw.SetWindowIcon(window, 1, GLFWImage.$.allocate(arena)
                 .width(px.get(JAVA_INT, 0))
                 .height(py.get(JAVA_INT, 0))
-                .pixels(data)
-                .segment());
+                .pixels(data));
             stbi_image_free(data);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
 
-        glfwSetKeyCallback(window, GLFWKeyFun.alloc(windowArena, (_, key, _, action, _) -> {
+        glfw.SetKeyCallback(windowArena, window, (_, key, _, action, _) -> {
             if (key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE) {
-                glfwSetWindowShouldClose(window, true);
+                glfw.SetWindowShouldClose(window, true);
             }
-        }));
-        glfwSetFramebufferSizeCallback(window, GLFWFramebufferSizeFun.alloc(windowArena, (_, width, height) ->
-            gl.Viewport(0, 0, width, height)));
-        var vidMode = GLFWVidMode.ofNative(glfwGetVideoMode(glfwGetPrimaryMonitor()));
+        });
+        glfw.SetFramebufferSizeCallback(windowArena, window, (_, width, height) ->
+            gl.Viewport(0, 0, width, height));
+        var vidMode = glfw.GetVideoMode(glfw.GetPrimaryMonitor());
         if (vidMode != null) {
             try (var stack = MemoryStack.pushLocal()) {
                 MemorySegment width = stack.ints(0);
                 MemorySegment height = stack.ints(0);
-                glfwGetWindowSize(window, width, height);
-                glfwSetWindowPos(
+                glfw.GetWindowSize(window, width, height);
+                glfw.SetWindowPos(
                     window,
                     (vidMode.width() - width.get(JAVA_INT, 0)) / 2,
                     (vidMode.height() - height.get(JAVA_INT, 0)) / 2
@@ -106,29 +115,29 @@ public final class GLFWWindowIconTest {
             }
         }
 
-        glfwMakeContextCurrent(window);
-        glfwSwapInterval(1);
+        glfw.MakeContextCurrent(window);
+        glfw.SwapInterval(1);
 
-        glfwShowWindow(window);
+        glfw.ShowWindow(window);
     }
 
     private void load() {
-        gl = new GL(GLFW::glfwGetProcAddress);
+        gl = new GL(glfw::GetProcAddress);
 
         gl.ClearColor(0.4f, 0.6f, 0.9f, 1.0f);
     }
 
     private void loop() {
-        while (!glfwWindowShouldClose(window)) {
+        while (!glfw.WindowShouldClose(window)) {
             gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-            glfwSwapBuffers(window);
+            glfw.SwapBuffers(window);
 
-            glfwPollEvents();
+            glfw.PollEvents();
         }
     }
 
-    public static void main(String[] args) {
+    static void main() {
         new GLFWWindowIconTest().run();
     }
 }

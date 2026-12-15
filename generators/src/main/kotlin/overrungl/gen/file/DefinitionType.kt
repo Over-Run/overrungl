@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Overrun Organization
+ * Copyright (c) 2025-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -88,6 +88,7 @@ interface DefinitionType {
     val javaType: String
     val memoryLayout: DefTypeMemoryLayout
     val processor: DefTypeProcessor
+    val dataMapping: String
 
     fun withName(originalName: String): DefinitionType
 }
@@ -100,6 +101,27 @@ data class DefTypeNamePair(val type: DefinitionType, val name: String, val dimen
             PointerLayout
         }
     }
+
+    val dataMapping: String
+        get() {
+            if (dimensions.isNotEmpty()) {
+                return "${type.dataMapping}${dimensions.joinToString(separator = "") { ".array($it)" }}"
+            }
+            return type.dataMapping
+        }
+
+    fun javaTypename(parameter: Boolean): String {
+        if (dimensions.isNotEmpty()) {
+            return if (parameter) "@FFMNullable MemorySegment" else "MemorySegment"
+        }
+        if (type is PointerType && type.type is GroupLayoutType && !type.type.opaque) {
+            return "@Nullable ${type.type.name}"
+        }
+        if (parameter && type.javaType == "MemorySegment") {
+            return "@FFMNullable MemorySegment"
+        }
+        return type.javaType
+    }
 }
 
 data class GroupTypeMember(val pair: DefTypeNamePair, val bits: Int?)
@@ -108,13 +130,15 @@ data class VoidType(override val originalName: String) : DefinitionType {
     override val javaType: String = "void"
     override val memoryLayout: DefTypeMemoryLayout = DefTypeVoidLayout
     override val processor: DefTypeProcessor = IdentityProcessor
+    override val dataMapping: String = "opaque"
     override fun withName(originalName: String): DefinitionType = copy(originalName = originalName)
 }
 
 data class ValueType(
     override val originalName: String,
     override val javaType: String,
-    override val memoryLayout: DefTypeMemoryLayout
+    override val memoryLayout: DefTypeMemoryLayout,
+    override val dataMapping: String
 ) : DefinitionType {
     override val processor: DefTypeProcessor = IdentityProcessor
     override fun withName(originalName: String): DefinitionType = copy(originalName = originalName)
@@ -124,7 +148,8 @@ data class DynamicValueType(
     override val originalName: String,
     override val javaType: String,
     override val memoryLayout: DefTypeMemoryLayout,
-    override val processor: DefTypeProcessor
+    override val processor: DefTypeProcessor,
+    override val dataMapping: String
 ) : DefinitionType {
     override fun withName(originalName: String): DefinitionType = copy(originalName = originalName)
 }
@@ -137,6 +162,7 @@ data class PointerType(
     override val memoryLayout: DefTypeMemoryLayout
         get() = PointerLayout
     override val processor: DefTypeProcessor = IdentityProcessor
+    override val dataMapping: String = "${type.dataMapping}.p()"
     override fun withName(originalName: String): DefinitionType = copy(originalName = originalName)
 }
 
@@ -163,6 +189,9 @@ data class GroupLayoutType(
             asChar = 'P'
         )
     override val processor: DefTypeProcessor = IdentityProcessor
+    override val dataMapping: String
+        get() = "${if (packageName != null) "$packageName." else ""}$name.$"
+
     override fun withName(originalName: String): DefinitionType = copy(originalName = originalName)
 }
 
@@ -177,6 +206,7 @@ data class UpcallType(
     override val memoryLayout: DefTypeMemoryLayout =
         DefTypeValueLayout(memoryLayout = ADDRESS_LAYOUT, carrier = "MemorySegment", asChar = 'P')
     override val processor: DefTypeProcessor = IdentityProcessor
+    override val dataMapping: String = "opaque.p().typedef(\"$name\")"
     override fun withName(originalName: String): DefinitionType = copy(originalName = originalName)
 }
 
@@ -184,7 +214,8 @@ data class CustomDefType(
     override val originalName: String,
     override val javaType: String,
     override val memoryLayout: DefTypeMemoryLayout,
-    override val processor: DefTypeProcessor
+    override val processor: DefTypeProcessor,
+    override val dataMapping: String
 ) : DefinitionType {
     override fun withName(originalName: String): DefinitionType = copy(originalName = originalName)
 }
@@ -193,12 +224,10 @@ data class EnumType(
     val nameValues: List<Pair<String, Int>>,
     override val originalName: String
 ) : DefinitionType {
-    override val javaType: String
-        get() = "int"
-    override val memoryLayout: DefTypeMemoryLayout
-        get() = c_int.memoryLayout
-    override val processor: DefTypeProcessor
-        get() = c_int.processor
+    override val javaType: String = "int"
+    override val memoryLayout: DefTypeMemoryLayout = c_int.memoryLayout
+    override val processor: DefTypeProcessor = c_int.processor
+    override val dataMapping: String = "${c_int.dataMapping}.typedef(\"$originalName\")"
 
     override fun withName(originalName: String): DefinitionType = copy(originalName = originalName)
 }
@@ -234,68 +263,73 @@ private fun value(
     originalName: String,
     javaType: String,
     memoryLayout: String,
-    memoryLayoutAsChar: Char
+    memoryLayoutAsChar: Char,
+    dataMapping: String
 ): ValueType =
     ValueType(
         originalName,
         javaType,
-        DefTypeValueLayout(memoryLayout = memoryLayout, carrier = javaType, asChar = memoryLayoutAsChar)
+        DefTypeValueLayout(memoryLayout = memoryLayout, carrier = javaType, asChar = memoryLayoutAsChar),
+        dataMapping
     ).also { builtinType[originalName] = it }
 
 private fun dynamic(
     originalName: String,
     javaType: String,
     memoryLayout: DefTypeMemoryLayout,
-    processor: DefTypeProcessor
+    processor: DefTypeProcessor,
+    dataMapping: String
 ): DynamicValueType =
-    DynamicValueType(originalName, javaType, memoryLayout, processor).also {
+    DynamicValueType(originalName, javaType, memoryLayout, processor, dataMapping).also {
         builtinType[originalName] = it
     }
 
-val c_bool = value("bool", "boolean", BOOLEAN_LAYOUT, 'Z')
-val c_char = value("char", "byte", BYTE_LAYOUT, 'B')
-val c_short = value("short", "short", SHORT_LAYOUT, 'S')
-val c_int = value("int", "int", INT_LAYOUT, 'I')
+val c_bool = value("bool", "boolean", BOOLEAN_LAYOUT, 'Z', "bool")
+val c_char = value("char", "byte", BYTE_LAYOUT, 'B', "cchar")
+val c_short = value("short", "short", SHORT_LAYOUT, 'S', "cshort")
+val c_int = value("int", "int", INT_LAYOUT, 'I', "cint")
 val c_long = dynamic(
     "long",
-    "long",
+    "@FFMCLong long",
     DefTypeDynamicValueLayout(
         C_LONG_LAYOUT,
         listOf("ValueLayout.OfInt", "ValueLayout.OfLong"),
         mapOf("ValueLayout.OfInt" to "int", "ValueLayout.OfLong" to "long"),
         mapOf("ValueLayout.OfInt" to 'I', "ValueLayout.OfLong" to 'J')
     ),
-    SizingProcessor(C_LONG_LAYOUT, "Long")
+    SizingProcessor(C_LONG_LAYOUT, "Long"),
+    "clong"
 )
-val c_long_long = value("long long", "long", LONG_LAYOUT, 'J')
-val c_float = value("float", "float", FLOAT_LAYOUT, 'F')
-val c_double = value("double", "double", DOUBLE_LAYOUT, 'D')
-val c_signed_char = value("signed char", "byte", BYTE_LAYOUT, 'B')
-val c_unsigned_char = value("unsigned char", "byte", BYTE_LAYOUT, 'B')
-val c_signed_short = value("signed short", "short", SHORT_LAYOUT, 'S')
-val c_unsigned_short = value("unsigned short", "short", SHORT_LAYOUT, 'S')
-val c_unsigned_int = value("unsigned int", "int", INT_LAYOUT, 'I')
-val c_unsigned_long = dynamic("unsigned long", "long", c_long.memoryLayout, c_long.processor)
-val c_signed_long_long = value("signed long long", "long", LONG_LAYOUT, 'J')
-val c_unsigned_long_long = value("unsigned long long", "long", LONG_LAYOUT, 'J')
-val int8_t = value("int8_t", "byte", BYTE_LAYOUT, 'B')
-val int16_t = value("int16_t", "short", SHORT_LAYOUT, 'S')
-val int32_t = value("int32_t", "int", INT_LAYOUT, 'I')
-val int64_t = value("int64_t", "long", LONG_LAYOUT, 'J')
-val uint8_t = value("uint8_t", "byte", BYTE_LAYOUT, 'B')
-val uint16_t = value("uint16_t", "short", SHORT_LAYOUT, 'S')
-val uint32_t = value("uint32_t", "int", INT_LAYOUT, 'I')
-val uint64_t = value("uint64_t", "long", LONG_LAYOUT, 'J')
+val c_long_long = value("long long", "long", LONG_LAYOUT, 'J', "long_long")
+val c_float = value("float", "float", FLOAT_LAYOUT, 'F', "float32")
+val c_double = value("double", "double", DOUBLE_LAYOUT, 'D', "float64")
+val c_signed_char = value("signed char", "byte", BYTE_LAYOUT, 'B', "cchar.typedef(\"signed char\")")
+val c_unsigned_char = value("unsigned char", "byte", BYTE_LAYOUT, 'B', "unsigned_char")
+val c_signed_short = value("signed short", "short", SHORT_LAYOUT, 'S', "cshort.typedef(\"signed short\")")
+val c_unsigned_short = value("unsigned short", "short", SHORT_LAYOUT, 'S', "unsigned_short")
+val c_unsigned_int = value("unsigned int", "int", INT_LAYOUT, 'I', "unsigned_int")
+val c_unsigned_long = dynamic("unsigned long", "@FFMCLong long", c_long.memoryLayout, c_long.processor, "unsigned_long")
+val c_signed_long_long = value("signed long long", "long", LONG_LAYOUT, 'J', "long_long.typedef(\"signed long long\")")
+val c_unsigned_long_long = value("unsigned long long", "long", LONG_LAYOUT, 'J', "unsigned_long_long")
+val int8_t = value("int8_t", "byte", BYTE_LAYOUT, 'B', "int8_t")
+val int16_t = value("int16_t", "short", SHORT_LAYOUT, 'S', "int16_t")
+val int32_t = value("int32_t", "int", INT_LAYOUT, 'I', "int32_t")
+val int64_t = value("int64_t", "long", LONG_LAYOUT, 'J', "int64_t")
+val uint8_t = value("uint8_t", "byte", BYTE_LAYOUT, 'B', "uint8_t")
+val uint16_t = value("uint16_t", "short", SHORT_LAYOUT, 'S', "uint16_t")
+val uint32_t = value("uint32_t", "int", INT_LAYOUT, 'I', "uint32_t")
+val uint64_t = value("uint64_t", "long", LONG_LAYOUT, 'J', "uint64_t")
 val size_t = dynamic(
     "size_t",
-    "long",
+    "@FFMCLong long",
     DefTypeDynamicValueLayout(
         SIZE_T_LAYOUT,
         listOf("ValueLayout.OfInt", "ValueLayout.OfLong"),
         mapOf("ValueLayout.OfInt" to "int", "ValueLayout.OfLong" to "long"),
         mapOf("ValueLayout.OfInt" to 'I', "ValueLayout.OfLong" to 'J')
     ),
-    SizingProcessor(SIZE_T_LAYOUT, "Long")
+    SizingProcessor(SIZE_T_LAYOUT, "Long"),
+    "size_t"
 )
 val wchar_t = dynamic(
     "wchar_t",
@@ -306,29 +340,32 @@ val wchar_t = dynamic(
         mapOf("ValueLayout.OfInt" to "int", "ValueLayout.OfChar" to "char"),
         mapOf("ValueLayout.OfInt" to 'I', "ValueLayout.OfChar" to 'C')
     ),
-    SizingProcessor(WCHAR_T_LAYOUT, "Int")
+    SizingProcessor(WCHAR_T_LAYOUT, "Int"),
+    "cint"
 )
 val intptr_t = dynamic(
     "intptr_t",
-    "long",
+    "@FFMCLong long",
     memoryLayout = size_t.memoryLayout,
-    processor = size_t.processor
+    processor = size_t.processor,
+    "intptr_t"
 )
 val uintptr_t = dynamic(
     "uintptr_t",
-    "long",
+    "@FFMCLong long",
     memoryLayout = size_t.memoryLayout,
-    processor = size_t.processor
+    processor = size_t.processor,
+    "uintptr_t"
 )
 
-val jboolean = value("jboolean", "boolean", BOOLEAN_LAYOUT, 'Z')
-val jchar = value("jchar", "char", CHAR_LAYOUT, 'C')
-val jbyte = value("jbyte", "byte", BYTE_LAYOUT, 'B')
-val jshort = value("jshort", "short", SHORT_LAYOUT, 'S')
-val jint = value("jint", "int", INT_LAYOUT, 'I')
-val jlong = value("jlong", "long", LONG_LAYOUT, 'J')
-val jfloat = value("jfloat", "float", FLOAT_LAYOUT, 'F')
-val jdouble = value("jdouble", "double", DOUBLE_LAYOUT, 'D')
+val jboolean = value("jboolean", "boolean", BOOLEAN_LAYOUT, 'Z', "jboolean")
+val jchar = value("jchar", "char", CHAR_LAYOUT, 'C', "jchar")
+val jbyte = value("jbyte", "byte", BYTE_LAYOUT, 'B', "jbyte")
+val jshort = value("jshort", "short", SHORT_LAYOUT, 'S', "jshort")
+val jint = value("jint", "int", INT_LAYOUT, 'I', "jint")
+val jlong = value("jlong", "long", LONG_LAYOUT, 'J', "jlong")
+val jfloat = value("jfloat", "float", FLOAT_LAYOUT, 'F', "jfloat")
+val jdouble = value("jdouble", "double", DOUBLE_LAYOUT, 'D', "jdouble")
 
 fun findBuiltinType(name: String): DefinitionType? {
     return builtinType[name]
@@ -336,7 +373,7 @@ fun findBuiltinType(name: String): DefinitionType? {
 
 val int_boolean = CustomDefType(
     "int",
-    "boolean",
+    "@FFMBooleanInt boolean",
     c_int.memoryLayout,
     object : DefTypeProcessor {
         override fun processDowncall(originalValue: String): String =
@@ -345,7 +382,8 @@ val int_boolean = CustomDefType(
         override fun processUpcall(originalValue: String): String {
             return "(($originalValue) != 0)"
         }
-    }
+    },
+    "cint"
 )
 val char_boolean = CustomDefType(
     "char",
@@ -358,6 +396,7 @@ val char_boolean = CustomDefType(
         override fun processUpcall(originalValue: String): String {
             return "(($originalValue) != 0)"
         }
-    }
+    },
+    "cchar"
 )
 val unsigned_char_boolean = char_boolean.copy(originalName = "unsigned char")

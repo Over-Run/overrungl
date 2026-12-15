@@ -38,7 +38,7 @@ fun main() {
 
     val cache1 = GeneratedFileCache.tryLoad(baseDir, cacheFile)
     ScopedValue.where(cache, cache1).run {
-        generateGlfw(Path("overrungl.glfw/src/main/generated/"))
+        generateGlfw(Path("modules/overrungl.glfw/"))
     }
     cache1.save()
     cache1.removedFiles().forEach {

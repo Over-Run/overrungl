@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2022-2025 Overrun Organization
+ * Copyright (c) 2022-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -12,15 +12,26 @@
  *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 package overrungl.demo.opengl;
 
 import org.joml.Matrix4f;
 import org.overrun.timer.Timer;
-import overrungl.glfw.*;
+import overrungl.glfw.GLFWErrorCallback;
 import overrungl.joml.Matrixn;
-import overrungl.opengl.*;
+import overrungl.opengl.GL;
+import overrungl.opengl.GLFlags;
+import overrungl.opengl.GLLoadFunc;
+import overrungl.opengl.GLUtil;
 import overrungl.util.MemoryStack;
 import overrungl.util.MemoryUtil;
 
@@ -29,6 +40,7 @@ import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
 
 import static java.lang.foreign.ValueLayout.*;
+import static overrungl.demo.Libraries.glfw;
 import static overrungl.demo.util.IntSegmentConsumer.glDelete;
 import static overrungl.demo.util.IntSegmentConsumer.glGen;
 import static overrungl.glfw.GLFW.*;
@@ -72,40 +84,40 @@ public class GL33Test {
             debugMessageCallback.remove();
         }
 
-        glfwDestroyWindow(window);
+        glfw.DestroyWindow(window);
         windowArena.close();
 
-        glfwTerminate();
-        glfwSetErrorCallback(MemorySegment.NULL);
+        glfw.Terminate();
+        glfw.SetErrorCallback(MemorySegment.NULL);
     }
 
     private void init() {
-        glfwSetErrorCallback(GLFWErrorCallback.createPrint().stub(Arena.global()));
-        if (!glfwInit()) throw new IllegalStateException("Unable to initialize GLFW");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
+        glfw.SetErrorCallback(Arena.global(), GLFWErrorCallback.createPrint());
+        if (!glfw.Init()) throw new IllegalStateException("Unable to initialize GLFW");
+        glfw.DefaultWindowHints();
+        glfw.WindowHint(GLFW_VISIBLE, GLFW_FALSE);
+        glfw.WindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+        glfw.WindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+        glfw.WindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+        glfw.WindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+        glfw.WindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
         windowArena = Arena.ofConfined();
-        window = glfwCreateWindow(640, 480, MemoryUtil.allocString(WND_TITLE), MemorySegment.NULL, MemorySegment.NULL);
+        window = glfw.CreateWindow(640, 480, MemoryUtil.allocString(WND_TITLE), MemorySegment.NULL, MemorySegment.NULL);
         if (MemoryUtil.isNullPointer(window)) throw new IllegalStateException("Failed to create the GLFW window");
-        glfwSetKeyCallback(window, GLFWKeyFun.alloc(windowArena, (_, key, _, action, _) -> {
+        glfw.SetKeyCallback(windowArena, window, (_, key, _, action, _) -> {
             if (key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE) {
-                glfwSetWindowShouldClose(window, true);
+                glfw.SetWindowShouldClose(window, true);
             }
-        }));
-        glfwSetFramebufferSizeCallback(window, GLFWFramebufferSizeFun.alloc(windowArena, (_, width, height) ->
-            gl.Viewport(0, 0, width, height)));
-        var vidMode = GLFWVidMode.ofNative(glfwGetVideoMode(glfwGetPrimaryMonitor()));
+        });
+        glfw.SetFramebufferSizeCallback(windowArena, window, (_, width, height) ->
+            gl.Viewport(0, 0, width, height));
+        var vidMode = glfw.GetVideoMode(glfw.GetPrimaryMonitor());
         if (vidMode != null) {
             try (var stack = MemoryStack.pushLocal()) {
                 MemorySegment width = stack.ints(0);
                 MemorySegment height = stack.ints(0);
-                glfwGetWindowSize(window, width, height);
-                glfwSetWindowPos(
+                glfw.GetWindowSize(window, width, height);
+                glfw.SetWindowPos(
                     window,
                     (vidMode.width() - width.get(JAVA_INT, 0)) / 2,
                     (vidMode.height() - height.get(JAVA_INT, 0)) / 2
@@ -113,14 +125,14 @@ public class GL33Test {
             }
         }
 
-        glfwMakeContextCurrent(window);
-        glfwSwapInterval(VSYNC ? 1 : 0);
+        glfw.MakeContextCurrent(window);
+        glfw.SwapInterval(VSYNC ? 1 : 0);
 
-        glfwShowWindow(window);
+        glfw.ShowWindow(window);
     }
 
     private void load(Arena arena) {
-        GLLoadFunc glLoadFunc = GLFW::glfwGetProcAddress;
+        GLLoadFunc glLoadFunc = glfw::GetProcAddress;
         gl = new GL(glLoadFunc);
 
         var flags = new GLFlags(glLoadFunc);
@@ -239,9 +251,9 @@ public class GL33Test {
             var matrix = new Matrix4f();
             var pRotationMat = Matrixn.allocate(arena, matrix);
 
-            var timer = Timer.ofGetter(20, GLFW::glfwGetTime);
+            var timer = Timer.ofGetter(20, glfw::GetTime);
 
-            while (!glfwWindowShouldClose(window)) {
+            while (!glfw.WindowShouldClose(window)) {
                 timer.advanceTime();
                 timer.performTicks(null);
 
@@ -260,16 +272,16 @@ public class GL33Test {
                 gl.BindVertexArray(0);
                 gl.UseProgram(0);
 
-                glfwSwapBuffers(window);
+                glfw.SwapBuffers(window);
 
-                glfwPollEvents();
+                glfw.PollEvents();
 
-                timer.calcFPS(fps -> glfwSetWindowTitle(window, MemoryUtil.allocString(WND_TITLE + " FPS: " + fps)));
+                timer.calcFPS(fps -> glfw.SetWindowTitle(window, MemoryUtil.allocString(WND_TITLE + " FPS: " + fps)));
             }
         }
     }
 
-    public static void main(String[] args) {
+    static void main() {
         new GL33Test().run();
     }
 }

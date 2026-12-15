@@ -1,40 +1,13 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.glfw;
 
+import org.lwjgl.system.ffm.*;
 import java.lang.foreign.*;
-import java.lang.invoke.*;
-import overrungl.internal.*;
-import overrungl.upcall.*;
-import overrungl.util.*;
+import static org.lwjgl.system.ffm.FFM.*;
 
-/// ```
-/// typedef void (*GLFWDropFun)(GLFWwindow* window, int path_count, const char** paths);
-/// ```
+@FFMDefinition("void (*GLFWDropFun)(GLFWwindow* window, int path_count, const char** paths)")
 @FunctionalInterface
-public interface GLFWDropFun extends Upcall {
-    /// The function descriptor.
-    FunctionDescriptor DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS);
-    /// The method handle of the target method.
-    MethodHandle HANDLE = Upcall.findTarget(GLFWDropFun.class, "invoke_", DESCRIPTOR);
-
-    /// Allocates `GLFWDropFun`.
-    /// @param arena the arena
-    /// @param func  the function
-    /// @return the upcall stub
-    static MemorySegment alloc(Arena arena, GLFWDropFun func) {
-        if (func == null) return MemorySegment.NULL;
-        return func.stub(arena);
-    }
-
-    /// The target method of the upcall.
-    void invoke(MemorySegment window, int path_count, MemorySegment paths);
-
-    /// The target method of the upcall.
-    default void invoke_(MemorySegment window, int path_count, MemorySegment paths) {
-        invoke(window, path_count, paths);
-    }
-
-    @Override
-    default MemorySegment stub(Arena arena) { return Linker.nativeLinker().upcallStub(HANDLE.bindTo(this), DESCRIPTOR, arena); }
-
+public interface GLFWDropFun {
+    UpcallBinder<GLFWDropFun> $ = ffmUpcall(GLFWDropFun.class);
+    void invoke(@FFMNullable MemorySegment window, int path_count, @FFMNullable MemorySegment paths);
 }

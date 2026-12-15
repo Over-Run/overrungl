@@ -1,40 +1,13 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.glfw;
 
+import org.lwjgl.system.ffm.*;
 import java.lang.foreign.*;
-import java.lang.invoke.*;
-import overrungl.internal.*;
-import overrungl.upcall.*;
-import overrungl.util.*;
+import static org.lwjgl.system.ffm.FFM.*;
 
-/// ```
-/// typedef void (*GLFWCursorPosFun)(GLFWwindow* window, double xpos, double ypos);
-/// ```
+@FFMDefinition("void (*GLFWCursorPosFun)(GLFWwindow* window, double xpos, double ypos)")
 @FunctionalInterface
-public interface GLFWCursorPosFun extends Upcall {
-    /// The function descriptor.
-    FunctionDescriptor DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE);
-    /// The method handle of the target method.
-    MethodHandle HANDLE = Upcall.findTarget(GLFWCursorPosFun.class, "invoke_", DESCRIPTOR);
-
-    /// Allocates `GLFWCursorPosFun`.
-    /// @param arena the arena
-    /// @param func  the function
-    /// @return the upcall stub
-    static MemorySegment alloc(Arena arena, GLFWCursorPosFun func) {
-        if (func == null) return MemorySegment.NULL;
-        return func.stub(arena);
-    }
-
-    /// The target method of the upcall.
-    void invoke(MemorySegment window, double xpos, double ypos);
-
-    /// The target method of the upcall.
-    default void invoke_(MemorySegment window, double xpos, double ypos) {
-        invoke(window, xpos, ypos);
-    }
-
-    @Override
-    default MemorySegment stub(Arena arena) { return Linker.nativeLinker().upcallStub(HANDLE.bindTo(this), DESCRIPTOR, arena); }
-
+public interface GLFWCursorPosFun {
+    UpcallBinder<GLFWCursorPosFun> $ = ffmUpcall(GLFWCursorPosFun.class);
+    void invoke(@FFMNullable MemorySegment window, double xpos, double ypos);
 }

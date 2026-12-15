@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Overrun Organization
+ * Copyright (c) 2025-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,14 +26,13 @@ package overrungl.demo;
 
 import overrungl.OverrunGLConfig;
 
-import static overrungl.glfw.GLFW.glfwInit;
-import static overrungl.glfw.GLFW.glfwTerminate;
+import static overrungl.demo.Libraries.glfw;
 
 /// @since 0.1.0
 public class LibraryLoadTest {
-    public static void main(String[] args) {
+    static void main() {
         OverrunGLConfig.DEBUG.set(true);
-        glfwInit();
-        glfwTerminate();
+        glfw.Init();
+        glfw.Terminate();
     }
 }

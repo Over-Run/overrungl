@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Overrun Organization
+ * Copyright (c) 2025-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -202,9 +202,6 @@ class Interpreter {
                         }
                     }.let {
                         it.copy(type = it.type.withName(buildString {
-                            if (it.type.originalName != expression.name) {
-                                append("(${it.type.originalName}) ")
-                            }
                             append(originalNameComp)
                         }))
                     }

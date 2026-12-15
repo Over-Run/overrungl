@@ -1,40 +1,13 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.glfw;
 
+import org.lwjgl.system.ffm.*;
 import java.lang.foreign.*;
-import java.lang.invoke.*;
-import overrungl.internal.*;
-import overrungl.upcall.*;
-import overrungl.util.*;
+import static org.lwjgl.system.ffm.FFM.*;
 
-/// ```
-/// typedef void (*GLFWMonitorFun)(GLFWmonitor* monitor, int event);
-/// ```
+@FFMDefinition("void (*GLFWMonitorFun)(GLFWmonitor* monitor, int event)")
 @FunctionalInterface
-public interface GLFWMonitorFun extends Upcall {
-    /// The function descriptor.
-    FunctionDescriptor DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.ADDRESS, ValueLayout.JAVA_INT);
-    /// The method handle of the target method.
-    MethodHandle HANDLE = Upcall.findTarget(GLFWMonitorFun.class, "invoke_", DESCRIPTOR);
-
-    /// Allocates `GLFWMonitorFun`.
-    /// @param arena the arena
-    /// @param func  the function
-    /// @return the upcall stub
-    static MemorySegment alloc(Arena arena, GLFWMonitorFun func) {
-        if (func == null) return MemorySegment.NULL;
-        return func.stub(arena);
-    }
-
-    /// The target method of the upcall.
-    void invoke(MemorySegment monitor, int event);
-
-    /// The target method of the upcall.
-    default void invoke_(MemorySegment monitor, int event) {
-        invoke(monitor, event);
-    }
-
-    @Override
-    default MemorySegment stub(Arena arena) { return Linker.nativeLinker().upcallStub(HANDLE.bindTo(this), DESCRIPTOR, arena); }
-
+public interface GLFWMonitorFun {
+    UpcallBinder<GLFWMonitorFun> $ = ffmUpcall(GLFWMonitorFun.class);
+    void invoke(@FFMNullable MemorySegment monitor, int event);
 }
