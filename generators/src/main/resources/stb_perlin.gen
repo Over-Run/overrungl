@@ -1,0 +1,8 @@
+// stb_perlin.h
+
+fn float stb_perlin_noise3(float x, float y, float z, int x_wrap, int y_wrap, int z_wrap) @Java_org_lwjgl_stb_STBPerlin_stb_1perlin_1noise3;
+fn float stb_perlin_noise3_seed(float x, float y, float z, int x_wrap, int y_wrap, int z_wrap, int seed) @Java_org_lwjgl_stb_STBPerlin_stb_1perlin_1noise3_1seed;
+fn float stb_perlin_ridge_noise3(float x, float y, float z, float lacunarity, float gain, float offset, int octaves) @Java_org_lwjgl_stb_STBPerlin_stb_1perlin_1ridge_1noise3;
+fn float stb_perlin_fbm_noise3(float x, float y, float z, float lacunarity, float gain, int octaves) @Java_org_lwjgl_stb_STBPerlin_stb_1perlin_1fbm_1noise3;
+fn float stb_perlin_turbulence_noise3(float x, float y, float z, float lacunarity, float gain, int octaves) @Java_org_lwjgl_stb_STBPerlin_stb_1perlin_1turbulence_1noise3;
+fn float stb_perlin_noise3_wrap_nonpow2(float x, float y, float z, int x_wrap, int y_wrap, int z_wrap, unsigned char seed) @Java_org_lwjgl_stb_STBPerlin_stb_1perlin_1noise3_1wrap_1nonpow2;

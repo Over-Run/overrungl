@@ -10,6 +10,8 @@ using stbrp_coord = int;
 
 #define STBRP__MAXVAL  0x7fffffff
 
+fn STBbool stbrp_pack_rects (stbrp_context *context, stbrp_rect *rects, int num_rects) @Java_org_lwjgl_stb_STBRectPack_nstbrp_1pack_1rects;
+
 using stbrp_rect = struct STBRPRect
 {
    // reserved for your use:
@@ -23,6 +25,12 @@ using stbrp_rect = struct STBRPRect
    int            was_packed;  // non-zero if valid packing
 
 }; // 16 bytes, nominally
+
+fn void stbrp_init_target (stbrp_context *context, int width, int height, stbrp_node *nodes, int num_nodes) @Java_org_lwjgl_stb_STBRectPack_nstbrp_1init_1target;
+
+fn void stbrp_setup_allow_out_of_mem (stbrp_context *context, int allow_out_of_mem) @Java_org_lwjgl_stb_STBRectPack_nstbrp_1setup_1allow_1out_1of_1mem;
+
+fn void stbrp_setup_heuristic (stbrp_context *context, int heuristic) @Java_org_lwjgl_stb_STBRectPack_nstbrp_1setup_1heuristic;
 
 enum
 {

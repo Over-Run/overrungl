@@ -1,3 +1,0 @@
-// stb_image_write.h
-
-using stbi_write_func = upcall void STBIWriteFunc(void *context, void *data, int size);

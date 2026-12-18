@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2026 Overrun Organization
+ * Copyright (c) 2024-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -30,12 +30,17 @@ import overrungl.gen.file.registerDefType
 import java.nio.file.Path
 
 const val glfwPackage = "overrungl.glfw"
-const val glfwLookup = "GLFWLibrary.lookup()"
 
 fun generateGlfw(path: Path) {
     registerDefType("GLFWboolean", int_boolean)
     DefinitionFile("glfw3.gen").compile(
-        glfwPackage, "GLFW", libraryClass = "GLFWLibrary", targetPath = path, prefix = "glfw", isNew = true, customCode =
+        glfwPackage,
+        "GLFW",
+        libraryClass = "GLFWLibrary",
+        targetPath = path,
+        prefix = "glfw",
+        isNew = true,
+        customCode =
             """    /// Converts the given error code to a readable string.
     ///
     /// This method is created by OverrunGL and does not belong to the original GLFW library.
@@ -97,10 +102,17 @@ fun generateGlfw(path: Path) {
         };
     }""".trimIndent().prependIndent("    ")
     )
-    DefinitionFile("glfw3native.gen").compile(glfwPackage, "GLFWNative", libraryClass = "GLFWLibrary", targetPath = path, prefix = "glfw", isNew = true)
+    DefinitionFile("glfw3native.gen").compile(
+        glfwPackage,
+        "GLFWNative",
+        libraryClass = "GLFWLibrary",
+        targetPath = path,
+        prefix = "glfw",
+        isNew = true
+    )
 
     generateLookupAccessor(
-        packageName = "glfw",
+        packageName = glfwPackage,
         className = "GLFWLibrary",
         moduleName = "glfw",
         lwjglLib = "org.lwjgl.glfw.GLFW.getLibrary()",

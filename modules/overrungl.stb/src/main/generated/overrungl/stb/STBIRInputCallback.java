@@ -1,40 +1,14 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.stb;
 
+import org.jspecify.annotations.*;
+import org.lwjgl.system.ffm.*;
 import java.lang.foreign.*;
-import java.lang.invoke.*;
-import overrungl.internal.*;
-import overrungl.upcall.*;
-import overrungl.util.*;
+import static org.lwjgl.system.ffm.FFM.*;
 
-/// ```
-/// typedef void const * (*STBIRInputCallback)(void* optional_output, void const * input_ptr, int num_pixels, int x, int y, void* context);
-/// ```
+@FFMDefinition("void const * (*STBIRInputCallback)(void* optional_output, void const * input_ptr, int num_pixels, int x, int y, void* context)")
 @FunctionalInterface
-public interface STBIRInputCallback extends Upcall {
-    /// The function descriptor.
-    FunctionDescriptor DESCRIPTOR = FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS);
-    /// The method handle of the target method.
-    MethodHandle HANDLE = Upcall.findTarget(STBIRInputCallback.class, "invoke_", DESCRIPTOR);
-
-    /// Allocates `STBIRInputCallback`.
-    /// @param arena the arena
-    /// @param func  the function
-    /// @return the upcall stub
-    static MemorySegment alloc(Arena arena, STBIRInputCallback func) {
-        if (func == null) return MemorySegment.NULL;
-        return func.stub(arena);
-    }
-
-    /// The target method of the upcall.
-    MemorySegment invoke(MemorySegment optional_output, MemorySegment input_ptr, int num_pixels, int x, int y, MemorySegment context);
-
-    /// The target method of the upcall.
-    default MemorySegment invoke_(MemorySegment optional_output, MemorySegment input_ptr, int num_pixels, int x, int y, MemorySegment context) {
-        return invoke(optional_output, input_ptr, num_pixels, x, y, context);
-    }
-
-    @Override
-    default MemorySegment stub(Arena arena) { return Linker.nativeLinker().upcallStub(HANDLE.bindTo(this), DESCRIPTOR, arena); }
-
+public interface STBIRInputCallback {
+    UpcallBinder<STBIRInputCallback> $ = ffmUpcall(STBIRInputCallback.class);
+    MemorySegment invoke(@FFMNullable MemorySegment optional_output, @FFMNullable MemorySegment input_ptr, int num_pixels, int x, int y, @FFMNullable MemorySegment context);
 }

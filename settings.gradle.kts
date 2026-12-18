@@ -51,7 +51,6 @@ include(
     "generators:openal",
     "generators:opengl",
     "generators:shaderc",
-    "generators:stb",
     "generators:vma",
     "generators:vulkan"
 )

@@ -36,6 +36,7 @@ import java.lang.foreign.MemorySegment;
 
 import static java.lang.foreign.ValueLayout.*;
 import static overrungl.demo.Libraries.glfw;
+import static overrungl.demo.Libraries.stbi;
 import static overrungl.demo.util.IntSegmentConsumer.glDelete;
 import static overrungl.demo.util.IntSegmentConsumer.glGen;
 import static overrungl.glfw.GLFW.*;
@@ -127,7 +128,7 @@ public final class GL30Test {
             var py = stack.allocIntPtr();
             var pc = stack.allocIntPtr();
             MemorySegment buffer = IOUtil.ioResourceToSegment(arena, "image.png");
-            var data = stbi_load_from_memory(
+            var data = stbi.load_from_memory(
                 buffer,
                 Math.toIntExact(buffer.byteSize()),
                 px.segment(),
@@ -144,7 +145,7 @@ public final class GL30Test {
                 GL_RGB,
                 GL_UNSIGNED_BYTE,
                 data);
-            stbi_image_free(data);
+            stbi.image_free(data);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

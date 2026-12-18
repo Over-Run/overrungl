@@ -190,7 +190,7 @@ data class GroupLayoutType(
         )
     override val processor: DefTypeProcessor = IdentityProcessor
     override val dataMapping: String
-        get() = "${if (packageName != null) "$packageName." else ""}$name.$"
+        get() = if (opaque) "opaque" else "${if (packageName != null) "$packageName." else ""}$name.$"
 
     override fun withName(originalName: String): DefinitionType = copy(originalName = originalName)
 }

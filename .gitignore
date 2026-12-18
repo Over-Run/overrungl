@@ -43,3 +43,5 @@ natives/
 *.dylib
 *.dll
 *.zip
+
+.generator-cache

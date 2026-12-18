@@ -77,6 +77,7 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
                     |$commentedFileHeader
                     |package $packageName;
                     |
+                    |import org.jspecify.annotations.*;
                     |import org.lwjgl.system.ffm.*;
                     |import java.lang.foreign.*;
                     |import static org.lwjgl.system.ffm.FFM.*;
@@ -85,7 +86,15 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
                     |@FunctionalInterface
                     |public interface $className {
                     |    UpcallBinder<$className> $ = ffmUpcall($className.class);
-                    |    ${upcallType.returnType.javaType} invoke(${upcallType.parameters.joinToString { p -> "${p.javaTypename(true)} ${p.name}" }});
+                    |    ${upcallType.returnType.javaType} invoke(${
+                    upcallType.parameters.joinToString { p ->
+                        "${
+                            p.javaTypename(
+                                true
+                            )
+                        } ${p.name}"
+                    }
+                });
                     |}
                 """.trimMargin()
             )
@@ -300,6 +309,7 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
                     |$commentedFileHeader
                     |package $packageName;
                     |
+                    |import org.jspecify.annotations.*;
                     |import org.lwjgl.system.ffm.*;
                     |import java.lang.foreign.*;
                     |import static org.lwjgl.system.ffm.FFM.*;
@@ -806,8 +816,9 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         className: String,
         libraryClass: String,
         targetPath: Path,
-        prefix: String,
-        customCode: String?
+        prefix: String?,
+        customCode: String?,
+        jni: Boolean
     ) {
         ffmPackages.add(packageName)
         val path = targetPath.resolve("src/main/generated/", packageName.replace('.', '/'), "$className.java")
@@ -816,20 +827,29 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         writeString(path, buildString {
             appendLine(
                 """
-                    |$commentedFileHeader
-                    |package $packageName;
-                    |
-                    |import org.jspecify.annotations.*;
-                    |import org.lwjgl.system.ffm.*;
-                    |import java.lang.foreign.*;
-                    |import java.lang.invoke.*;
-                    |import static org.lwjgl.system.ffm.FFM.*;
-                    |
-                    |@FFMCharset(FFMCharset.Type.UTF8)
-                    |@FFMPrefix("$prefix")
-                    |@NullMarked
-                    |public interface $className {
-                """.trimMargin()
+                    $commentedFileHeader
+                    package $packageName;
+
+                    import org.jspecify.annotations.*;
+                    import org.lwjgl.system.ffm.*;
+                    import java.lang.foreign.*;
+                    import java.lang.invoke.*;
+                    import static org.lwjgl.system.ffm.FFM.*;
+
+                    @FFMCharset(FFMCharset.Type.UTF8)
+                """.trimIndent()
+            )
+            if (jni) {
+                appendLine("@FFMJNI")
+            }
+            if (prefix != null) {
+                appendLine("@FFMPrefix(\"$prefix\")")
+            }
+            appendLine(
+                """
+                    @NullMarked
+                    public interface $className {
+                """.trimIndent()
             )
 
             interpreter.macros.values.forEach { (val type, val name, val value) ->
@@ -1013,12 +1033,13 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         isNew: Boolean = false,
         customCode: String? = null,
         libraryClass: String? = null,
+        jni: Boolean = false
     ) {
         compileUpcalls(upcallPackageName, targetPath, isNew)
         compileStructs(structPackageName, targetPath, isNew)
         if (hasDowncall) {
             if (isNew) {
-                compileDowncallNew(packageName, className, libraryClass!!, targetPath, prefix!!, customCode)
+                compileDowncallNew(packageName, className, libraryClass!!, targetPath, prefix, customCode, jni)
             } else {
                 compileDowncall(packageName, className, symbolLookup, writeWholeFile, targetPath)
             }
@@ -1058,7 +1079,7 @@ fun insertNonNullAnnotation(type: String) =
 
 fun StringBuilder.writeFunctionNew(
     func: DefinitionFunction,
-    prefix: String,
+    prefix: String?,
     upcallOverload: Boolean
 ) {
     appendLine(
@@ -1073,7 +1094,22 @@ fun StringBuilder.writeFunctionNew(
         })")
         """.trimMargin()
     )
-    append("    ${func.javaReturnType} ${func.name.substringAfter(prefix)}(")
+    val name: String
+    val entrypointName: String
+    if (prefix != null) {
+        name = func.name.removePrefix(prefix)
+        entrypointName = func.entrypoint.removePrefix(prefix)
+    } else {
+        name = func.name
+        entrypointName = func.entrypoint
+    }
+    if (name != entrypointName) {
+        appendLine("    @FFMName(\"$entrypointName\")")
+        if (prefix != null && entrypointName == func.entrypoint) {
+            appendLine("    @FFMNoPrefix")
+        }
+    }
+    append("    ${func.javaReturnType} ${name}(")
     when (func.allocatorRequirement) {
         AllocatorRequirement.NONE -> {}
         AllocatorRequirement.SEGMENT_ALLOCATOR -> append("@Nullable SegmentAllocator allocator, ")

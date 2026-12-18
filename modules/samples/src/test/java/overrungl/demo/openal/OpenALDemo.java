@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Overrun Organization
+ * Copyright (c) 2025-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -12,6 +12,14 @@
  *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 package overrungl.demo.openal;
@@ -26,9 +34,9 @@ import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.util.Scanner;
 
+import static overrungl.demo.Libraries.stb_vorbis;
 import static overrungl.openal.AL.*;
 import static overrungl.openal.ALC.*;
-import static overrungl.stb.STBVorbis.*;
 
 /**
  * @author squid233
@@ -49,7 +57,7 @@ public final class OpenALDemo {
         alcCloseDevice(device);
     }
 
-    public static void main(String[] args) throws IOException {
+    static void main() throws IOException {
         Scanner sc = new Scanner(System.in);
         System.out.print("Enter filename of an .ogg file: ");
         String filename = sc.nextLine();
@@ -71,7 +79,7 @@ public final class OpenALDemo {
                 MemorySegment pSampleRate = arena.allocate(ValueLayout.JAVA_INT);
                 MemorySegment pOutput = arena.allocate(ValueLayout.ADDRESS);
 
-                int samples = stb_vorbis_decode_memory(fileData,
+                int samples = stb_vorbis.decode_memory(fileData,
                     (int) fileData.byteSize(),
                     pChannels,
                     pSampleRate,

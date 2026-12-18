@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Overrun Organization
+ * Copyright (c) 2025-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -35,7 +35,7 @@ fun main() {
     DefinitionFile("shaderc.gen").compile(shadercPackage, "Shaderc", shadercLookup)
     writeNativeImageRegistration(shadercPackage)
     generateLookupAccessor(
-        packageName = "shaderc",
+        packageName = shadercPackage,
         className = "ShadercLibrary",
         moduleName = "shaderc",
         lwjglLib = "org.lwjgl.util.shaderc.Shaderc.getLibrary()"

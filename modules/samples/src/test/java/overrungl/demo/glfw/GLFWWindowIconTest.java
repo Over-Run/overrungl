@@ -36,6 +36,7 @@ import java.lang.foreign.MemorySegment;
 
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static overrungl.demo.Libraries.glfw;
+import static overrungl.demo.Libraries.stbi;
 import static overrungl.glfw.GLFW.*;
 import static overrungl.opengl.GL.GL_COLOR_BUFFER_BIT;
 import static overrungl.opengl.GL.GL_DEPTH_BUFFER_BIT;
@@ -81,7 +82,7 @@ public final class GLFWWindowIconTest {
             var py = arena.allocate(JAVA_INT);
             var pc = arena.allocate(JAVA_INT);
             MemorySegment buffer = IOUtil.ioResourceToSegment(arena, "image.png");
-            var data = stbi_load_from_memory(
+            var data = stbi.load_from_memory(
                 buffer, Math.toIntExact(buffer.byteSize()),
                 px, py, pc, STBI_rgb_alpha
             );
@@ -89,7 +90,7 @@ public final class GLFWWindowIconTest {
                 .width(px.get(JAVA_INT, 0))
                 .height(py.get(JAVA_INT, 0))
                 .pixels(data));
-            stbi_image_free(data);
+            stbi.image_free(data);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

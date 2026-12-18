@@ -32,16 +32,15 @@ fun generateLookupAccessor(
     packageName: String,
     className: String,
     moduleName: String,
-    basename: String? = null,
-    versionRef: String? = null,
-    lwjglLib: String?,
-    targetPath: Path = Path(".")
+    lwjglLib: String,
+    targetPath: Path = Path("."),
+    jni: String? = null
 ) {
-    writeString(targetPath.resolve("src/main/generated/overrungl/$packageName/$className.java"), buildString {
+    writeString(targetPath.resolve("src/main/generated/${packageName.replace('.', '/')}/$className.java"), buildString {
         appendLine(commentedFileHeader)
         appendLine(
             """
-                package overrungl.$packageName;
+                package $packageName;
                 import overrungl.OverrunGL;
                 import overrungl.internal.RuntimeHelper;
                 import java.lang.foreign.*;
@@ -77,9 +76,7 @@ fun generateLookupAccessor(
                 |    public static Supplier<SymbolLookup> defaultLookupSupplier() {
             """.trimMargin()
         )
-        if (lwjglLib == null) {
-            appendLine("""        return () -> RuntimeHelper.load("$moduleName", "${basename!!}", OverrunGL.${versionRef!!});""")
-        } else {
+        if (jni == null) {
             appendLine(
                 """
             |        return () -> name -> {
@@ -87,6 +84,15 @@ fun generateLookupAccessor(
             |            return address == 0L ? Optional.empty() : Optional.of(MemorySegment.ofAddress(address));
             |        };
         """.trimMargin()
+            )
+        } else {
+            appendLine(
+                """
+                    |        return () -> {
+                    |            $jni
+                    |            return SymbolLookup.loaderLookup();
+                    |        };
+                """.trimMargin()
             )
         }
         appendLine(
@@ -110,4 +116,5 @@ fun generateLookupAccessor(
         """.trimMargin()
         )
     })
+    ffmPackages.clear()
 }

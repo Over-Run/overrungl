@@ -1,0 +1,6 @@
+// stb_easy_font.h
+
+fn void stb_easy_font_spacing(float spacing) @Java_org_lwjgl_stb_STBEasyFont_stb_1easy_1font_1spacing;
+fn int stb_easy_font_print(float x, float y, char *text, unsigned char color[4], void *vertex_buffer, int vbuf_size) @Java_org_lwjgl_stb_STBEasyFont_nstb_1easy_1font_1print;
+fn int stb_easy_font_width(char *text) @Java_org_lwjgl_stb_STBEasyFont_nstb_1easy_1font_1width;
+fn int stb_easy_font_height(char *text) @Java_org_lwjgl_stb_STBEasyFont_nstb_1easy_1font_1height;

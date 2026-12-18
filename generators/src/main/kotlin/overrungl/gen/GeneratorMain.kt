@@ -39,11 +39,14 @@ fun main() {
     val cache1 = GeneratedFileCache.tryLoad(baseDir, cacheFile)
     ScopedValue.where(cache, cache1).run {
         generateGlfw(Path("modules/overrungl.glfw/"))
+        generateStb(Path("modules/overrungl.stb/"))
     }
     cache1.save()
     cache1.removedFiles().forEach {
         try {
-            Files.delete(baseDir.resolve(it))
+            val path = baseDir.resolve(it)
+            Files.delete(path)
+            println("Deleted: $path")
         } catch (e: IOException) {
             e.printStackTrace()
         }
