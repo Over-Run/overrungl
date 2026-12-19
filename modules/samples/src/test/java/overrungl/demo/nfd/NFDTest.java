@@ -24,9 +24,10 @@
 
 package overrungl.demo.nfd;
 
+import org.lwjgl.system.SegmentStack;
+import org.lwjgl.system.ffm.StructArray;
 import overrungl.nfd.NFDEnumerator;
 import overrungl.nfd.NFDFilterItem;
-import overrungl.util.MemoryStack;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.MemorySegment;
@@ -47,7 +48,7 @@ public final class NFDTest {
         // or before/after every time you want to show a file dialog.
         NFD_Init();
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             MemorySegment pOutPath = stack.allocate(ValueLayout.ADDRESS);
             String outPath;
 
@@ -55,7 +56,7 @@ public final class NFDTest {
             final var filterItem = setupFilterItem(stack);
 
             // show the dialog
-            final int result = NFD_OpenDialog(pOutPath, filterItem.segment(), (int) filterItem.estimateCount(), MemorySegment.NULL);
+            final int result = NFD_OpenDialog(pOutPath, filterItem.segment(), (int) filterItem.length(), MemorySegment.NULL);
             outPath = MemoryUtil.nativeString(pOutPath.get(ValueLayout.ADDRESS, 0));
 
             switch (result) {
@@ -76,14 +77,14 @@ public final class NFDTest {
         // or before/after every time you want to show a file dialog.
         NFD_Init();
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             MemorySegment pOutPaths = stack.allocate(ValueLayout.ADDRESS);
 
             // prepare filters for the dialog
             final var filterItem = setupFilterItem(stack);
 
             // show the dialog
-            final int result = NFD_OpenDialogMultiple(pOutPaths, filterItem.segment(), (int) filterItem.estimateCount(), MemorySegment.NULL);
+            final int result = NFD_OpenDialogMultiple(pOutPaths, filterItem.segment(), (int) filterItem.length(), MemorySegment.NULL);
             MemorySegment outPaths = pOutPaths.get(ValueLayout.ADDRESS, 0);
 
             switch (result) {
@@ -92,14 +93,14 @@ public final class NFDTest {
                     System.out.println("Success!");
 
                     int numPaths;
-                    try (MemoryStack stack1 = MemoryStack.pushLocal()) {
+                    try (SegmentStack stack1 = SegmentStack.stackPush()) {
                         MemorySegment pNumPaths = stack1.allocate(ValueLayout.JAVA_INT);
                         NFD_PathSet_GetCount(outPaths, pNumPaths);
                         numPaths = pNumPaths.get(ValueLayout.JAVA_INT, 0);
                     }
                     for (int i = 0; i < numPaths; i++) {
                         String outPath;
-                        try (MemoryStack stack1 = MemoryStack.pushLocal()) {
+                        try (SegmentStack stack1 = SegmentStack.stackPush()) {
                             var pOutPath = stack1.allocate(ValueLayout.ADDRESS);
                             NFD_PathSet_GetPath(outPaths, i, pOutPath);
                             outPath = MemoryUtil.nativeString(pOutPath.get(ValueLayout.ADDRESS, 0));
@@ -125,14 +126,14 @@ public final class NFDTest {
         // or before/after every time you want to show a file dialog.
         NFD_Init();
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             MemorySegment pOutPaths = stack.allocate(ValueLayout.ADDRESS);
 
             // prepare filters for the dialog
             final var filterItem = setupFilterItem(stack);
 
             // show the dialog
-            final int result = NFD_OpenDialogMultiple(pOutPaths, filterItem.segment(), (int) filterItem.estimateCount(), MemorySegment.NULL);
+            final int result = NFD_OpenDialogMultiple(pOutPaths, filterItem.segment(), (int) filterItem.length(), MemorySegment.NULL);
             MemorySegment outPaths = pOutPaths.get(ValueLayout.ADDRESS, 0);
 
             switch (result) {
@@ -170,7 +171,7 @@ public final class NFDTest {
 
         // show the dialog
         int result;
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             MemorySegment segment = stack.allocate(ValueLayout.ADDRESS);
             result = NFD_PickFolder(segment, MemorySegment.NULL);
             outPath = MemoryUtil.nativeString(segment.get(ValueLayout.ADDRESS, 0));
@@ -192,7 +193,7 @@ public final class NFDTest {
         // or before/after every time you want to show a file dialog.
         NFD_Init();
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             String savePath;
 
             // prepare filters for the dialog
@@ -200,7 +201,7 @@ public final class NFDTest {
 
             // show the dialog
             MemorySegment segment = stack.allocate(ValueLayout.ADDRESS);
-            final int result = NFD_SaveDialog(segment, filterItem.segment(), (int) filterItem.estimateCount(), MemorySegment.NULL, stack.allocateFrom("Untitled.java"));
+            final int result = NFD_SaveDialog(segment, filterItem.segment(), (int) filterItem.length(), MemorySegment.NULL, stack.allocateFrom("Untitled.java"));
             savePath = MemoryUtil.nativeString(segment.get(ValueLayout.ADDRESS, 0));
             switch (result) {
                 case NFD_ERROR -> System.err.println("Error: " + NFD_GetError());
@@ -213,7 +214,7 @@ public final class NFDTest {
         NFD_Quit();
     }
 
-    public static void main(String[] args) {
+    static void main() {
         openDialog();
         openDialogMultiple();
         openDialogMultipleEnum();
@@ -221,11 +222,13 @@ public final class NFDTest {
         saveDialog();
     }
 
-    private static NFDFilterItem setupFilterItem(SegmentAllocator allocator) {
-        return NFDFilterItem.alloc(allocator, 2)
-            .nameAt(0, allocator.allocateFrom("Source code"))
-            .specAt(0, allocator.allocateFrom("java"))
-            .nameAt(1, allocator.allocateFrom("Image file"))
-            .specAt(1, allocator.allocateFrom("png,jpg"));
+    private static StructArray<NFDFilterItem> setupFilterItem(SegmentAllocator allocator) {
+        return NFDFilterItem.$.allocate(allocator, 2)
+            .apply(0, i -> i
+                .name(allocator.allocateFrom("Source code"))
+                .spec(allocator.allocateFrom("java")))
+            .apply(1, i -> i
+                .name(allocator.allocateFrom("Image file"))
+                .spec(allocator.allocateFrom("png,jpg")));
     }
 }

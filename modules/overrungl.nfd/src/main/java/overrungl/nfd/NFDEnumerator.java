@@ -25,7 +25,7 @@
 package overrungl.nfd;
 
 import org.jspecify.annotations.NonNull;
-import overrungl.util.MemoryStack;
+import org.lwjgl.system.SegmentStack;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.MemorySegment;
@@ -85,7 +85,7 @@ public final class NFDEnumerator implements Iterable<String>, AutoCloseable {
             if (curr == null) {
                 throw new NoSuchElementException();
             }
-            try (MemoryStack stack = MemoryStack.pushLocal()) {
+            try (SegmentStack stack = SegmentStack.stackPush()) {
                 MemorySegment outPath = stack.allocate(ADDRESS);
                 int result = NFD_PathSet_EnumNext(segment, outPath);
                 if (result == NFD_ERROR) throw errorIterating();
@@ -119,7 +119,7 @@ public final class NFDEnumerator implements Iterable<String>, AutoCloseable {
      * @return the result and the enumerator.
      */
     public static Result fromPathSet(SegmentAllocator allocator, MemorySegment pathSet) {
-        MemorySegment struct = NFDPathSetEnum.alloc(allocator).segment();
+        MemorySegment struct = NFDPathSetEnum.$.allocateSegment(allocator);
         int result = NFD_PathSet_GetEnum(pathSet, struct);
         return new Result(result == NFD_OKAY ?
             new NFDEnumerator(struct) :
@@ -135,7 +135,7 @@ public final class NFDEnumerator implements Iterable<String>, AutoCloseable {
     @Override
     public Iterator<String> iterator() {
         // TODO: 2023/7/6 Value object
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             MemorySegment outPath = stack.allocate(ADDRESS);
             int result = NFD_PathSet_EnumNext(segment, outPath);
             return switch (result) {

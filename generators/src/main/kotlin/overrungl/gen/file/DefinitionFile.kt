@@ -314,9 +314,15 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
                     |import java.lang.foreign.*;
                     |import static org.lwjgl.system.ffm.FFM.*;
                     |
-                    |@FFMDefinition(${"\"\"\""}
                 """.trimMargin()
             )
+            groupClass.imports.forEach {
+                appendLine("import $it;")
+            }
+            if (groupClass.imports.isNotEmpty()) {
+                appendLine()
+            }
+            appendLine("@FFMDefinition(\"\"\"")
             appendLine("    ${groupClass.kind.typedef} ${groupClass.name} {")
             groupClass.members.forEach {
                 append(

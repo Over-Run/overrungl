@@ -16,7 +16,7 @@
 
 package overrungl.vulkan;
 
-import overrungl.util.MemoryStack;
+import org.lwjgl.system.SegmentStack;
 
 import java.lang.foreign.MemorySegment;
 
@@ -40,7 +40,7 @@ public class VkDevice extends VkDispatchableHandleDevice {
 
     private static VKCapabilitiesDevice getDeviceCapabilities(MemorySegment segment, VkPhysicalDevice physicalDevice) {
         MemorySegment PFN_vkGetDeviceProcAddr;
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             PFN_vkGetDeviceProcAddr = VK10.vkGetInstanceProcAddr(physicalDevice.instance(), stack.allocateFrom("vkGetDeviceProcAddr"));
         }
         return new VKCapabilitiesDevice(segment, (device, name) -> {

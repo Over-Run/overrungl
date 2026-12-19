@@ -114,5 +114,4 @@ fun generateLookupAccessor(
         """.trimMargin()
         )
     })
-    ffmPackages.clear()
 }

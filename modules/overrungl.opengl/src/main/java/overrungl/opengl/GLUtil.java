@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2022-2025 Overrun Organization
+ * Copyright (c) 2022-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -12,16 +12,24 @@
  *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 package overrungl.opengl;
 
 import org.jspecify.annotations.NonNull;
+import org.lwjgl.system.SegmentStack;
 import overrungl.OverrunGL;
 import overrungl.opengl.amd.GLAMDDebugOutput;
 import overrungl.opengl.amd.GLDebugProcAMD;
 import overrungl.opengl.arb.GLARBDebugOutput;
-import overrungl.util.MemoryStack;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.Arena;
@@ -121,7 +129,7 @@ public final class GLUtil {
             // no need GL_KHR_debug
             if (flags.GL30) {
                 int contextFlags;
-                try (MemoryStack stack = MemoryStack.pushLocal()) {
+                try (SegmentStack stack = SegmentStack.stackPush()) {
                     MemorySegment segment = stack.allocate(ValueLayout.JAVA_INT);
                     gl.GetIntegerv(GL_CONTEXT_FLAGS, segment);
                     contextFlags = segment.get(ValueLayout.JAVA_INT, 0);

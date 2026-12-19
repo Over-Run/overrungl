@@ -49,16 +49,6 @@ public final class OverrunGLConfig {
     /// - System property: {@systemProperty overrungl.debug}
     /// - Usage: static
     public static final Entry<Boolean> DEBUG = Entry.of("overrungl.debug", false, Boolean::parseBoolean);
-    /// The default stack size in bytes.
-    /// - Default value: 64 * 1024 = 65536
-    /// - System property: {@systemProperty overrungl.stack.size}
-    /// - Usage: dynamic
-    public static final Entry<Long> STACK_SIZE = Entry.of("overrungl.stack.size", 64L * 1024, Long::parseLong);
-    /// The default [frame count][overrungl.util.MemoryStack#frameCount()] for a memory stack.
-    /// - Default value: 8
-    /// - System property: {@systemProperty overrungl.stack.frame.count}
-    /// - Usage: dynamic
-    public static final Entry<Integer> STACK_FRAME_COUNT = Entry.of("overrungl.stack.frame.count", 8, Integer::parseInt);
     /// Trace downcall invocations and print messages to [OverrunGL#apiLogger()].
     /// - Default value: `false`
     /// - System property: {@systemProperty overrungl.trace.downcalls}

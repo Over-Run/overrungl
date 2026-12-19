@@ -24,7 +24,7 @@
 
 package overrungl.demo.tinyfd;
 
-import overrungl.util.MemoryStack;
+import org.lwjgl.system.SegmentStack;
 import overrungl.util.MemoryUtil;
 
 import static overrungl.tinyfd.TinyFD.*;
@@ -40,7 +40,7 @@ public class TinyFDDemo {
             case 0 -> IO.println("console mode");
             case 1 -> IO.println("graphic mode");
         }
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             IO.println("tinyfd_response: " + MemoryUtil.nativeString(tinyfd_getGlobalChar(stack.allocateFrom(tinyfd_response))));
         }
         separate();

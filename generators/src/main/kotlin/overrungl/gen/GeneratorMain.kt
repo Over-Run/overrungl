@@ -25,6 +25,7 @@
 package overrungl.gen
 
 import io.github.overrun.codegen.base.GeneratedFileCache
+import overrungl.gen.file.ffmPackages
 import java.io.IOException
 import java.nio.file.Files
 import kotlin.io.path.Path
@@ -38,10 +39,18 @@ fun main() {
 
     val cache1 = GeneratedFileCache.tryLoad(baseDir, cacheFile)
     ScopedValue.where(cache, cache1).run {
-        generateGlfw(Path("modules/overrungl.glfw/"))
-        generateAl(Path("modules/overrungl.openal/"))
-        generateShaderc(Path("modules/overrungl.shaderc/"))
-        generateStb(Path("modules/overrungl.stb/"))
+        val list = listOf(
+            "modules/overrungl.glfw/" to ::generateGlfw,
+            "modules/overrungl.nfd/" to ::generateNfd,
+            "modules/overrungl.openal/" to ::generateAl,
+            "modules/overrungl.shaderc/" to ::generateShaderc,
+            "modules/overrungl.stb/" to ::generateStb,
+            "modules/overrungl.vma/" to ::generateVma,
+        )
+        list.forEach { [path, func] ->
+            func(Path(path))
+            ffmPackages.clear()
+        }
     }
     cache1.save()
     cache1.removedFiles().forEach {

@@ -24,10 +24,10 @@
 
 package overrungl.demo.opengl;
 
+import org.lwjgl.system.SegmentStack;
 import overrungl.demo.util.IOUtil;
 import overrungl.glfw.GLFWErrorCallback;
 import overrungl.opengl.GL;
-import overrungl.util.MemoryStack;
 import overrungl.util.MemoryUtil;
 
 import java.io.IOException;
@@ -41,7 +41,7 @@ import static overrungl.demo.util.IntSegmentConsumer.glDelete;
 import static overrungl.demo.util.IntSegmentConsumer.glGen;
 import static overrungl.glfw.GLFW.*;
 import static overrungl.opengl.GL.*;
-import static overrungl.stb.STBImage.*;
+import static overrungl.stb.STBImage.STBI_rgb;
 
 /**
  * Tests OpenGL 3.0 vertex arrays
@@ -96,9 +96,9 @@ public final class GL30Test {
             gl.Viewport(0, 0, width, height));
         var vidMode = glfw.GetVideoMode(glfw.GetPrimaryMonitor());
         if (vidMode != null) {
-            try (var stack = MemoryStack.pushLocal()) {
-                MemorySegment width = stack.ints(0);
-                MemorySegment height = stack.ints(0);
+            try (var stack = SegmentStack.stackPush()) {
+                MemorySegment width = stack.allocate(JAVA_INT);
+                MemorySegment height = stack.allocate(JAVA_INT);
                 glfw.GetWindowSize(window, width, height);
                 glfw.SetWindowPos(
                     window,
@@ -123,24 +123,24 @@ public final class GL30Test {
         gl.BindTexture(GL_TEXTURE_2D, tex);
         gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            var px = stack.allocIntPtr();
-            var py = stack.allocIntPtr();
-            var pc = stack.allocIntPtr();
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var px = stack.allocate(JAVA_INT);
+            var py = stack.allocate(JAVA_INT);
+            var pc = stack.allocate(JAVA_INT);
             MemorySegment buffer = IOUtil.ioResourceToSegment(arena, "image.png");
             var data = stbi.load_from_memory(
                 buffer,
                 Math.toIntExact(buffer.byteSize()),
-                px.segment(),
-                py.segment(),
-                pc.segment(),
+                px,
+                py,
+                pc,
                 STBI_rgb
             );
             gl.TexImage2D(GL_TEXTURE_2D,
                 0,
                 GL_RGB,
-                px.value(),
-                py.value(),
+                px.get(JAVA_INT, 0),
+                py.get(JAVA_INT, 0),
                 0,
                 GL_RGB,
                 GL_UNSIGNED_BYTE,
@@ -153,8 +153,8 @@ public final class GL30Test {
         program = gl.CreateProgram();
         int vsh = gl.CreateShader(GL_VERTEX_SHADER);
         int fsh = gl.CreateShader(GL_FRAGMENT_SHADER);
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            gl.ShaderSource(vsh, 1, stack.addresses(stack.allocateFrom("""
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            gl.ShaderSource(vsh, 1, stack.allocateFrom(ADDRESS, stack.allocateFrom("""
                 #version 130
 
                 in vec3 position;
@@ -167,7 +167,7 @@ public final class GL30Test {
                     texCoord = uv;
                 }
                 """)), MemorySegment.NULL);
-            gl.ShaderSource(fsh, 1, stack.addresses(stack.allocateFrom("""
+            gl.ShaderSource(fsh, 1, stack.allocateFrom(ADDRESS, stack.allocateFrom("""
                 #version 130
 
                 in vec2 texCoord;

@@ -16,7 +16,7 @@
 
 package overrungl.vulkan;
 
-import overrungl.util.MemoryStack;
+import org.lwjgl.system.SegmentStack;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.MemorySegment;
@@ -51,7 +51,7 @@ public interface VKLoadFunc {
     /// @param name    the name of the function.
     /// @return the function pointer.
     default MemorySegment invoke(MemorySegment segment, String name) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             return invoke(segment, MemoryUtil.allocString(stack, name));
         }
     }

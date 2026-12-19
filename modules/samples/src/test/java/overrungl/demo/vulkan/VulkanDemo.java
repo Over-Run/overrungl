@@ -24,9 +24,10 @@
 
 package overrungl.demo.vulkan;
 
+import org.lwjgl.system.SegmentStack;
 import overrungl.demo.util.IOUtil;
 import overrungl.glfw.GLFWVidMode;
-import overrungl.util.*;
+import overrungl.util.MemoryUtil;
 import overrungl.vulkan.*;
 import overrungl.vulkan.khr.VKKHRSwapchain;
 import overrungl.vulkan.khr.struct.VkPresentInfoKHR;
@@ -40,6 +41,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.*;
 
+import static java.lang.foreign.ValueLayout.*;
 import static overrungl.demo.Libraries.glfw;
 import static overrungl.demo.Libraries.shaderc;
 import static overrungl.glfw.GLFW.*;
@@ -94,7 +96,7 @@ public class VulkanDemo {
             glfw.WindowHint(GLFW_POSITION_Y, (videoMode.height() - HEIGHT) / 2);
         }
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             window = glfw.CreateWindow(WIDTH, HEIGHT, stack.allocateFrom("vulkan-test"), MemorySegment.NULL, MemorySegment.NULL);
         }
         if (MemoryUtil.isNullPointer(window)) {
@@ -125,10 +127,10 @@ public class VulkanDemo {
         if (MemoryUtil.isNullPointer(VK.globalCommands().PFN_vkEnumerateInstanceVersion)) {
             instanceVersion = VK_API_VERSION_1_0;
         } else {
-            try (MemoryStack stack = MemoryStack.pushLocal()) {
-                IntPtr p = stack.allocIntPtr();
-                vkEnumerateInstanceVersion(p.segment());
-                instanceVersion = p.value();
+            try (SegmentStack stack = SegmentStack.stackPush()) {
+                var p = stack.allocate(JAVA_INT);
+                vkEnumerateInstanceVersion(p);
+                instanceVersion = p.get(JAVA_INT, 0);
             }
         }
         System.out.println("Instance version: " + versionString(instanceVersion));
@@ -136,14 +138,14 @@ public class VulkanDemo {
 
 
         String[] instanceLayerNames;
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            IntPtr pCount = stack.allocIntPtr();
-            vkEnumerateInstanceLayerProperties(pCount.segment(), MemorySegment.NULL);
-            int count = pCount.value();
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var pCount = stack.allocate(JAVA_INT);
+            vkEnumerateInstanceLayerProperties(pCount, MemorySegment.NULL);
+            int count = pCount.get(JAVA_INT, 0);
             instanceLayerNames = new String[count + 1];
 
             var properties = VkLayerProperties.alloc(stack, count);
-            vkEnumerateInstanceLayerProperties(pCount.segment(), properties.segment());
+            vkEnumerateInstanceLayerProperties(pCount, properties.segment());
             System.out.println("===== Instance layer properties =====");
             for (int i = 0; i < count; i++) {
                 String layerName = MemoryUtil.nativeString(properties._layerNameAt(i));
@@ -155,14 +157,14 @@ public class VulkanDemo {
 
 
         for (String layerName : instanceLayerNames) {
-            try (MemoryStack stack = MemoryStack.pushLocal()) {
+            try (SegmentStack stack = SegmentStack.stackPush()) {
                 MemorySegment pLayerName = MemoryUtil.allocString(stack, layerName);
-                IntPtr pCount = stack.allocIntPtr();
-                vkEnumerateInstanceExtensionProperties(pLayerName, pCount.segment(), MemorySegment.NULL);
-                int count = pCount.value();
+                var pCount = stack.allocate(JAVA_INT);
+                vkEnumerateInstanceExtensionProperties(pLayerName, pCount, MemorySegment.NULL);
+                int count = pCount.get(JAVA_INT, 0);
 
                 var properties = VkExtensionProperties.alloc(stack, count);
-                vkEnumerateInstanceExtensionProperties(pLayerName, pCount.segment(), properties.segment());
+                vkEnumerateInstanceExtensionProperties(pLayerName, pCount, properties.segment());
                 System.out.println("===== Instance extension properties for layer " + layerName + " =====");
                 printExtensionProperties(properties, count);
                 System.out.println();
@@ -171,9 +173,9 @@ public class VulkanDemo {
         }
 
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            IntPtr pExtCount = stack.allocIntPtr();
-            MemorySegment extensions = glfw.GetRequiredInstanceExtensions(pExtCount.segment());
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var pExtCount = stack.allocate(JAVA_INT);
+            MemorySegment extensions = glfw.GetRequiredInstanceExtensions(pExtCount);
 
             VkInstanceCreateInfo createInfo = VkInstanceCreateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO)
@@ -186,28 +188,28 @@ public class VulkanDemo {
                     .apiVersion(instanceVersion == VK_API_VERSION_1_0 ? VK_API_VERSION_1_0 : VK_API_VERSION_1_4)
                     .segment())
                 .enabledLayerCount(ENABLE_VALIDATION_LAYERS ? 1 : 0)
-                .ppEnabledLayerNames(ENABLE_VALIDATION_LAYERS ? stack.addresses(stack.allocateFrom("VK_LAYER_KHRONOS_validation")) : MemorySegment.NULL)
-                .enabledExtensionCount(pExtCount.value())
+                .ppEnabledLayerNames(ENABLE_VALIDATION_LAYERS ? stack.allocateFrom(ADDRESS, stack.allocateFrom("VK_LAYER_KHRONOS_validation")) : MemorySegment.NULL)
+                .enabledExtensionCount(pExtCount.get(JAVA_INT, 0))
                 .ppEnabledExtensionNames(extensions);
-            VoidPtr p = stack.allocVoidPtr();
-            check(vkCreateInstance(createInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create instance");
-            instance = new VkInstance(p.value());
+            var p = stack.allocate(ADDRESS);
+            check(vkCreateInstance(createInfo.segment(), MemorySegment.NULL, p), "failed to create instance");
+            instance = new VkInstance(p.get(ADDRESS, 0));
         }
     }
 
     private void pickPhysicalDevice() {
         VkPhysicalDevice[] physicalDevices;
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            IntPtr pDeviceCount = stack.allocIntPtr();
-            vkEnumeratePhysicalDevices(instance, pDeviceCount.segment(), MemorySegment.NULL);
-            int count = pDeviceCount.value();
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var pDeviceCount = stack.allocate(JAVA_INT);
+            vkEnumeratePhysicalDevices(instance, pDeviceCount, MemorySegment.NULL);
+            int count = pDeviceCount.get(JAVA_INT, 0);
 
-            var pDevices = stack.allocVoidPtr(count);
-            vkEnumeratePhysicalDevices(instance, pDeviceCount.segment(), pDevices.segment());
+            var pDevices = stack.allocate(ADDRESS, count);
+            vkEnumeratePhysicalDevices(instance, pDeviceCount, pDevices);
             physicalDevices = new VkPhysicalDevice[count];
 
             for (int i = 0; i < count; i++) {
-                physicalDevices[i] = new VkPhysicalDevice(pDevices.valueAt(i), instance);
+                physicalDevices[i] = new VkPhysicalDevice(pDevices.getAtIndex(ADDRESS, i), instance);
             }
         }
         if (physicalDevices.length == 0) {
@@ -216,7 +218,7 @@ public class VulkanDemo {
 
 
         for (VkPhysicalDevice physicalDevice : physicalDevices) {
-            try (MemoryStack stack = MemoryStack.pushLocal()) {
+            try (SegmentStack stack = SegmentStack.stackPush()) {
                 var properties = VkPhysicalDeviceProperties.alloc(stack);
                 vkGetPhysicalDeviceProperties(physicalDevice, properties.segment());
                 int apiVersion = properties.apiVersion();
@@ -249,13 +251,13 @@ public class VulkanDemo {
 
         Map<MemorySegment, String[]> physicalDeviceLayerNames = HashMap.newHashMap(physicalDevices.length);
         for (VkPhysicalDevice physicalDevice : physicalDevices) {
-            try (MemoryStack stack = MemoryStack.pushLocal()) {
-                IntPtr pCount = stack.allocIntPtr();
-                vkEnumerateDeviceLayerProperties(physicalDevice, pCount.segment(), MemorySegment.NULL);
-                int count = pCount.value();
+            try (SegmentStack stack = SegmentStack.stackPush()) {
+                var pCount = stack.allocate(JAVA_INT);
+                vkEnumerateDeviceLayerProperties(physicalDevice, pCount, MemorySegment.NULL);
+                int count = pCount.get(JAVA_INT, 0);
 
                 var properties = VkLayerProperties.alloc(stack, count);
-                vkEnumerateDeviceLayerProperties(physicalDevice, pCount.segment(), properties.segment());
+                vkEnumerateDeviceLayerProperties(physicalDevice, pCount, properties.segment());
 
                 System.out.println("===== Physical device layer properties for handle 0x" + Long.toHexString(physicalDevice.segment().address()) + " =====");
                 String[] array = new String[count + 1];
@@ -272,14 +274,14 @@ public class VulkanDemo {
 
         for (VkPhysicalDevice physicalDevice : physicalDevices) {
             for (String layerName : physicalDeviceLayerNames.get(physicalDevice.segment())) {
-                try (MemoryStack stack = MemoryStack.pushLocal()) {
+                try (SegmentStack stack = SegmentStack.stackPush()) {
                     MemorySegment pLayerName = MemoryUtil.allocString(stack, layerName);
-                    IntPtr pCount = stack.allocIntPtr();
-                    vkEnumerateDeviceExtensionProperties(physicalDevice, pLayerName, pCount.segment(), MemorySegment.NULL);
-                    int count = pCount.value();
+                    var pCount = stack.allocate(JAVA_INT);
+                    vkEnumerateDeviceExtensionProperties(physicalDevice, pLayerName, pCount, MemorySegment.NULL);
+                    int count = pCount.get(JAVA_INT, 0);
 
                     var properties = VkExtensionProperties.alloc(stack, count);
-                    vkEnumerateDeviceExtensionProperties(physicalDevice, pLayerName, pCount.segment(), properties.segment());
+                    vkEnumerateDeviceExtensionProperties(physicalDevice, pLayerName, pCount, properties.segment());
                     System.out.println("===== Physical device extension properties for handle 0x" + Long.toHexString(physicalDevice.segment().address()) + " layer " + layerName + " =====");
                     printExtensionProperties(properties, count);
                     System.out.println();
@@ -292,13 +294,13 @@ public class VulkanDemo {
     }
 
     private void createDevice() {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            IntPtr pCount = stack.allocIntPtr();
-            vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, pCount.segment(), MemorySegment.NULL);
-            int count = pCount.value();
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var pCount = stack.allocate(JAVA_INT);
+            vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, pCount, MemorySegment.NULL);
+            int count = pCount.get(JAVA_INT, 0);
 
             var properties = VkQueueFamilyProperties.alloc(stack, count);
-            vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, pCount.segment(), properties.segment());
+            vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, pCount, properties.segment());
             for (int i = 0; i < count; i++) {
                 if ((properties.queueFlagsAt(i) & VK_QUEUE_GRAPHICS_BIT) != 0) {
                     graphicsQueueFamilyIndex = i;
@@ -307,7 +309,7 @@ public class VulkanDemo {
             }
         }
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             String[] extensionNames = {VKKHRSwapchain.VK_KHR_SWAPCHAIN_EXTENSION_NAME};
 
             var createInfo = VkDeviceCreateInfo.alloc(stack)
@@ -317,42 +319,42 @@ public class VulkanDemo {
                     .sType(VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO)
                     .queueFamilyIndex(graphicsQueueFamilyIndex)
                     .queueCount(1)
-                    .pQueuePriorities(stack.floats(1.0f))
+                    .pQueuePriorities(stack.allocateFrom(JAVA_FLOAT, 1.0f))
                     .segment())
                 .enabledLayerCount(0)
                 .enabledExtensionCount(extensionNames.length)
                 .ppEnabledExtensionNames(MemoryUtil.allocArray(stack, extensionNames));
-            VoidPtr pDevice = stack.allocVoidPtr();
-            check(vkCreateDevice(physicalDevice, createInfo.segment(), MemorySegment.NULL, pDevice.segment()), "failed to create device");
-            device = new VkDevice(pDevice.value(), physicalDevice);
+            var pDevice = stack.allocate(ADDRESS);
+            check(vkCreateDevice(physicalDevice, createInfo.segment(), MemorySegment.NULL, pDevice), "failed to create device");
+            device = new VkDevice(pDevice.get(ADDRESS, 0), physicalDevice);
         }
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            VoidPtr p = stack.allocVoidPtr();
-            vkGetDeviceQueue(device, graphicsQueueFamilyIndex, 0, p.segment());
-            graphicsQueue = new VkQueue(p.value(), device);
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var p = stack.allocate(ADDRESS);
+            vkGetDeviceQueue(device, graphicsQueueFamilyIndex, 0, p);
+            graphicsQueue = new VkQueue(p.get(ADDRESS, 0), device);
         }
     }
 
     private void createSurface() {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            LongPtr p = stack.allocLongPtr();
-            check(glfw.CreateWindowSurface(instance.segment(), window, MemorySegment.NULL, p.segment()), "failed to create surface");
-            surface = p.value();
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var p = stack.allocate(JAVA_LONG);
+            check(glfw.CreateWindowSurface(instance.segment(), window, MemorySegment.NULL, p), "failed to create surface");
+            surface = p.get(JAVA_LONG, 0);
         }
     }
 
     private void createSwapChain() {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var surfaceCapabilities = VkSurfaceCapabilitiesKHR.alloc(stack);
             vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, surfaceCapabilities.segment());
 
-            IntPtr pSurfaceFormatCount = stack.allocIntPtr();
-            vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, pSurfaceFormatCount.segment(), MemorySegment.NULL);
-            int surfaceFormatCount = pSurfaceFormatCount.value();
+            var pSurfaceFormatCount = stack.allocate(JAVA_INT);
+            vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, pSurfaceFormatCount, MemorySegment.NULL);
+            int surfaceFormatCount = pSurfaceFormatCount.get(JAVA_INT, 0);
 
             var surfaceFormats = VkSurfaceFormatKHR.alloc(stack, surfaceFormatCount);
-            vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, pSurfaceFormatCount.segment(), surfaceFormats.segment());
+            vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, pSurfaceFormatCount, surfaceFormats.segment());
 
             int imageFormat = -1;
             int imageColorSpace = -1;
@@ -403,29 +405,29 @@ public class VulkanDemo {
                 .imageUsage(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
                 .imageSharingMode(VK_SHARING_MODE_EXCLUSIVE)
                 .queueFamilyIndexCount(0)
-                .pQueueFamilyIndices(stack.ints(graphicsQueueFamilyIndex))
+                .pQueueFamilyIndices(stack.allocateFrom(JAVA_INT, graphicsQueueFamilyIndex))
                 .preTransform(surfaceCapabilities.currentTransform())
                 .compositeAlpha(compositeAlpha)
                 .presentMode(VK_PRESENT_MODE_FIFO_KHR)
                 .clipped(VK_TRUE);
-            LongPtr p = stack.allocLongPtr();
-            check(vkCreateSwapchainKHR(device, createInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create swap chain");
-            swapChain = p.value();
+            var p = stack.allocate(JAVA_LONG);
+            check(vkCreateSwapchainKHR(device, createInfo.segment(), MemorySegment.NULL, p), "failed to create swap chain");
+            swapChain = p.get(JAVA_LONG, 0);
         }
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            IntPtr pCount = stack.allocIntPtr();
-            vkGetSwapchainImagesKHR(device, swapChain, pCount.segment(), MemorySegment.NULL);
-            int count = pCount.value();
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var pCount = stack.allocate(JAVA_INT);
+            vkGetSwapchainImagesKHR(device, swapChain, pCount, MemorySegment.NULL);
+            int count = pCount.get(JAVA_INT, 0);
 
-            var pImages = stack.allocLongPtr(count);
-            vkGetSwapchainImagesKHR(device, swapChain, pCount.segment(), pImages.segment());
+            var pImages = stack.allocate(JAVA_LONG, count);
+            vkGetSwapchainImagesKHR(device, swapChain, pCount, pImages);
             for (int i = 0; i < count; i++) {
-                swapChainImages.add(pImages.valueAt(i));
+                swapChainImages.add(pImages.getAtIndex(JAVA_LONG, i));
             }
         }
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             for (Long image : swapChainImages) {
                 var createInfo = VkImageViewCreateInfo.alloc(stack)
                     .sType(VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO)
@@ -441,24 +443,24 @@ public class VulkanDemo {
                     .subresourceRange$levelCount(1)
                     .subresourceRange$baseArrayLayer(0)
                     .subresourceRange$layerCount(1);
-                LongPtr pView = stack.allocLongPtr();
-                vkCreateImageView(device, createInfo.segment(), MemorySegment.NULL, pView.segment());
-                swapChainImageViews.add(pView.value());
+                var pView = stack.allocate(JAVA_LONG);
+                vkCreateImageView(device, createInfo.segment(), MemorySegment.NULL, pView);
+                swapChainImageViews.add(pView.get(JAVA_LONG, 0));
             }
         }
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            LongPtr p = stack.allocLongPtr();
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var p = stack.allocate(JAVA_LONG);
             var semaphoreCreateInfo = VkSemaphoreCreateInfo.alloc(stack).sType(VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO);
             for (int i = 0; i < swapChainImages.size(); i++) {
-                check(vkCreateSemaphore(device, semaphoreCreateInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create render finished semaphore");
-                renderFinishedSemaphores.add(p.value());
+                check(vkCreateSemaphore(device, semaphoreCreateInfo.segment(), MemorySegment.NULL, p), "failed to create render finished semaphore");
+                renderFinishedSemaphores.add(p.get(JAVA_LONG, 0));
             }
         }
     }
 
     private void createRenderPass() {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var createInfo = VkRenderPassCreateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO)
                 .attachmentCount(1)
@@ -481,37 +483,37 @@ public class VulkanDemo {
                         .layout(VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
                         .segment())
                     .segment());
-            LongPtr pRp = stack.allocLongPtr();
-            check(vkCreateRenderPass(device, createInfo.segment(), MemorySegment.NULL, pRp.segment()), "failed to create render pass");
-            renderPass = pRp.value();
+            var pRp = stack.allocate(JAVA_LONG);
+            check(vkCreateRenderPass(device, createInfo.segment(), MemorySegment.NULL, pRp), "failed to create render pass");
+            renderPass = pRp.get(JAVA_LONG, 0);
         }
     }
 
     private void createFramebuffer() {
         for (Long imageView : swapChainImageViews) {
-            try (MemoryStack stack = MemoryStack.pushLocal()) {
+            try (SegmentStack stack = SegmentStack.stackPush()) {
                 var createInfo = VkFramebufferCreateInfo.alloc(stack)
                     .sType(VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO)
                     .renderPass(renderPass)
                     .attachmentCount(1)
-                    .pAttachments(stack.longs(imageView))
+                    .pAttachments(stack.allocateFrom(JAVA_LONG, imageView))
                     .width(swapChainWidth)
                     .height(swapChainHeight)
                     .layers(1);
-                LongPtr pFb = stack.allocLongPtr();
-                check(vkCreateFramebuffer(device, createInfo.segment(), MemorySegment.NULL, pFb.segment()), "failed to create framebuffer");
-                framebuffers.add(pFb.value());
+                var pFb = stack.allocate(JAVA_LONG);
+                check(vkCreateFramebuffer(device, createInfo.segment(), MemorySegment.NULL, pFb), "failed to create framebuffer");
+                framebuffers.add(pFb.get(JAVA_LONG, 0));
             }
         }
     }
 
     private void createPipelineLayout() {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var createInfo = VkPipelineLayoutCreateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO);
-            LongPtr p = stack.allocLongPtr();
-            check(vkCreatePipelineLayout(device, createInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create pipeline layout");
-            pipelineLayout = p.value();
+            var p = stack.allocate(JAVA_LONG);
+            check(vkCreatePipelineLayout(device, createInfo.segment(), MemorySegment.NULL, p), "failed to create pipeline layout");
+            pipelineLayout = p.get(JAVA_LONG, 0);
         }
     }
 
@@ -538,12 +540,12 @@ public class VulkanDemo {
                 .sType(VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO)
                 .codeSize(codeSize)
                 .pCode(code);
-            LongPtr p = LongPtr.alloc(arena);
-            check(vkCreateShaderModule(device, createInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create shader module from " + filename);
+            var p = arena.allocate(JAVA_LONG);
+            check(vkCreateShaderModule(device, createInfo.segment(), MemorySegment.NULL, p), "failed to create shader module from " + filename);
             shaderc.result_release(compileResult);
             shaderc.compile_options_release(compileOptions);
             shaderc.compiler_release(compiler);
-            return p.value();
+            return p.get(JAVA_LONG, 0);
         }
     }
 
@@ -551,7 +553,7 @@ public class VulkanDemo {
         long vertexShader = createShaderModule("vk/vert.vert", shaderc_glsl_vertex_shader);
         long fragmentShader = createShaderModule("vk/frag.frag", shaderc_glsl_fragment_shader);
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             MemorySegment main = stack.allocateFrom("main");
 
             var stages = VkPipelineShaderStageCreateInfo.alloc(stack, 2)
@@ -608,7 +610,7 @@ public class VulkanDemo {
             var dynamicState = VkPipelineDynamicStateCreateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO)
                 .dynamicStateCount(2)
-                .pDynamicStates(stack.ints(VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR));
+                .pDynamicStates(stack.allocateFrom(JAVA_INT, VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR));
 
             var createInfo = VkGraphicsPipelineCreateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO)
@@ -626,9 +628,9 @@ public class VulkanDemo {
                 .layout(pipelineLayout)
                 .renderPass(renderPass)
                 .subpass(0);
-            LongPtr p = stack.allocLongPtr();
-            check(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, createInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create graphics pipeline");
-            graphicsPipeline = p.value();
+            var p = stack.allocate(JAVA_LONG);
+            check(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, createInfo.segment(), MemorySegment.NULL, p), "failed to create graphics pipeline");
+            graphicsPipeline = p.get(JAVA_LONG, 0);
         } finally {
             vkDestroyShaderModule(device, vertexShader, MemorySegment.NULL);
             vkDestroyShaderModule(device, fragmentShader, MemorySegment.NULL);
@@ -636,43 +638,43 @@ public class VulkanDemo {
     }
 
     private void createCommandPool() {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var createInfo = VkCommandPoolCreateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO)
                 .flags(VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT)
                 .queueFamilyIndex(graphicsQueueFamilyIndex);
-            LongPtr p = stack.allocLongPtr();
-            check(vkCreateCommandPool(device, createInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create command pool");
-            commandPool = p.value();
+            var p = stack.allocate(JAVA_LONG);
+            check(vkCreateCommandPool(device, createInfo.segment(), MemorySegment.NULL, p), "failed to create command pool");
+            commandPool = p.get(JAVA_LONG, 0);
         }
     }
 
     private void createCommandBuffer() {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var createInfo = VkCommandBufferAllocateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO)
                 .commandPool(commandPool)
                 .level(VK_COMMAND_BUFFER_LEVEL_PRIMARY)
                 .commandBufferCount(1);
-            VoidPtr p = stack.allocVoidPtr();
-            check(vkAllocateCommandBuffers(device, createInfo.segment(), p.segment()), "failed to allocate command buffer");
-            commandBuffer = new VkCommandBuffer(p.value(), device);
+            var p = stack.allocate(ADDRESS);
+            check(vkAllocateCommandBuffers(device, createInfo.segment(), p), "failed to allocate command buffer");
+            commandBuffer = new VkCommandBuffer(p.get(ADDRESS, 0), device);
         }
     }
 
     private void createSync() {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var semaphoreCreateInfo = VkSemaphoreCreateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO);
             var fenceCreateInfo = VkFenceCreateInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_FENCE_CREATE_INFO);
 
-            LongPtr p = stack.allocLongPtr();
-            check(vkCreateSemaphore(device, semaphoreCreateInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create image available semaphore");
-            imageAvailableSemaphore = p.value();
+            var p = stack.allocate(JAVA_LONG);
+            check(vkCreateSemaphore(device, semaphoreCreateInfo.segment(), MemorySegment.NULL, p), "failed to create image available semaphore");
+            imageAvailableSemaphore = p.get(JAVA_LONG, 0);
 
-            check(vkCreateFence(device, fenceCreateInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create in flight fence");
-            inFlightFence = p.value();
+            check(vkCreateFence(device, fenceCreateInfo.segment(), MemorySegment.NULL, p), "failed to create in flight fence");
+            inFlightFence = p.get(JAVA_LONG, 0);
         }
     }
 
@@ -689,19 +691,19 @@ public class VulkanDemo {
 
     private void render() {
         int imageIndex;
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            IntPtr p = stack.allocIntPtr();
-            check(vkAcquireNextImageKHR(device, swapChain, -1, imageAvailableSemaphore, VK_NULL_HANDLE, p.segment()), "failed to acquire next image");
-            imageIndex = p.value();
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var p = stack.allocate(JAVA_INT);
+            check(vkAcquireNextImageKHR(device, swapChain, -1, imageAvailableSemaphore, VK_NULL_HANDLE, p), "failed to acquire next image");
+            imageIndex = p.get(JAVA_INT, 0);
         }
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var beginInfo = VkCommandBufferBeginInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO)
                 .flags(VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT);
             check(vkBeginCommandBuffer(commandBuffer, beginInfo.segment()), "failed to begin command buffer");
         }
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var beginInfo = VkRenderPassBeginInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO)
                 .renderPass(renderPass)
@@ -720,7 +722,7 @@ public class VulkanDemo {
             vkCmdBeginRenderPass(commandBuffer, beginInfo.segment(), VK_SUBPASS_CONTENTS_INLINE);
         }
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, graphicsPipeline);
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var viewport = VkViewport.alloc(stack)
                 .x(0.0f)
                 .y(0.0f)
@@ -740,32 +742,32 @@ public class VulkanDemo {
         vkCmdEndRenderPass(commandBuffer);
         check(vkEndCommandBuffer(commandBuffer), "failed to end command buffer");
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var submitInfo = VkSubmitInfo.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_SUBMIT_INFO)
                 .waitSemaphoreCount(1)
-                .pWaitSemaphores(stack.longs(imageAvailableSemaphore))
-                .pWaitDstStageMask(stack.ints(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT))
+                .pWaitSemaphores(stack.allocateFrom(JAVA_LONG, imageAvailableSemaphore))
+                .pWaitDstStageMask(stack.allocateFrom(JAVA_INT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT))
                 .commandBufferCount(1)
-                .pCommandBuffers(stack.addresses(commandBuffer.segment()))
+                .pCommandBuffers(stack.allocateFrom(ADDRESS, commandBuffer.segment()))
                 .signalSemaphoreCount(1)
-                .pSignalSemaphores(stack.longs(renderFinishedSemaphores.get(imageIndex)));
+                .pSignalSemaphores(stack.allocateFrom(JAVA_LONG, renderFinishedSemaphores.get(imageIndex)));
             check(vkQueueSubmit(graphicsQueue, 1, submitInfo.segment(), inFlightFence), "failed to submit command buffer to graphics queue");
         }
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             var presentInfo = VkPresentInfoKHR.alloc(stack)
                 .sType(VK_STRUCTURE_TYPE_PRESENT_INFO_KHR)
                 .waitSemaphoreCount(1)
-                .pWaitSemaphores(stack.longs(renderFinishedSemaphores.get(imageIndex)))
+                .pWaitSemaphores(stack.allocateFrom(JAVA_LONG, renderFinishedSemaphores.get(imageIndex)))
                 .swapchainCount(1)
-                .pSwapchains(stack.longs(swapChain))
-                .pImageIndices(stack.ints(imageIndex));
+                .pSwapchains(stack.allocateFrom(JAVA_LONG, swapChain))
+                .pImageIndices(stack.allocateFrom(JAVA_INT, imageIndex));
             check(vkQueuePresentKHR(graphicsQueue, presentInfo.segment()), "failed to present graphics queue");
         }
 
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            MemorySegment pFences = stack.longs(inFlightFence);
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            MemorySegment pFences = stack.allocateFrom(JAVA_LONG, inFlightFence);
             vkWaitForFences(device, 1, pFences, VK_TRUE, -1);
             vkResetFences(device, 1, pFences);
         }

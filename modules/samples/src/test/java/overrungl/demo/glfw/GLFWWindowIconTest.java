@@ -24,10 +24,11 @@
 
 package overrungl.demo.glfw;
 
+import org.lwjgl.system.SegmentStack;
 import overrungl.demo.util.IOUtil;
-import overrungl.glfw.*;
+import overrungl.glfw.GLFWErrorCallback;
+import overrungl.glfw.GLFWImage;
 import overrungl.opengl.GL;
-import overrungl.util.MemoryStack;
 import overrungl.util.MemoryUtil;
 
 import java.io.IOException;
@@ -40,7 +41,7 @@ import static overrungl.demo.Libraries.stbi;
 import static overrungl.glfw.GLFW.*;
 import static overrungl.opengl.GL.GL_COLOR_BUFFER_BIT;
 import static overrungl.opengl.GL.GL_DEPTH_BUFFER_BIT;
-import static overrungl.stb.STBImage.*;
+import static overrungl.stb.STBImage.STBI_rgb_alpha;
 
 /**
  * Tests GLFW window icon and STB image
@@ -104,9 +105,9 @@ public final class GLFWWindowIconTest {
             gl.Viewport(0, 0, width, height));
         var vidMode = glfw.GetVideoMode(glfw.GetPrimaryMonitor());
         if (vidMode != null) {
-            try (var stack = MemoryStack.pushLocal()) {
-                MemorySegment width = stack.ints(0);
-                MemorySegment height = stack.ints(0);
+            try (var stack = SegmentStack.stackPush()) {
+                MemorySegment width = stack.allocate(JAVA_INT);
+                MemorySegment height = stack.allocate(JAVA_INT);
                 glfw.GetWindowSize(window, width, height);
                 glfw.SetWindowPos(
                     window,

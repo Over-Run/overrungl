@@ -41,24 +41,6 @@ public final class OverrunGL {
      * The version of OverrunGL.
      */
     public static final String VERSION = "0.3.0";
-    /**
-     * The version of NFD native libraries.
-     */
-    @Deprecated(since = "0.3.0")
-    public static final String NFD_VERSION = "1.2.1.1";
-    /**
-     * The version of stb native libraries.
-     */
-    @Deprecated(since = "0.3.0")
-    public static final String STB_VERSION = "0.1.0.7";
-    /// The version of tiny file dialogs native libraries.
-    ///
-    /// @since 0.2.0
-    @Deprecated(since = "0.3.0")
-    public static final String TINYFD_VERSION = "3.21.2.3";
-    /// The version of Vulkan Memory Allocator native libraries.
-    @Deprecated(since = "0.3.0")
-    public static final String VMA_VERSION = "3.3.0.0";
     private static final Consumer<String> DEFAULT_LOGGER = System.err::println;
     private static Consumer<String> apiLogger = DEFAULT_LOGGER;
 

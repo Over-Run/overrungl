@@ -26,8 +26,8 @@ package overrungl.tinyfd;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.system.SegmentStack;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
-import overrungl.util.MemoryStack;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.MemorySegment;
@@ -149,7 +149,7 @@ public final class TinyFD {
         @Nullable String message,
         @NonNull String iconType
     ) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             return tinyfd_notifyPopup(
                 MemoryUtil.allocString(stack, title),
                 MemoryUtil.allocString(stack, message),
@@ -168,7 +168,7 @@ public final class TinyFD {
         @NonNull String iconType,
         int defaultButton
     ) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             return tinyfd_messageBox(
                 MemoryUtil.allocString(stack, title),
                 MemoryUtil.allocString(stack, message),
@@ -187,7 +187,7 @@ public final class TinyFD {
         @Nullable String message,
         @Nullable String defaultInput
     ) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             return MemoryUtil.nativeString(tinyfd_inputBox(
                 MemoryUtil.allocString(stack, title),
                 MemoryUtil.allocString(stack, message),
@@ -205,7 +205,7 @@ public final class TinyFD {
         @NonNull String @Nullable [] filterPatterns,
         @Nullable String singleFilterDescription
     ) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             return MemoryUtil.nativeString(tinyfd_saveFileDialog(
                 MemoryUtil.allocString(stack, title),
                 MemoryUtil.allocString(stack, defaultPathAndOrFile),
@@ -228,7 +228,7 @@ public final class TinyFD {
         @Nullable String singleFilterDescription,
         boolean allowMultipleSelects
     ) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             return MemoryUtil.nativeString(tinyfd_openFileDialog(
                 MemoryUtil.allocString(stack, title),
                 MemoryUtil.allocString(stack, defaultPathAndOrFile),
@@ -245,7 +245,7 @@ public final class TinyFD {
         @Nullable String title,
         @Nullable String defaultPath
     ) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             return MemoryUtil.nativeString(tinyfd_selectFolderDialog(
                 MemoryUtil.allocString(stack, title),
                 MemoryUtil.allocString(stack, defaultPath)
@@ -267,7 +267,7 @@ public final class TinyFD {
         byte @NonNull [] defaultRGB,
         byte @NonNull [] resultRGB
     ) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
+        try (SegmentStack stack = SegmentStack.stackPush()) {
             MemorySegment aoResultRGB = MemoryUtil.allocArray(stack, resultRGB);
             String s = MemoryUtil.nativeString(tinyfd_colorChooser(
                 MemoryUtil.allocString(stack, title),

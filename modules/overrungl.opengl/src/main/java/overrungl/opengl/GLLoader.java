@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2022-2025 Overrun Organization
+ * Copyright (c) 2022-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -12,11 +12,19 @@
  *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
 
 package overrungl.opengl;
 
-import overrungl.util.MemoryStack;
+import org.lwjgl.system.SegmentStack;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.MemorySegment;
@@ -118,8 +126,8 @@ final class GLLoader {
                 return GetExtensions.FAIL;
             }
             int numExtsI;
-            try (MemoryStack stack = MemoryStack.pushLocal()) {
-                var pNumExtsI = stack.ints(0);
+            try (SegmentStack stack = SegmentStack.stackPush()) {
+                var pNumExtsI = stack.allocate(ValueLayout.JAVA_INT);
                 try {
                     GL10.Handles.MH_glGetIntegerv.invokeExact(glGetIntegerv, GL30.GL_NUM_EXTENSIONS, pNumExtsI);
                 } catch (Throwable e) {

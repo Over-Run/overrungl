@@ -16,10 +16,10 @@
 
 package overrungl.demo.util;
 
-import overrungl.util.IntPtr;
-import overrungl.util.MemoryStack;
+import org.lwjgl.system.SegmentStack;
 
 import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
 
 /**
  * @author squid233
@@ -29,16 +29,16 @@ public interface IntSegmentConsumer {
     void accept(int n, MemorySegment segment);
 
     static void glDelete(int obj, IntSegmentConsumer fun) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            fun.accept(1, stack.ints(obj));
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            fun.accept(1, stack.allocateFrom(ValueLayout.JAVA_INT, obj));
         }
     }
 
     static int glGen(IntSegmentConsumer fun) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            IntPtr ptr = stack.allocIntPtr();
-            fun.accept(1, ptr.segment());
-            return ptr.value();
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            var ptr = stack.allocate(ValueLayout.JAVA_INT);
+            fun.accept(1, ptr);
+            return ptr.get(ValueLayout.JAVA_INT, 0);
         }
     }
 }

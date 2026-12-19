@@ -25,7 +25,7 @@
 package overrungl.vulkan;
 
 import org.lwjgl.system.Configuration;
-import overrungl.util.MemoryStack;
+import org.lwjgl.system.SegmentStack;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.MemorySegment;
@@ -109,7 +109,7 @@ public final class VK {
 
         private MemorySegment getFunctionAddress(String name, boolean required) {
             MemorySegment segment;
-            try (MemoryStack stack = MemoryStack.pushLocal()) {
+            try (SegmentStack stack = SegmentStack.stackPush()) {
                 segment = (MemorySegment) VK10.Handles.MH_vkGetInstanceProcAddr.invokeExact(
                     PFN_vkGetInstanceProcAddr,
                     MemorySegment.NULL,

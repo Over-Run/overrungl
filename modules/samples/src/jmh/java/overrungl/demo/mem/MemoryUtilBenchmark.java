@@ -22,7 +22,6 @@ import org.openjdk.jmh.results.format.ResultFormatType;
 import org.openjdk.jmh.runner.Runner;
 import org.openjdk.jmh.runner.RunnerException;
 import org.openjdk.jmh.runner.options.OptionsBuilder;
-import overrungl.util.MemoryStack;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.Arena;
@@ -72,13 +71,6 @@ public class MemoryUtilBenchmark {
             bh.consume(segment);
         } finally {
             MemoryUtil.free(segment);
-        }
-    }
-
-    @Benchmark
-    public void measureStackCalloc(Blackhole bh) {
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            bh.consume(stack.allocate(size));
         }
     }
 

@@ -25,6 +25,7 @@
 package overrungl.demo.opengl;
 
 import org.joml.Matrix4f;
+import org.lwjgl.system.SegmentStack;
 import org.overrun.timer.Timer;
 import overrungl.glfw.GLFWErrorCallback;
 import overrungl.joml.Matrixn;
@@ -32,7 +33,6 @@ import overrungl.opengl.GL;
 import overrungl.opengl.GLFlags;
 import overrungl.opengl.GLLoadFunc;
 import overrungl.opengl.GLUtil;
-import overrungl.util.MemoryStack;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.Arena;
@@ -113,9 +113,9 @@ public class GL33Test {
             gl.Viewport(0, 0, width, height));
         var vidMode = glfw.GetVideoMode(glfw.GetPrimaryMonitor());
         if (vidMode != null) {
-            try (var stack = MemoryStack.pushLocal()) {
-                MemorySegment width = stack.ints(0);
-                MemorySegment height = stack.ints(0);
+            try (var stack = SegmentStack.stackPush()) {
+                MemorySegment width = stack.allocate(JAVA_INT);
+                MemorySegment height = stack.allocate(JAVA_INT);
                 glfw.GetWindowSize(window, width, height);
                 glfw.SetWindowPos(
                     window,
@@ -141,8 +141,8 @@ public class GL33Test {
         program = gl.CreateProgram();
         int vsh = gl.CreateShader(GL_VERTEX_SHADER);
         int fsh = gl.CreateShader(GL_FRAGMENT_SHADER);
-        try (MemoryStack stack = MemoryStack.pushLocal()) {
-            gl.ShaderSource(vsh, 1, stack.addresses(stack.allocateFrom("""
+        try (SegmentStack stack = SegmentStack.stackPush()) {
+            gl.ShaderSource(vsh, 1, stack.allocateFrom(ADDRESS, stack.allocateFrom("""
                 #version 330
 
                 layout (location = 0) in vec3 position;
@@ -158,7 +158,7 @@ public class GL33Test {
                     vertexColor = color;
                 }
                 """)), MemorySegment.NULL);
-            gl.ShaderSource(fsh, 1, stack.addresses(stack.allocateFrom("""
+            gl.ShaderSource(fsh, 1, stack.allocateFrom(ADDRESS, stack.allocateFrom("""
                 #version 330
 
                 in vec3 vertexColor;

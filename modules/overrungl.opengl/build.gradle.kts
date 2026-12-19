@@ -6,4 +6,5 @@ plugins {
 overrunglModule {
     artifactName = "overrungl-opengl"
     publishInfo = Artifact.OPENGL
+    lwjglArtifactName = "lwjgl-opengl"
 }
