@@ -41,6 +41,7 @@ import java.lang.foreign.MemorySegment;
 import java.util.*;
 
 import static overrungl.demo.Libraries.glfw;
+import static overrungl.demo.Libraries.shaderc;
 import static overrungl.glfw.GLFW.*;
 import static overrungl.shaderc.Shaderc.*;
 import static overrungl.vulkan.VK10.*;
@@ -518,20 +519,20 @@ public class VulkanDemo {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment shaderTextMem = arena.allocateFrom(IOUtil.readClasspath(filename));
             // compile shader
-            MemorySegment compiler = shaderc_compiler_initialize();
-            MemorySegment compileOptions = shaderc_compile_options_initialize();
-            shaderc_compile_options_set_optimization_level(compileOptions, ENABLE_VALIDATION_LAYERS ? shaderc_optimization_level_zero : shaderc_optimization_level_performance);
-            MemorySegment compileResult = shaderc_compile_into_spv(compiler,
+            MemorySegment compiler = shaderc.compiler_initialize();
+            MemorySegment compileOptions = shaderc.compile_options_initialize();
+            shaderc.compile_options_set_optimization_level(compileOptions, ENABLE_VALIDATION_LAYERS ? shaderc_optimization_level_zero : shaderc_optimization_level_performance);
+            MemorySegment compileResult = shaderc.compile_into_spv(compiler,
                 shaderTextMem, shaderTextMem.byteSize() - 1,
                 shaderKind,
                 arena.allocateFrom(filename),
                 arena.allocateFrom("main"),
                 compileOptions);
-            if (shaderc_result_get_compilation_status(compileResult) != shaderc_compilation_status_success) {
-                System.err.println(MemoryUtil.nativeString(shaderc_result_get_error_message(compileResult)));
+            if (shaderc.result_get_compilation_status(compileResult) != shaderc_compilation_status_success) {
+                System.err.println(MemoryUtil.nativeString(shaderc.result_get_error_message(compileResult)));
             }
-            MemorySegment code = shaderc_result_get_bytes(compileResult);
-            long codeSize = shaderc_result_get_length(compileResult);
+            MemorySegment code = shaderc.result_get_bytes(compileResult);
+            long codeSize = shaderc.result_get_length(compileResult);
 
             var createInfo = VkShaderModuleCreateInfo.alloc(arena)
                 .sType(VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO)
@@ -539,9 +540,9 @@ public class VulkanDemo {
                 .pCode(code);
             LongPtr p = LongPtr.alloc(arena);
             check(vkCreateShaderModule(device, createInfo.segment(), MemorySegment.NULL, p.segment()), "failed to create shader module from " + filename);
-            shaderc_result_release(compileResult);
-            shaderc_compile_options_release(compileOptions);
-            shaderc_compiler_release(compiler);
+            shaderc.result_release(compileResult);
+            shaderc.compile_options_release(compileOptions);
+            shaderc.compiler_release(compiler);
             return p.value();
         }
     }

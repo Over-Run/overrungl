@@ -1,15 +1,23 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.shaderc;
-import overrungl.OverrunGL;
-import overrungl.internal.RuntimeHelper;
 import java.lang.foreign.*;
+import java.lang.invoke.*;
 import java.util.*;
 import java.util.function.*;
+import static org.lwjgl.system.ffm.FFM.*;
 
 /// Accessor of symbol lookup of module `shaderc`.
 public final class ShadercLibrary {
     private static SymbolLookup customLookup;
     private ShadercLibrary() {}
+
+    static {
+        var cfg = ffmConfigBuilder(MethodHandles.lookup()).build();
+        ffmConfig(ShadercLibrary.class.getClassLoader().getDefinedPackage("overrungl.shaderc"), cfg);
+    }
+
+    /// Initializes this class.
+    public static void init() {}
 
     /// {@return a supplier of the default symbol lookup which tries loading from local and classpath}
     ///

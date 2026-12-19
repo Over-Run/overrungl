@@ -22,22 +22,27 @@
  * SOFTWARE.
  */
 
-package overrungl.shaderc
+package overrungl.gen
 
 import overrungl.gen.file.DefinitionFile
-import overrungl.gen.generateLookupAccessor
-import overrungl.gen.writeNativeImageRegistration
+import java.nio.file.Path
 
 const val shadercPackage = "overrungl.shaderc"
-const val shadercLookup = "ShadercLibrary.lookup()"
 
-fun main() {
-    DefinitionFile("shaderc.gen").compile(shadercPackage, "Shaderc", shadercLookup)
-    writeNativeImageRegistration(shadercPackage)
+fun generateShaderc(path: Path) {
+    DefinitionFile("shaderc.gen").compile(
+        shadercPackage,
+        "Shaderc",
+        libraryClass = "ShadercLibrary",
+        targetPath = path,
+        prefix = "shaderc_",
+        isNew = true
+    )
     generateLookupAccessor(
         packageName = shadercPackage,
         className = "ShadercLibrary",
         moduleName = "shaderc",
-        lwjglLib = "org.lwjgl.util.shaderc.Shaderc.getLibrary()"
+        lwjglLib = "org.lwjgl.util.shaderc.Shaderc.getLibrary()",
+        targetPath = path
     )
 }

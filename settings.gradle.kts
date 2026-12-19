@@ -48,7 +48,6 @@ file("modules").listFiles()?.forEach {
 include(
     "generators:core",
     "generators:opengl",
-    "generators:shaderc",
     "generators:vulkan"
 )
 
