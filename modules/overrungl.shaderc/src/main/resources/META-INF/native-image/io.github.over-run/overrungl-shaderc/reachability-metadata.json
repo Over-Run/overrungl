@@ -1,6 +1,0 @@
-{
-  "reflection": [
-    { "type": "overrungl.shaderc.ShadercIncludeResolveFn", "allPublicMethods": true },
-    { "type": "overrungl.shaderc.ShadercIncludeResultReleaseFn", "allPublicMethods": true }
-  ]
-}

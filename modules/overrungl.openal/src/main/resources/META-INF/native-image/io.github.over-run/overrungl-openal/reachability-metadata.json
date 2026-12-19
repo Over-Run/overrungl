@@ -1,9 +1,0 @@
-{
-  "reflection": [
-    { "type": "overrungl.openal.ALFoldbackCallback", "allPublicMethods": true },
-    { "type": "overrungl.openal.ALEventProcSOFT", "allPublicMethods": true },
-    { "type": "overrungl.openal.ALBufferCallbackTypeSOFT", "allPublicMethods": true },
-    { "type": "overrungl.openal.ALDebugProcEXT", "allPublicMethods": true },
-    { "type": "overrungl.openal.ALCEventProcTypeSOFT", "allPublicMethods": true }
-  ]
-}

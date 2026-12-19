@@ -1,7 +1,5 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.glfw;
-import overrungl.OverrunGL;
-import overrungl.internal.RuntimeHelper;
 import java.lang.foreign.*;
 import java.lang.invoke.*;
 import java.util.*;

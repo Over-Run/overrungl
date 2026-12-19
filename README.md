@@ -6,14 +6,17 @@
 [![Java CI with Gradle](https://github.com/Over-Run/overrungl/actions/workflows/gradle.yml/badge.svg?event=push)](https://github.com/Over-Run/overrungl/actions/workflows/gradle.yml)
 <!--[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/8279/badge)](https://www.bestpractices.dev/projects/8279)-->
 
+## Notice
+
+NFD, TinyFD and VMA will not receive API update because these modules contain too many JNI functions.
+
 ## Overview
 
-[//]: # (TODO: new API)
-
 ```java
+static final GLFW glfw = GLFW.load();
 void main() {
     // use MemorySegment to represent memory addresses
-    MemorySegment window = glfwCreateWindow(
+    MemorySegment window = glfw.CreateWindow(
         800, 600,
         // use MemoryUtil::allocString to allocate string and manage by GC
         MemoryUtil.allocString("Title"),
@@ -28,14 +31,14 @@ void main() {
         var pWidth = arena.allocate(ValueLayout.JAVA_INT);
         var pHeight = arena.allocate(ValueLayout.JAVA_INT);
 
-        glfwGetFramebufferSize(window, pWidth, pHeight);
+        glfw.GetFramebufferSize(window, pWidth, pHeight);
 
         width = pWidth.get(ValueLayout.JAVA_INT, 0);
         height = pHeight.get(ValueLayout.JAVA_INT, 0);
     }
 
     // for OpenGL, create instance of wrappers
-    var gl = new GL(GLFW::glfwGetProcAddress);
+    var gl = new GL(glfw::GetProcAddress);
     // invoke OpenGL functions via instance methods
     gl.ClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 }

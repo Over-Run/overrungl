@@ -34,9 +34,8 @@ import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.util.Scanner;
 
-import static overrungl.demo.Libraries.stb_vorbis;
+import static overrungl.demo.Libraries.*;
 import static overrungl.openal.AL.*;
-import static overrungl.openal.ALC.*;
 
 /**
  * @author squid233
@@ -44,17 +43,17 @@ import static overrungl.openal.ALC.*;
  */
 public final class OpenALDemo {
     private static void init() {
-        MemorySegment device = alcOpenDevice(MemorySegment.NULL);
-        MemorySegment context = alcCreateContext(device, MemorySegment.NULL);
-        alcMakeContextCurrent(context);
+        MemorySegment device = alc.OpenDevice(MemorySegment.NULL);
+        MemorySegment context = alc.CreateContext(device, MemorySegment.NULL);
+        alc.MakeContextCurrent(context);
     }
 
     private static void dispose() {
-        MemorySegment context = alcGetCurrentContext();
-        MemorySegment device = alcGetContextsDevice(context);
-        alcMakeContextCurrent(MemorySegment.NULL);
-        alcDestroyContext(context);
-        alcCloseDevice(device);
+        MemorySegment context = alc.GetCurrentContext();
+        MemorySegment device = alc.GetContextsDevice(context);
+        alc.MakeContextCurrent(MemorySegment.NULL);
+        alc.DestroyContext(context);
+        alc.CloseDevice(device);
     }
 
     static void main() throws IOException {
@@ -71,7 +70,7 @@ public final class OpenALDemo {
         try {
             init();
 
-            int buffer = alGenBuffers();
+            int buffer = al.GenBuffers();
             try (FileChannel channel = FileChannel.open(Path.of(filename));
                  Arena arena = Arena.ofConfined()) {
                 MemorySegment fileData = channel.map(FileChannel.MapMode.READ_ONLY, 0, channel.size(), arena);
@@ -98,7 +97,7 @@ public final class OpenALDemo {
                 System.out.println("Samples: " + samples);
 
                 int format = channels > 1 ? AL_FORMAT_STEREO16 : AL_FORMAT_MONO16;
-                alBufferData(buffer,
+                al.BufferData(buffer,
                     format,
                     output,
                     samples * (channels > 1 ? 4 : 2),
@@ -107,21 +106,21 @@ public final class OpenALDemo {
                 MemoryUtil.free(output);
             }
 
-            int source = alGenSources();
-            alSourcei(source, AL_BUFFER, buffer);
-            alSourcef(source, AL_PITCH, pitch);
-            alSourcef(source, AL_GAIN, volume);
-            alSource3f(source, AL_POSITION, 0, 0, 0);
-            alSource3f(source, AL_VELOCITY, 0, 0, 0);
-            alSourcei(source, AL_LOOPING, AL_TRUE);
+            int source = al.GenSources();
+            al.Sourcei(source, AL_BUFFER, buffer);
+            al.Sourcef(source, AL_PITCH, pitch);
+            al.Sourcef(source, AL_GAIN, volume);
+            al.Source3f(source, AL_POSITION, 0, 0, 0);
+            al.Source3f(source, AL_VELOCITY, 0, 0, 0);
+            al.Sourcei(source, AL_LOOPING, AL_TRUE);
 
-            alSourcePlay(source);
+            al.SourcePlay(source);
             System.out.println("Press ENTER to exit.");
             sc.nextLine();
-            alSourceStop(source);
+            al.SourceStop(source);
 
-            alDeleteSources(source);
-            alDeleteBuffers(buffer);
+            al.DeleteSources(source);
+            al.DeleteBuffers(buffer);
         } finally {
             dispose();
         }

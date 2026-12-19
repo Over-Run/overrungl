@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2023-2025 Overrun Organization
+ * Copyright (c) 2023-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -44,5 +44,4 @@ module overrungl.core {
 
     requires transitive io.github.overrun.platform;
     requires static org.jspecify;
-    requires static org.graalvm.nativeimage;
 }

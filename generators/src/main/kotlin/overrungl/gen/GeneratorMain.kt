@@ -40,6 +40,7 @@ fun main() {
     ScopedValue.where(cache, cache1).run {
         generateGlfw(Path("modules/overrungl.glfw/"))
         generateStb(Path("modules/overrungl.stb/"))
+        generateAl(Path("modules/overrungl.openal/"))
     }
     cache1.save()
     cache1.removedFiles().forEach {

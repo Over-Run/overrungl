@@ -1105,9 +1105,9 @@ fun StringBuilder.writeFunctionNew(
     }
     if (name != entrypointName) {
         appendLine("    @FFMName(\"$entrypointName\")")
-        if (prefix != null && entrypointName == func.entrypoint) {
-            appendLine("    @FFMNoPrefix")
-        }
+    }
+    if (prefix != null && entrypointName == func.entrypoint) {
+        appendLine("    @FFMNoPrefix")
     }
     append("    ${func.javaReturnType} ${name}(")
     when (func.allocatorRequirement) {

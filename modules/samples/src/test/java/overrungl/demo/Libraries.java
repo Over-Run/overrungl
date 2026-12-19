@@ -25,6 +25,8 @@
 package overrungl.demo;
 
 import overrungl.glfw.GLFW;
+import overrungl.openal.AL;
+import overrungl.openal.ALC;
 import overrungl.stb.STBImage;
 import overrungl.stb.STBImageWrite;
 import overrungl.stb.STBPerlin;
@@ -37,4 +39,6 @@ public class Libraries {
     public static final STBImageWrite stbiw = STBImageWrite.load();
     public static final STBPerlin stb_perlin = STBPerlin.load();
     public static final STBVorbis stb_vorbis = STBVorbis.load();
+    public static final AL al = AL.load();
+    public static final ALC alc = ALC.load();
 }

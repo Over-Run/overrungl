@@ -1,40 +1,14 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.openal;
 
+import org.jspecify.annotations.*;
+import org.lwjgl.system.ffm.*;
 import java.lang.foreign.*;
-import java.lang.invoke.*;
-import overrungl.internal.*;
-import overrungl.upcall.*;
-import overrungl.util.*;
+import static org.lwjgl.system.ffm.FFM.*;
 
-/// ```
-/// typedef void (*ALEventProcSOFT)((int) ALenum eventType, (unsigned int) ALuint object, (unsigned int) ALuint param, (int) ALsizei length, const ALchar* message, void* userParam);
-/// ```
+@FFMDefinition("void (*ALEventProcSOFT)(ALenum eventType, ALuint object, ALuint param, ALsizei length, const ALchar* message, void* userParam)")
 @FunctionalInterface
-public interface ALEventProcSOFT extends Upcall {
-    /// The function descriptor.
-    FunctionDescriptor DESCRIPTOR = FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS);
-    /// The method handle of the target method.
-    MethodHandle HANDLE = Upcall.findTarget(ALEventProcSOFT.class, "invoke_", DESCRIPTOR);
-
-    /// Allocates `ALEventProcSOFT`.
-    /// @param arena the arena
-    /// @param func  the function
-    /// @return the upcall stub
-    static MemorySegment alloc(Arena arena, ALEventProcSOFT func) {
-        if (func == null) return MemorySegment.NULL;
-        return func.stub(arena);
-    }
-
-    /// The target method of the upcall.
-    void invoke(int eventType, int object, int param, int length, MemorySegment message, MemorySegment userParam);
-
-    /// The target method of the upcall.
-    default void invoke_(int eventType, int object, int param, int length, MemorySegment message, MemorySegment userParam) {
-        invoke(eventType, object, param, length, message, userParam);
-    }
-
-    @Override
-    default MemorySegment stub(Arena arena) { return Linker.nativeLinker().upcallStub(HANDLE.bindTo(this), DESCRIPTOR, arena); }
-
+public interface ALEventProcSOFT {
+    UpcallBinder<ALEventProcSOFT> $ = ffmUpcall(ALEventProcSOFT.class);
+    void invoke(int eventType, int object, int param, int length, @FFMNullable MemorySegment message, @FFMNullable MemorySegment userParam);
 }

@@ -47,11 +47,8 @@ file("modules").listFiles()?.forEach {
 
 include(
     "generators:core",
-    "generators:nfd",
-    "generators:openal",
     "generators:opengl",
     "generators:shaderc",
-    "generators:vma",
     "generators:vulkan"
 )
 

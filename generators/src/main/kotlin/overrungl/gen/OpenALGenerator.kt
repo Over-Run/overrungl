@@ -22,33 +22,82 @@
  * SOFTWARE.
  */
 
-package overrungl.openal
+package overrungl.gen
 
 import overrungl.gen.file.DefinitionFile
 import overrungl.gen.file.char_boolean
 import overrungl.gen.file.registerDefType
-import overrungl.gen.generateLookupAccessor
-import overrungl.gen.writeNativeImageRegistration
+import java.nio.file.Path
 
 const val alPackage = "overrungl.openal"
-const val alLookup = "OpenALLibrary.lookup()"
 
-fun main() {
+fun generateAl(path: Path) {
     registerDefType("ALboolean", char_boolean.copy(originalName = "ALboolean"))
     registerDefType("ALCboolean", char_boolean.copy(originalName = "ALCboolean"))
 
     val al = DefinitionFile("al.gen")
     val alc = DefinitionFile("alc.gen")
     val alext = DefinitionFile("alext.gen")
-    al.compile(alPackage, "AL", alLookup)
-    alc.compile(alPackage, "ALC", alLookup)
-    alext.compile(alPackage, "ALExt", alLookup)
+    al.compile(
+        alPackage,
+        "AL",
+        libraryClass = "OpenALLibrary",
+        targetPath = path,
+        prefix = "al",
+        isNew = true,
+        customCode =
+            """
+    default int GenSources() {
+        try (var stack = org.lwjgl.system.SegmentStack.stackPush()) {
+            var p = stack.allocate(ValueLayout.JAVA_INT);
+            GenSources(1, p);
+            return p.get(ValueLayout.JAVA_INT, 0);
+        }
+    }
 
-    writeNativeImageRegistration(alPackage)
+    default void DeleteSources(int source) {
+        try (var stack = org.lwjgl.system.SegmentStack.stackPush()) {
+            DeleteSources(1, stack.allocateFrom(ValueLayout.JAVA_INT, source));
+        }
+    }
+
+    default int GenBuffers() {
+        try (var stack = org.lwjgl.system.SegmentStack.stackPush()) {
+            var p = stack.allocate(ValueLayout.JAVA_INT);
+            GenBuffers(1, p);
+            return p.get(ValueLayout.JAVA_INT, 0);
+        }
+    }
+
+    default void DeleteBuffers(int buffer) {
+        try (var stack = org.lwjgl.system.SegmentStack.stackPush()) {
+            DeleteBuffers(1, stack.allocateFrom(ValueLayout.JAVA_INT, buffer));
+        }
+    }
+            """.trimIndent().prependIndent("    ")
+    )
+    alc.compile(
+        alPackage,
+        "ALC",
+        libraryClass = "OpenALLibrary",
+        targetPath = path,
+        prefix = "alc",
+        isNew = true
+    )
+    alext.compile(
+        alPackage,
+        "ALExt",
+        libraryClass = "OpenALLibrary",
+        targetPath = path,
+        prefix = "al",
+        isNew = true
+    )
+
     generateLookupAccessor(
         packageName = alPackage,
         className = "OpenALLibrary",
         moduleName = "openal",
-        lwjglLib = "org.lwjgl.openal.ALC.getFunctionProvider()"
+        lwjglLib = "org.lwjgl.openal.ALC.getFunctionProvider()",
+        targetPath = path
     )
 }

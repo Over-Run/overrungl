@@ -41,8 +41,6 @@ fun generateLookupAccessor(
         appendLine(
             """
                 package $packageName;
-                import overrungl.OverrunGL;
-                import overrungl.internal.RuntimeHelper;
                 import java.lang.foreign.*;
                 import java.lang.invoke.*;
                 import java.util.*;

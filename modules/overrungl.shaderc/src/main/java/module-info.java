@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Overrun Organization
+ * Copyright (c) 2025-2026 Overrun Organization
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -31,7 +31,6 @@ module overrungl.shaderc {
     exports overrungl.shaderc;
 
     requires transitive overrungl.core;
-    requires static org.graalvm.nativeimage;
     requires static org.jspecify;
     requires org.lwjgl.shaderc;
 }
