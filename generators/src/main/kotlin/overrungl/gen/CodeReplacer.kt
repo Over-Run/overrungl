@@ -28,12 +28,6 @@ import java.nio.file.Path
 
 private const val ACTUALLY_WRITE = true
 
-fun replaceCode(originalCode: String, replacingCode: String): String {
-    check(originalCode.indexOf(GENERATOR_BEGIN) != -1 && originalCode.indexOf(GENERATOR_END) != -1) { "Generator region not found" }
-    val split = originalCode.split(GENERATOR_BEGIN, GENERATOR_END)
-    return "${split[0]}$GENERATOR_BEGIN\n$replacingCode    $GENERATOR_END${split[2]}"
-}
-
 // do not write if contents are equal
 fun writeString(path: Path, content: String) {
     if (ACTUALLY_WRITE) {

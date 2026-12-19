@@ -44,7 +44,6 @@ fun generateAl(path: Path) {
         libraryClass = "OpenALLibrary",
         targetPath = path,
         prefix = "al",
-        isNew = true,
         customCode =
             """
     default int GenSources() {
@@ -81,16 +80,14 @@ fun generateAl(path: Path) {
         "ALC",
         libraryClass = "OpenALLibrary",
         targetPath = path,
-        prefix = "alc",
-        isNew = true
+        prefix = "alc"
     )
     alext.compile(
         alPackage,
         "ALExt",
         libraryClass = "OpenALLibrary",
         targetPath = path,
-        prefix = "al",
-        isNew = true
+        prefix = "al"
     )
 
     generateLookupAccessor(

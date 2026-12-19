@@ -134,7 +134,7 @@ class Interpreter {
             is EnumExpression -> {
                 val nameValues = mutableListOf<Pair<String, Int>>()
                 var currentValue = 0
-                expression.nameValues.map { (k, v) ->
+                expression.nameValues.forEach { [k, v] ->
                     if (v == null) {
                         nameValues.add(k to currentValue)
                         enums[k] = currentValue
@@ -219,15 +219,15 @@ class Interpreter {
                         originalName,
                         name,
                         expression.opaque,
-                        expression.members.map {
-                            val pair = convertTypeNamePair(
-                                it.pair,
+                        expression.members.map { (val pair, val bits) ->
+                            (val first, val second) = convertTypeNamePair(
+                                pair,
                                 skipUnknownType = skipUnknownType
                             )
-                            if (!pair.second.complete) {
+                            if (!second.complete) {
                                 complete = false
                             }
-                            GroupTypeMember(pair.first, it.bits)
+                            GroupTypeMember(first, bits)
                         },
                         expression.kind,
                         expression.packageName?.literal as String?,
@@ -245,11 +245,11 @@ class Interpreter {
                     val returnType = evaluate(expression.type) as UndeterminedType
                     var complete = returnType.complete
                     val parameters = expression.parameters.map {
-                        val pair = convertTypeNamePair(it, skipUnknownType = skipUnknownType)
-                        if (!pair.second.complete) {
+                        (val first, val second) = convertTypeNamePair(it, skipUnknownType = skipUnknownType)
+                        if (!second.complete) {
                             complete = false
                         }
-                        pair.first
+                        first
                     }
                     val originalName =
                         "${returnType.type.originalName} (*$name)(${parameters.joinToString { "${it.type.originalName} ${it.name}" }})"

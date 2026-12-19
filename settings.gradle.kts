@@ -46,7 +46,6 @@ file("modules").listFiles()?.forEach {
 }
 
 include(
-    "generators:core",
     "generators:opengl",
     "generators:vulkan"
 )

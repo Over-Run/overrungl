@@ -35,8 +35,7 @@ fun generateShaderc(path: Path) {
         "Shaderc",
         libraryClass = "ShadercLibrary",
         targetPath = path,
-        prefix = "shaderc_",
-        isNew = true
+        prefix = "shaderc_"
     )
     generateLookupAccessor(
         packageName = shadercPackage,

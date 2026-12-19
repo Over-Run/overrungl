@@ -39,7 +39,6 @@ fun generateGlfw(path: Path) {
         libraryClass = "GLFWLibrary",
         targetPath = path,
         prefix = "glfw",
-        isNew = true,
         customCode =
             """    /// Converts the given error code to a readable string.
     ///
@@ -107,8 +106,7 @@ fun generateGlfw(path: Path) {
         "GLFWNative",
         libraryClass = "GLFWLibrary",
         targetPath = path,
-        prefix = "glfw",
-        isNew = true
+        prefix = "glfw"
     )
 
     generateLookupAccessor(

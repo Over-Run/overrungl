@@ -25,7 +25,8 @@
 package overrungl.vulkan
 
 import org.w3c.dom.Element
-import overrungl.gen.*
+import overrungl.gen.commentedFileHeader
+import overrungl.gen.writeString
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createParentDirectories
@@ -313,8 +314,6 @@ fun main() {
     genCapabilities()
     genModuleInfo()
 
-    writeNativeImageRegistration(vulkanPackage)
-
     formatTraits(reg.reg!!.getElementsByTagName("formats").item(0) as Element)
     vkUtil()
 }
@@ -525,7 +524,6 @@ fun genFeature(name: String, featureMap: FeatureMap) {
             list.forEach { cmdName ->
                 val cmd = vk.commands[cmdName]!!
                 val functionDescriptor = functionDescriptor(cmd)
-                nativeImageDowncallDescriptors.add(functionDescriptor)
                 output.appendLine(
                     "        public static final MethodHandle MH_$cmdName = downcallHandle($functionDescriptor);"
                 )
@@ -733,7 +731,6 @@ fun genUpcalls() {
                 val functionDescriptor = functionDescriptor(
                     returnType,
                     params.map { (type, _) -> SimpleParamType("*" in type, listOf(), type) })
-                nativeImageUpcallDescriptors.add("$vulkanPackage.upcall.$name.DESCRIPTOR")
                 append(functionDescriptor)
                 appendLine(";")
                 // method handle

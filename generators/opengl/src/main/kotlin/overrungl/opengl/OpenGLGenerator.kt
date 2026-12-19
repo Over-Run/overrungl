@@ -25,11 +25,13 @@
 package overrungl.opengl
 
 import org.w3c.dom.Element
-import overrungl.gen.*
+import overrungl.gen.GENERATOR_NOTICE
+import overrungl.gen.commentedFileHeader
 import overrungl.gen.file.DefinitionFile
 import overrungl.gen.file.functionDescriptor
 import overrungl.gen.file.registerDefType
 import overrungl.gen.file.unsigned_char_boolean
+import overrungl.gen.writeString
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.io.path.Path
 
@@ -228,7 +230,6 @@ fun main() {
     fun InstanceDowncall.addCommand(command: GLRequireCommand) {
         // descriptor
         val descriptor = functionDescriptor(commandsFile.interpreter.functions()[command.name] ?: error(command.name))
-        nativeImageDowncallDescriptors.add(descriptor)
 
         // handle
         handleFields.add(
@@ -497,8 +498,6 @@ fun main() {
 
     DefinitionFile("struct.gen").compileStructs(openglPackage)
     DefinitionFile("upcall.gen").compileUpcalls(openglPackage)
-
-    writeNativeImageRegistration(openglPackage)
 }
 
 data class GLEnum(val name: String, val value: String, val type: String?)

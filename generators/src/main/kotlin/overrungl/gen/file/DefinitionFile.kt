@@ -24,8 +24,8 @@
 
 package overrungl.gen.file
 
-import overrungl.gen.*
-import java.nio.file.Files
+import overrungl.gen.commentedFileHeader
+import overrungl.gen.writeString
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.createParentDirectories
@@ -146,7 +146,6 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         }
         sb.append(upcallType.parameters.joinToString { p -> p.memoryLayoutWithDimensions.memoryLayout!! })
         sb.appendLine(");")
-        nativeImageUpcallDescriptors.add("$packageName.$className.DESCRIPTOR")
 
         // handle
         sb.appendLine(
@@ -179,7 +178,7 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         sb.appendLine(
             """
                 |    /// The target method of the upcall.
-                |    ${upcallType.returnType.javaType} invoke(${upcallType.parameters.joinToString { p -> "${p.type.javaType} ${p.name}" }});
+                |    ${upcallType.returnType.javaType} invoke(${upcallType.parameters.joinToString { (val type, val name) -> "${type.javaType} $name" }});
                 |
             """.trimMargin()
         )
@@ -202,7 +201,9 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
                 "${
                     upcallType.returnType.processor.processDowncall(
                         "invoke(${
-                            upcallType.parameters.joinToString { p -> p.type.processor.processUpcall(p.name) }
+                            upcallType.parameters.joinToString { (val type, val name) ->
+                                type.processor.processUpcall(name)
+                            }
                         })")
                 };")
             sb.appendLine("    }")
@@ -269,8 +270,8 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
                     sb.append("return ")
                 }
                 sb.append("invoke(")
-                sb.append(upcallType.parameters.joinToString { p ->
-                    p.type.processor.processUpcall(p.name)
+                sb.append(upcallType.parameters.joinToString { (val type, val name) ->
+                    type.processor.processUpcall(name)
                 })
                 sb.appendLine(");")
                 sb.appendLine("    }")
@@ -324,15 +325,15 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
             }
             appendLine("@FFMDefinition(\"\"\"")
             appendLine("    ${groupClass.kind.typedef} ${groupClass.name} {")
-            groupClass.members.forEach {
+            groupClass.members.forEach { (val pair, val bits) ->
                 append(
-                    "        ${it.pair.type.originalName} ${it.pair.name}${
-                        if (it.pair.dimensions.isNotEmpty()) it.pair.dimensions.joinToString("") { d -> "[$d]" }
+                    "        ${pair.type.originalName} ${pair.name}${
+                        if (pair.dimensions.isNotEmpty()) pair.dimensions.joinToString("") { d -> "[$d]" }
                         else ""
                     }"
                 )
-                if (it.bits != null) {
-                    append(" : ${it.bits}")
+                if (bits != null) {
+                    append(" : $bits")
                 }
                 appendLine(";")
             }
@@ -389,15 +390,15 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         sb.appendLine("/// ## Layout")
         sb.appendLine("/// ```")
         sb.appendLine("/// ${groupClass.kind.typedef} ${groupClass.name} {")
-        groupClass.members.forEach {
+        groupClass.members.forEach { (val pair, val bits) ->
             sb.append(
-                "///     ${it.pair.type.originalName} ${it.pair.name}${
-                    if (it.pair.dimensions.isNotEmpty()) it.pair.dimensions.joinToString("") { d -> "[$d]" }
+                "///     ${pair.type.originalName} ${pair.name}${
+                    if (pair.dimensions.isNotEmpty()) pair.dimensions.joinToString("") { d -> "[$d]" }
                     else ""
                 }"
             )
-            if (it.bits != null) {
-                sb.append(" : ${it.bits}")
+            if (bits != null) {
+                sb.append(" : $bits")
             }
             sb.appendLine(";")
         }
@@ -408,12 +409,12 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         // layout
         sb.appendLine("    /// The ${groupClass.kind.typedef} layout of `$className`.")
         sb.appendLine("    public static final ${groupClass.kind.memoryLayoutType} LAYOUT = ${groupClass.kind.layoutBuilder}(")
-        groupClass.members.forEachIndexed { index, it ->
-            sb.append("""        ${groupMemberLayout(it.pair).memoryLayout}.withName("${it.pair.name}")""")
+        groupClass.members.forEachIndexed { index, (val pair, val bits) ->
+            sb.append("""        ${groupMemberLayout(pair).memoryLayout}.withName("${pair.name}")""")
             if (groupClass.kind == GroupTypeKind.BITFIELD) {
                 sb.append(", ")
-                if (it.bits != null) {
-                    sb.append(it.bits)
+                if (bits != null) {
+                    sb.append(bits)
                 } else {
                     sb.append("-1")
                 }
@@ -427,24 +428,24 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         sb.appendLine("    );")
 
         // var handles
-        groupClass.members.forEach { member ->
-            if (member.bits != null) {
+        groupClass.members.forEach { (val pair, val bits) ->
+            if (bits != null) {
                 //TODO
-                println("warning: skipping $className::${member.pair.name}")
+                println("warning: skipping $className::${pair.name}")
                 return@forEach
             }
-            sb.appendLine("    /// The byte offset of `${member.pair.name}`.")
-            sb.appendLine("""    public static final long OFFSET_${member.pair.name} = LAYOUT.byteOffset(PathElement.groupElement("${member.pair.name}"));""")
-            sb.appendLine("    /// The memory layout of `${member.pair.name}`.")
-            sb.appendLine("""    public static final MemoryLayout LAYOUT_${member.pair.name} = LAYOUT.select(PathElement.groupElement("${member.pair.name}"));""")
-            if (member.pair.type !is GroupLayoutType) {
-                sb.append("    /// The [VarHandle] of `${member.pair.name}` of type `(MemorySegment base, long baseOffset, long index")
-                member.pair.dimensions.forEachIndexed { index, _ ->
+            sb.appendLine("    /// The byte offset of `${pair.name}`.")
+            sb.appendLine("""    public static final long OFFSET_${pair.name} = LAYOUT.byteOffset(PathElement.groupElement("${pair.name}"));""")
+            sb.appendLine("    /// The memory layout of `${pair.name}`.")
+            sb.appendLine("""    public static final MemoryLayout LAYOUT_${pair.name} = LAYOUT.select(PathElement.groupElement("${pair.name}"));""")
+            if (pair.type !is GroupLayoutType) {
+                sb.append("    /// The [VarHandle] of `${pair.name}` of type `(MemorySegment base, long baseOffset, long index")
+                pair.dimensions.forEachIndexed { index, _ ->
                     sb.append(", long index$index")
                 }
                 sb.appendLine(")MemorySegment`.")
-                sb.append("""    public static final VarHandle VH_${member.pair.name} = LAYOUT.arrayElementVarHandle(PathElement.groupElement("${member.pair.name}")""")
-                member.pair.dimensions.forEach { _ ->
+                sb.append("""    public static final VarHandle VH_${pair.name} = LAYOUT.arrayElementVarHandle(PathElement.groupElement("${pair.name}")""")
+                pair.dimensions.forEach { _ ->
                     sb.append(", PathElement.sequenceElement()")
                 }
                 sb.appendLine(");")
@@ -516,8 +517,8 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         )
 
         // members
-        groupClass.members.forEach { member ->
-            if (member.bits != null) {
+        groupClass.members.forEach { (val pair, val bits) ->
+            if (bits != null) {
                 //TODO
                 return@forEach
             }
@@ -525,107 +526,107 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
             // static getters
             sb.appendLine(
                 """
-                    |    /// {@return `${member.pair.name}` at the given index}
+                    |    /// {@return `${pair.name}` at the given index}
                     |    /// @param segment the segment of the ${groupClass.kind.typedef}
                     |    /// @param index the index of the ${groupClass.kind.typedef} buffer
                 """.trimMargin()
             )
-            if (member.pair.type is GroupLayoutType || member.pair.dimensions.isNotEmpty()) {
-                sb.appendLine("    public static MemorySegment ${member.pair.name}(MemorySegment segment, long index) { return segment.asSlice(LAYOUT.scale(OFFSET_${member.pair.name}, index), LAYOUT_${member.pair.name}); }")
-                if (member.pair.type !is GroupLayoutType && member.pair.dimensions.isNotEmpty()) {
+            if (pair.type is GroupLayoutType || pair.dimensions.isNotEmpty()) {
+                sb.appendLine("    public static MemorySegment ${pair.name}(MemorySegment segment, long index) { return segment.asSlice(LAYOUT.scale(OFFSET_${pair.name}, index), LAYOUT_${pair.name}); }")
+                if (pair.type !is GroupLayoutType && pair.dimensions.isNotEmpty()) {
                     sb.appendLine(
                         """
-                            |    /// {@return `${member.pair.name}` at the given index}
+                            |    /// {@return `${pair.name}` at the given index}
                             |    /// @param segment the segment of the ${groupClass.kind.typedef}
                             |    /// @param index the index of the ${groupClass.kind.typedef} buffer
                         """.trimMargin()
                     )
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.appendLine("    /// @param index$index the Index $index of the array")
                     }
-                    sb.append("    public static ${member.pair.type.memoryLayout.carrier(null)} ${member.pair.name}(MemorySegment segment, long index")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append("    public static ${pair.type.memoryLayout.carrier(null)} ${pair.name}(MemorySegment segment, long index")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", long index$index")
                     }
-                    sb.append(") { return (${member.pair.type.memoryLayout.carrier(null)}) VH_${member.pair.name}.get(segment, 0L, index")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append(") { return (${pair.type.memoryLayout.carrier(null)}) VH_${pair.name}.get(segment, 0L, index")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", index$index")
                     }
                     sb.appendLine("); }")
                 }
             } else {
-                sb.append("    public static ${member.pair.type.javaType} ${member.pair.name}(MemorySegment segment, long index) { return ")
-                sb.append(member.pair.type.processor.processUpcall(buildString {
-                    if (member.pair.type !is DynamicValueType) {
-                        append("(${member.pair.type.memoryLayout.carrier(null)}) ")
+                sb.append("    public static ${pair.type.javaType} ${pair.name}(MemorySegment segment, long index) { return ")
+                sb.append(pair.type.processor.processUpcall(buildString {
+                    if (pair.type !is DynamicValueType) {
+                        append("(${pair.type.memoryLayout.carrier(null)}) ")
                     }
-                    append("VH_${member.pair.name}.get(segment, 0L, index)")
+                    append("VH_${pair.name}.get(segment, 0L, index)")
                 }))
                 sb.appendLine("; }")
             }
 
             // instance getters
-            sb.appendLine("    /// {@return `${member.pair.name}`}")
-            if (member.pair.type is GroupLayoutType || member.pair.dimensions.isNotEmpty()) {
-                sb.appendLine("    public MemorySegment ${member.pair.name}() { return ${member.pair.name}(this.segment(), 0L); }")
-                if (member.pair.type !is GroupLayoutType && member.pair.dimensions.isNotEmpty()) {
-                    sb.appendLine("    /// {@return `${member.pair.name}`}")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+            sb.appendLine("    /// {@return `${pair.name}`}")
+            if (pair.type is GroupLayoutType || pair.dimensions.isNotEmpty()) {
+                sb.appendLine("    public MemorySegment ${pair.name}() { return ${pair.name}(this.segment(), 0L); }")
+                if (pair.type !is GroupLayoutType && pair.dimensions.isNotEmpty()) {
+                    sb.appendLine("    /// {@return `${pair.name}`}")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.appendLine("    /// @param index$index the Index $index of the array")
                     }
-                    sb.append("    public ${member.pair.type.memoryLayout.carrier(null)} ${member.pair.name}(")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append("    public ${pair.type.memoryLayout.carrier(null)} ${pair.name}(")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         if (index != 0) sb.append(", ")
                         sb.append("long index$index")
                     }
-                    sb.append(") { return ${member.pair.name}(this.segment(), 0L")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append(") { return ${pair.name}(this.segment(), 0L")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", index$index")
                     }
                     sb.appendLine("); }")
                 }
             } else {
-                sb.appendLine("    public ${member.pair.type.javaType} ${member.pair.name}() { return ${member.pair.name}(this.segment(), 0L); }")
+                sb.appendLine("    public ${pair.type.javaType} ${pair.name}() { return ${pair.name}(this.segment(), 0L); }")
             }
 
             // static setters
             sb.appendLine(
                 """
-                    |    /// Sets `${member.pair.name}` with the given value at the given index.
+                    |    /// Sets `${pair.name}` with the given value at the given index.
                     |    /// @param segment the segment of the ${groupClass.kind.typedef}
                     |    /// @param index the index of the ${groupClass.kind.typedef} buffer
                     |    /// @param value the value
                 """.trimMargin()
             )
-            if (member.pair.type is GroupLayoutType || member.pair.dimensions.isNotEmpty()) {
-                sb.appendLine("    public static void ${member.pair.name}(MemorySegment segment, long index, MemorySegment value) { MemorySegment.copy(value, 0L, segment, LAYOUT.scale(OFFSET_${member.pair.name}, index), LAYOUT_${member.pair.name}.byteSize()); }")
-                if (member.pair.type !is GroupLayoutType && member.pair.dimensions.isNotEmpty()) {
+            if (pair.type is GroupLayoutType || pair.dimensions.isNotEmpty()) {
+                sb.appendLine("    public static void ${pair.name}(MemorySegment segment, long index, MemorySegment value) { MemorySegment.copy(value, 0L, segment, LAYOUT.scale(OFFSET_${pair.name}, index), LAYOUT_${pair.name}.byteSize()); }")
+                if (pair.type !is GroupLayoutType && pair.dimensions.isNotEmpty()) {
                     sb.appendLine(
                         """
-                            |    /// Sets `${member.pair.name}` with the given value at the given index.
+                            |    /// Sets `${pair.name}` with the given value at the given index.
                             |    /// @param segment the segment of the ${groupClass.kind.typedef}
                             |    /// @param index the index of the ${groupClass.kind.typedef} buffer
                         """.trimMargin()
                     )
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.appendLine("    /// @param index$index the Index $index of the array")
                     }
                     sb.appendLine("    /// @param value the value")
-                    sb.append("    public static void ${member.pair.name}(MemorySegment segment, long index")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append("    public static void ${pair.name}(MemorySegment segment, long index")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", long index$index")
                     }
-                    sb.append(", ${member.pair.type.memoryLayout.carrier(null)} value) { VH_${member.pair.name}.set(segment, 0L, index")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append(", ${pair.type.memoryLayout.carrier(null)} value) { VH_${pair.name}.set(segment, 0L, index")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", index$index")
                     }
                     sb.appendLine(", value); }")
                 }
             } else {
-                sb.append("    public static void ${member.pair.name}(MemorySegment segment, long index, ${member.pair.type.javaType} value) {")
+                sb.append("    public static void ${pair.name}(MemorySegment segment, long index, ${pair.type.javaType} value) {")
                 sb.appendLine(
-                    " VH_${member.pair.name}.set(segment, 0L, index, ${
-                        member.pair.type.processor.processDowncall(
+                    " VH_${pair.name}.set(segment, 0L, index, ${
+                        pair.type.processor.processDowncall(
                             "value"
                         )
                     }); }"
@@ -635,45 +636,45 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
             // instance setters
             sb.appendLine(
                 """
-                    |    /// Sets `${member.pair.name}` with the given value.
+                    |    /// Sets `${pair.name}` with the given value.
                     |    /// @param value the value
                     |    /// @return `this`
                 """.trimMargin()
             )
-            if (member.pair.type is GroupLayoutType || member.pair.dimensions.isNotEmpty()) {
-                sb.appendLine("    public $className ${member.pair.name}(MemorySegment value) { ${member.pair.name}(this.segment(), 0L, value); return this; }")
-                if (member.pair.type !is GroupLayoutType && member.pair.dimensions.isNotEmpty()) {
-                    sb.appendLine("    /// Sets `${member.pair.name}` with the given value.")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+            if (pair.type is GroupLayoutType || pair.dimensions.isNotEmpty()) {
+                sb.appendLine("    public $className ${pair.name}(MemorySegment value) { ${pair.name}(this.segment(), 0L, value); return this; }")
+                if (pair.type !is GroupLayoutType && pair.dimensions.isNotEmpty()) {
+                    sb.appendLine("    /// Sets `${pair.name}` with the given value.")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.appendLine("    /// @param index$index the Index $index of the array")
                     }
                     sb.appendLine("    /// @param value the value")
                     sb.appendLine("    /// @return `this`")
-                    sb.append("    public $className ${member.pair.name}(")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append("    public $className ${pair.name}(")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         if (index != 0) sb.append(", ")
                         sb.append("long index$index")
                     }
-                    sb.append(", ${member.pair.type.memoryLayout.carrier(null)} value) { ${member.pair.name}(this.segment(), 0L")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append(", ${pair.type.memoryLayout.carrier(null)} value) { ${pair.name}(this.segment(), 0L")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", index$index")
                     }
                     sb.appendLine(", value); return this; }")
                 }
-                if (member.pair.type is GroupLayoutType) {
+                if (pair.type is GroupLayoutType) {
                     val typeJavaName =
-                        "${if (member.pair.type.packageName != null) "${member.pair.type.packageName}." else ""}${member.pair.type.name}"
+                        "${if (pair.type.packageName != null) "${pair.type.packageName}." else ""}${pair.type.name}"
                     sb.appendLine(
                         """
-                            |    /// Accepts `${member.pair.name}` with the given function.
+                            |    /// Accepts `${pair.name}` with the given function.
                             |    /// @param func the function
                             |    /// @return `this`
-                            |    public $className ${member.pair.name}(Consumer<$typeJavaName> func) { func.accept($typeJavaName.of(${member.pair.name}())); return this; }
+                            |    public $className ${pair.name}(Consumer<$typeJavaName> func) { func.accept($typeJavaName.of(${pair.name}())); return this; }
                         """.trimMargin()
                     )
                 }
             } else {
-                sb.appendLine("    public $className ${member.pair.name}(${member.pair.type.javaType} value) { ${member.pair.name}(this.segment(), 0L, value); return this; }")
+                sb.appendLine("    public $className ${pair.name}(${pair.type.javaType} value) { ${pair.name}(this.segment(), 0L, value); return this; }")
             }
 
             sb.appendLine()
@@ -710,8 +711,8 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         )
         sb.appendLine()
 
-        groupClass.members.forEach { member ->
-            if (member.bits != null) {
+        groupClass.members.forEach { (val pair, val bits) ->
+            if (bits != null) {
                 // TODO
                 return@forEach
             }
@@ -719,86 +720,86 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
             // instance getters
             sb.appendLine(
                 """
-                    |    /// {@return `${member.pair.name}` at the given index}
+                    |    /// {@return `${pair.name}` at the given index}
                     |    /// @param index the index of the ${groupClass.kind.typedef} buffer
                 """.trimMargin()
             )
-            if (member.pair.type is GroupLayoutType || member.pair.dimensions.isNotEmpty()) {
-                sb.appendLine("    public MemorySegment ${member.pair.name}At(long index) { return ${member.pair.name}(this.segment(), index); }")
-                if (member.pair.type !is GroupLayoutType && member.pair.dimensions.isNotEmpty()) {
+            if (pair.type is GroupLayoutType || pair.dimensions.isNotEmpty()) {
+                sb.appendLine("    public MemorySegment ${pair.name}At(long index) { return ${pair.name}(this.segment(), index); }")
+                if (pair.type !is GroupLayoutType && pair.dimensions.isNotEmpty()) {
                     sb.appendLine(
                         """
-                            |    /// {@return `${member.pair.name}` at the given index}
+                            |    /// {@return `${pair.name}` at the given index}
                             |    /// @param index the index of the ${groupClass.kind.typedef} buffer
                         """.trimMargin()
                     )
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.appendLine("    /// @param index$index the Index $index of the array")
                     }
-                    sb.append("        public ${member.pair.type.memoryLayout.carrier(null)} ${member.pair.name}At(long index")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append("        public ${pair.type.memoryLayout.carrier(null)} ${pair.name}At(long index")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", long index$index")
                     }
-                    sb.append(") { return ${member.pair.name}(this.segment(), index")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append(") { return ${pair.name}(this.segment(), index")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", index$index")
                     }
                     sb.appendLine("); }")
                 }
             } else {
-                sb.appendLine("    public ${member.pair.type.javaType} ${member.pair.name}At(long index) { return ${member.pair.name}(this.segment(), index); }")
+                sb.appendLine("    public ${pair.type.javaType} ${pair.name}At(long index) { return ${pair.name}(this.segment(), index); }")
             }
 
             // instance setters
             sb.appendLine(
                 """
-                    |    /// Sets `${member.pair.name}` with the given value at the given index.
+                    |    /// Sets `${pair.name}` with the given value at the given index.
                     |    /// @param index the index of the ${groupClass.kind.typedef} buffer
                     |    /// @param value the value
                     |    /// @return `this`
                 """.trimMargin()
             )
-            if (member.pair.type is GroupLayoutType || member.pair.dimensions.isNotEmpty()) {
-                sb.appendLine("    public $className ${member.pair.name}At(long index, MemorySegment value) { ${member.pair.name}(this.segment(), index, value); return this; }")
-                if (member.pair.type !is GroupLayoutType && member.pair.dimensions.isNotEmpty()) {
+            if (pair.type is GroupLayoutType || pair.dimensions.isNotEmpty()) {
+                sb.appendLine("    public $className ${pair.name}At(long index, MemorySegment value) { ${pair.name}(this.segment(), index, value); return this; }")
+                if (pair.type !is GroupLayoutType && pair.dimensions.isNotEmpty()) {
                     sb.appendLine(
                         """
-                            |    /// Sets `${member.pair.name}` with the given value at the given index.
+                            |    /// Sets `${pair.name}` with the given value at the given index.
                             |    /// @param index the index of the ${groupClass.kind.typedef} buffer
                         """.trimMargin()
                     )
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.appendLine("    /// @param index$index the Index $index of the array")
                     }
                     sb.appendLine("    /// @param value the value")
                     sb.appendLine("    /// @return `this`")
-                    sb.append("    public $className ${member.pair.name}At(long index")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append("    public $className ${pair.name}At(long index")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", long index$index")
                     }
-                    sb.append(", ${member.pair.type.memoryLayout.carrier(null)} value) { ${member.pair.name}(this.segment(), index")
-                    member.pair.dimensions.forEachIndexed { index, _ ->
+                    sb.append(", ${pair.type.memoryLayout.carrier(null)} value) { ${pair.name}(this.segment(), index")
+                    pair.dimensions.forEachIndexed { index, _ ->
                         sb.append(", index$index")
                     }
                     sb.appendLine(", value); return this; }")
                 }
-                if (member.pair.type is GroupLayoutType) {
+                if (pair.type is GroupLayoutType) {
                     val typeJavaName =
-                        "${if (member.pair.type.packageName != null) "${member.pair.type.packageName}." else ""}${member.pair.type.name}"
+                        "${if (pair.type.packageName != null) "${pair.type.packageName}." else ""}${pair.type.name}"
                     sb.appendLine(
                         """
-                            |    /// Accepts `${member.pair.name}` with the given function.
+                            |    /// Accepts `${pair.name}` with the given function.
                             |    /// @param index the index of the ${groupClass.kind.typedef} buffer
                             |    /// @param func the function
                             |    /// @return `this`
-                            |    public $className ${member.pair.name}At(long index, Consumer<$typeJavaName> func) { func.accept($typeJavaName.of(${member.pair.name}At(index))); return this; }
+                            |    public $className ${pair.name}At(long index, Consumer<$typeJavaName> func) { func.accept($typeJavaName.of(${pair.name}At(index))); return this; }
                         """.trimMargin()
                     )
                 }
             } else {
                 sb.appendLine(
-                    "    public $className ${member.pair.name}At(long index, ${member.pair.type.javaType} value) {" +
-                        " ${member.pair.name}(this.segment(), index, value); return this; }"
+                    "    public $className ${pair.name}At(long index, ${pair.type.javaType} value) {" +
+                        " ${pair.name}(this.segment(), index, value); return this; }"
                 )
             }
 
@@ -901,107 +902,6 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         })
     }
 
-    private fun compileDowncall(
-        packageName: String,
-        className: String,
-        symbolLookup: String,
-        writeWholeFile: Boolean,
-        targetPath: Path
-    ) {
-        val basePath = Path(packageName.replace('.', '/'), "$className.java")
-        val path = (if (writeWholeFile) targetPath.resolve("src/main/generated/")
-        else targetPath.resolve("src/main/java/")).resolve(basePath)
-        path.createParentDirectories()
-        val sb = StringBuilder()
-
-        if (!writeWholeFile) {
-            sb.append("    ")
-            sb.appendLine(formatter_off)
-        }
-
-        // fields
-        sb.appendLine("    //region Fields")
-        interpreter.macros.values.forEach {
-            sb.appendLine(
-                "    public static final ${it.type} ${it.name} = ${it.value};"
-            )
-        }
-        interpreter.enums.forEach { (name, value) ->
-            sb.appendLine(
-                "    public static final int $name = $value;"
-            )
-        }
-        sb.appendLine("    //endregion")
-
-        sb.appendLine("    /// Method handles.")
-        sb.appendLine("    public static final class Handles {")
-        // method handles
-        interpreter.functions.forEach { (entrypoint, func) ->
-            if (func.body == null) {
-                sb.append("        /// The method handle of [`$entrypoint`][")
-                writeFunctionAsJavadocRef(sb, func)
-                sb.appendLine("].")
-                val functionDescriptor = functionDescriptor(func)
-                sb.appendLine("        public static final MethodHandle MH_$entrypoint = downcallHandle($functionDescriptor);")
-                nativeImageDowncallDescriptors.add(functionDescriptor)
-            }
-        }
-        // function addresses
-        interpreter.functions.forEach { (entrypoint, func) ->
-            if (func.body == null) {
-                sb.append("        /// The function address of [`$entrypoint`][")
-                writeFunctionAsJavadocRef(sb, func)
-                sb.appendLine("].")
-                sb.appendLine("        public final MemorySegment PFN_$entrypoint;")
-            }
-        }
-        sb.appendLine()
-        sb.appendLine("        private Handles() {")
-        sb.appendLine("            var _lookup = $symbolLookup;")
-        interpreter.functions.forEach { (entrypoint, func) ->
-            if (func.body == null) {
-                sb.append("            PFN_$entrypoint = _lookup.")
-                if (func.optional) {
-                    sb.appendLine("""find("$entrypoint").orElse(MemorySegment.NULL);""")
-                } else {
-                    sb.appendLine("""findOrThrow("$entrypoint");""")
-                }
-            }
-        }
-        sb.appendLine("        }")
-        sb.appendLine()
-        sb.appendLine(
-            """
-                |        /// {@return this}
-                |        public static Handles get() {
-                |            final class Holder {
-                |                static final Handles instance = new Handles();
-                |            }
-                |            return Holder.instance;
-                |        }
-            """.trimMargin()
-        )
-        sb.appendLine("    }")
-        sb.appendLine()
-
-        // functions
-        interpreter.functions.forEach { (_, func) ->
-            writeFunction(sb, func, className = className)
-        }
-
-        if (!writeWholeFile) {
-            sb.append("    ")
-            sb.appendLine(formatter_on)
-        }
-
-        val finalString = if (writeWholeFile) {
-            sb.toString()
-        } else {
-            replaceCode(Files.readString(path), sb.toString())
-        }
-        writeString(path, finalString)
-    }
-
     fun compileUpcalls(upcallPackageName: String, targetPath: Path = Path("."), isNew: Boolean = false) {
         interpreter.upcalls.forEach {
             val value = it.value
@@ -1029,26 +929,19 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
     fun compile(
         packageName: String,
         className: String,
-        symbolLookup: String = "",
-        writeWholeFile: Boolean = false,
         structPackageName: String = packageName,
         upcallPackageName: String = packageName,
         hasDowncall: Boolean = true,
         targetPath: Path = Path("."),
         prefix: String? = null,
-        isNew: Boolean = false,
         customCode: String? = null,
         libraryClass: String? = null,
         jni: Boolean = false
     ) {
-        compileUpcalls(upcallPackageName, targetPath, isNew)
-        compileStructs(structPackageName, targetPath, isNew)
+        compileUpcalls(upcallPackageName, targetPath, true)
+        compileStructs(structPackageName, targetPath, true)
         if (hasDowncall) {
-            if (isNew) {
-                compileDowncallNew(packageName, className, libraryClass!!, targetPath, prefix, customCode, jni)
-            } else {
-                compileDowncall(packageName, className, symbolLookup, writeWholeFile, targetPath)
-            }
+            compileDowncallNew(packageName, className, libraryClass!!, targetPath, prefix, customCode, jni)
         }
     }
 }
@@ -1134,8 +1027,7 @@ fun writeFunction(
     sb: StringBuilder,
     func: DefinitionFunction,
     handlesInstance: String = "Handles.get()",
-    staticMethod: Boolean = true,
-    className: String? = null
+    staticMethod: Boolean = true
 ) {
     val hasDynamicType = func.returnType is DynamicValueType ||
         func.parameters.any { it.memoryLayoutWithDimensions is DefTypeDynamicValueLayout }
@@ -1145,9 +1037,9 @@ fun writeFunction(
             |    /// Invokes `${func.entrypoint}`.
             |    /// ```
             |    /// ${func.returnType.originalName} ${func.entrypoint}(${
-            func.parameters.joinToString { p ->
-                "${p.type.originalName} ${p.name}${
-                    if (p.dimensions.isNotEmpty()) p.dimensions.joinToString("") { "[$it]" }
+            func.parameters.joinToString { (val type, val name, val dimensions) ->
+                "${type.originalName} $name${
+                    if (dimensions.isNotEmpty()) dimensions.joinToString("") { "[$it]" }
                     else ""
                 }"
             }
@@ -1164,8 +1056,8 @@ fun writeFunction(
             if (func.requireAllocator) "@NonNull SegmentAllocator __allocator${if (func.parameters.isNotEmpty()) ", " else ""}"
             else ""
         }${
-            func.parameters.joinToString { p ->
-                "${insertNonNullAnnotation(if (p.dimensions.isNotEmpty()) "MemorySegment" else p.type.javaType)} ${p.name}"
+            func.parameters.joinToString { (val type, val name, val dimensions) ->
+                "${insertNonNullAnnotation(if (dimensions.isNotEmpty()) "MemorySegment" else type.javaType)} $name"
             }
         }) {")
     if (func.body != null) {
@@ -1193,9 +1085,9 @@ fun writeFunction(
             if (func.requireAllocator) {
                 append(", __allocator")
             }
-            func.parameters.forEach { p ->
+            func.parameters.forEach { (val type, val name) ->
                 append(", ")
-                append(p.type.processor.processDowncall(p.name))
+                append(type.processor.processDowncall(name))
             }
             append(")")
         }))
@@ -1204,12 +1096,4 @@ fun writeFunction(
     }
     sb.appendLine("    }")
     sb.appendLine()
-}
-
-fun writeFunctionAsJavadocRef(
-    sb: StringBuilder,
-    func: DefinitionFunction
-) {
-    sb.append("#")
-    sb.append(func.name)
 }

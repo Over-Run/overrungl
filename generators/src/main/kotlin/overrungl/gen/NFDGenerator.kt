@@ -30,5 +30,5 @@ import java.nio.file.Path
 const val nfdPackage = "overrungl.nfd"
 
 fun generateNfd(path: Path) {
-    DefinitionFile("nfd.gen").compile(nfdPackage, "NFD", targetPath = path, isNew = true, hasDowncall = false)
+    DefinitionFile("nfd.gen").compile(nfdPackage, "NFD", targetPath = path, hasDowncall = false)
 }

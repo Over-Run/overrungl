@@ -39,7 +39,6 @@ fun generateStb(path: Path) {
         libraryClass = "STBLibrary",
         targetPath = path,
         prefix = "stb_easy_font_",
-        isNew = true,
         jni = true
     )
     DefinitionFile("stb_image.gen").compile(
@@ -48,7 +47,6 @@ fun generateStb(path: Path) {
         libraryClass = "STBLibrary",
         targetPath = path,
         prefix = "stbi_",
-        isNew = true,
         jni = true
     )
     DefinitionFile("stb_image_resize2.gen").compile(
@@ -57,7 +55,6 @@ fun generateStb(path: Path) {
         libraryClass = "STBLibrary",
         targetPath = path,
         prefix = "stbir_",
-        isNew = true,
         jni = true
     )
     DefinitionFile("stb_image_write.gen").compile(
@@ -66,7 +63,6 @@ fun generateStb(path: Path) {
         libraryClass = "STBLibrary",
         targetPath = path,
         prefix = "stbi_",
-        isNew = true,
         jni = true,
         customCode = """
         public static MemorySegment stbi_write_tga_with_rle() {
@@ -88,7 +84,6 @@ fun generateStb(path: Path) {
         libraryClass = "STBLibrary",
         targetPath = path,
         prefix = "stb_perlin_",
-        isNew = true,
         jni = true
     )
     DefinitionFile("stb_rect_pack.gen").compile(
@@ -97,7 +92,6 @@ fun generateStb(path: Path) {
         libraryClass = "STBLibrary",
         targetPath = path,
         prefix = "stbrp_",
-        isNew = true,
         jni = true
     )
     DefinitionFile("stb_truetype.gen").compile(
@@ -106,7 +100,6 @@ fun generateStb(path: Path) {
         libraryClass = "STBLibrary",
         targetPath = path,
         prefix = "stbtt_",
-        isNew = true,
         jni = true,
         customCode = """
             public static float STBTT_POINT_SIZE(float x) {
@@ -120,7 +113,6 @@ fun generateStb(path: Path) {
         libraryClass = "STBLibrary",
         targetPath = path,
         prefix = "stb_vorbis_",
-        isNew = true,
         jni = true
     )
 

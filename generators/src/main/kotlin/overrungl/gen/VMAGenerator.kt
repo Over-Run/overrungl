@@ -30,5 +30,5 @@ import java.nio.file.Path
 const val vmaPackage = "overrungl.vma"
 
 fun generateVma(path: Path) {
-    DefinitionFile("vk_mem_alloc.gen").compile(vmaPackage, "VkMemAlloc", targetPath = path, isNew = true, hasDowncall = false)
+    DefinitionFile("vk_mem_alloc.gen").compile(vmaPackage, "VkMemAlloc", targetPath = path, hasDowncall = false)
 }
