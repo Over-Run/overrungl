@@ -31,7 +31,7 @@ import kotlin.io.path.Path
 import kotlin.io.path.createParentDirectories
 
 val compiledUpcallTypes = mutableListOf<String>()
-val ffmPackages = mutableSetOf<String>()
+val ffmTypes = mutableSetOf<String>()
 
 /**
  * the definition file is often suffixed with `.gen`.
@@ -68,7 +68,7 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         targetPath: Path
     ) {
         val packageName = upcallType.packageName ?: fallbackPackageName
-        ffmPackages.add(packageName)
+        ffmTypes.add("$packageName.$className")
         val path = targetPath.resolve("src/main/generated/", packageName.replace('.', '/'), "$className.java")
         path.createParentDirectories()
         writeString(path, buildString {
@@ -301,7 +301,7 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         targetPath: Path
     ) {
         val packageName = groupClass.packageName ?: fallbackPackageName
-        ffmPackages.add(packageName)
+        ffmTypes.add("$packageName.$className")
         val path = targetPath.resolve("src/main/generated/", packageName.replace('.', '/'), "$className.java")
         path.createParentDirectories()
         writeString(path, buildString {
@@ -827,7 +827,6 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
         customCode: String?,
         jni: Boolean
     ) {
-        ffmPackages.add(packageName)
         val path = targetPath.resolve("src/main/generated/", packageName.replace('.', '/'), "$className.java")
         path.createParentDirectories()
 
@@ -872,10 +871,7 @@ class DefinitionFile(filename: String? = null, rawSourceString: String? = null) 
             appendLine()
 
             interpreter.functions.forEach { [_, func] ->
-                writeFunctionNew(func, prefix, false)
-                if (func.parameters.any { it.type is UpcallType }) {
-                    writeFunctionNew(func, prefix, true)
-                }
+                writeFunctionNew(func, prefix)
             }
             appendLine()
 
@@ -975,6 +971,16 @@ val typesWithoutAnnotation = hashMapOf(
 
 fun insertNonNullAnnotation(type: String) =
     if (typesWithoutAnnotation.containsKey(type)) type else "@NonNull $type"
+
+fun StringBuilder.writeFunctionNew(
+    func: DefinitionFunction,
+    prefix: String?
+) {
+    writeFunctionNew(func, prefix, false)
+    if (func.parameters.any { it.type is UpcallType }) {
+        writeFunctionNew(func, prefix, true)
+    }
+}
 
 fun StringBuilder.writeFunctionNew(
     func: DefinitionFunction,

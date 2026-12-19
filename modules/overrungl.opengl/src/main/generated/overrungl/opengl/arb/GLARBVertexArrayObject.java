@@ -4,75 +4,26 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_vertex_array_object`
-public final class GLARBVertexArrayObject {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBVertexArrayObject {
     public static final int GL_VERTEX_ARRAY_BINDING = 0x85B5;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glBindVertexArray = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDeleteVertexArrays = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGenVertexArrays = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glIsVertexArray = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glBindVertexArray;
-        public final MemorySegment PFN_glDeleteVertexArrays;
-        public final MemorySegment PFN_glGenVertexArrays;
-        public final MemorySegment PFN_glIsVertexArray;
-        private Handles(GLLoadFunc func) {
-            PFN_glBindVertexArray = func.invoke("glBindVertexArray", "glBindVertexArrayOES");
-            PFN_glDeleteVertexArrays = func.invoke("glDeleteVertexArrays", "glDeleteVertexArraysAPPLE", "glDeleteVertexArraysOES");
-            PFN_glGenVertexArrays = func.invoke("glGenVertexArrays", "glGenVertexArraysAPPLE", "glGenVertexArraysOES");
-            PFN_glIsVertexArray = func.invoke("glIsVertexArray", "glIsVertexArrayAPPLE", "glIsVertexArrayOES");
-        }
-    }
 
-    public GLARBVertexArrayObject(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glBindVertexArray(GLuint array)")
+    void BindVertexArray(int array);
 
-    /// Invokes `glBindVertexArray`.
-    /// ```
-    /// void glBindVertexArray((unsigned int) GLuint array);
-    /// ```
-    public void BindVertexArray(int array) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindVertexArray)) throw new GLSymbolNotFoundError("Symbol not found: glBindVertexArray");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindVertexArray", array); }
-        Handles.MH_glBindVertexArray.invokeExact(handles.PFN_glBindVertexArray, array); }
-        catch (Throwable e) { throw new RuntimeException("error in BindVertexArray", e); }
-    }
+    @FFMDefinition("void glDeleteVertexArrays(GLsizei n, const GLuint* arrays)")
+    void DeleteVertexArrays(int n, @FFMNullable MemorySegment arrays);
 
-    /// Invokes `glDeleteVertexArrays`.
-    /// ```
-    /// void glDeleteVertexArrays((int) GLsizei n, const GLuint* arrays);
-    /// ```
-    public void DeleteVertexArrays(int n, @NonNull MemorySegment arrays) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDeleteVertexArrays)) throw new GLSymbolNotFoundError("Symbol not found: glDeleteVertexArrays");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDeleteVertexArrays", n, arrays); }
-        Handles.MH_glDeleteVertexArrays.invokeExact(handles.PFN_glDeleteVertexArrays, n, arrays); }
-        catch (Throwable e) { throw new RuntimeException("error in DeleteVertexArrays", e); }
-    }
+    @FFMDefinition("void glGenVertexArrays(GLsizei n, GLuint* arrays)")
+    void GenVertexArrays(int n, @FFMNullable MemorySegment arrays);
 
-    /// Invokes `glGenVertexArrays`.
-    /// ```
-    /// void glGenVertexArrays((int) GLsizei n, GLuint* arrays);
-    /// ```
-    public void GenVertexArrays(int n, @NonNull MemorySegment arrays) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGenVertexArrays)) throw new GLSymbolNotFoundError("Symbol not found: glGenVertexArrays");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGenVertexArrays", n, arrays); }
-        Handles.MH_glGenVertexArrays.invokeExact(handles.PFN_glGenVertexArrays, n, arrays); }
-        catch (Throwable e) { throw new RuntimeException("error in GenVertexArrays", e); }
-    }
-
-    /// Invokes `glIsVertexArray`.
-    /// ```
-    /// GLboolean glIsVertexArray((unsigned int) GLuint array);
-    /// ```
-    public boolean IsVertexArray(int array) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glIsVertexArray)) throw new GLSymbolNotFoundError("Symbol not found: glIsVertexArray");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glIsVertexArray", array); }
-        return (((byte) Handles.MH_glIsVertexArray.invokeExact(handles.PFN_glIsVertexArray, array)) != 0); }
-        catch (Throwable e) { throw new RuntimeException("error in IsVertexArray", e); }
-    }
+    @FFMDefinition("GLboolean glIsVertexArray(GLuint array)")
+    boolean IsVertexArray(int array);
 
 }

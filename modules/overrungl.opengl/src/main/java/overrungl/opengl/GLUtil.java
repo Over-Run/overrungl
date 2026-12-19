@@ -28,7 +28,6 @@ import org.jspecify.annotations.NonNull;
 import org.lwjgl.system.SegmentStack;
 import overrungl.OverrunGL;
 import overrungl.opengl.amd.GLAMDDebugOutput;
-import overrungl.opengl.amd.GLDebugProcAMD;
 import overrungl.opengl.arb.GLARBDebugOutput;
 import overrungl.util.MemoryUtil;
 
@@ -41,7 +40,7 @@ import java.util.function.Consumer;
 
 import static overrungl.OverrunGL.apiLog;
 import static overrungl.internal.RuntimeHelper.unknownToken;
-import static overrungl.opengl.GL.*;
+import static overrungl.opengl.GL43.*;
 import static overrungl.opengl.amd.GLAMDDebugOutput.*;
 import static overrungl.opengl.arb.GLARBDebugOutput.*;
 
@@ -112,7 +111,7 @@ public final class GLUtil {
             } else {
                 apiLog("[GL] Using KHR_debug for error logging.");
             }
-            gl.DebugMessageCallback(GLDebugProc.alloc(arena, (source, type, id, severity, _, message, _) -> {
+            gl.DebugMessageCallback(arena, (source, type, id, severity, _, message, _) -> {
                 var sb = new StringBuilder(768);
                 sb.append("[OverrunGL] OpenGL debug message\n");
                 printDetail(sb, "ID", "0x" + Integer.toHexString(id).toUpperCase(Locale.ROOT));
@@ -125,7 +124,7 @@ public final class GLUtil {
                     sb.append("    at ").append(element).append("\n");
                 }
                 logger.accept(sb.toString());
-            }), MemorySegment.NULL);
+            }, MemorySegment.NULL);
             // no need GL_KHR_debug
             if (flags.GL30) {
                 int contextFlags;
@@ -144,8 +143,8 @@ public final class GLUtil {
 
         if (flags.GL_ARB_debug_output) {
             apiLog("[GL] Using ARB_debug_output for error logging.");
-            GLARBDebugOutput debugOutput = new GLARBDebugOutput(func);
-            debugOutput.DebugMessageCallbackARB(GLDebugProc.alloc(arena, (source, type, id, severity, _, message, _) -> {
+            GLARBDebugOutput debugOutput = GL.load(GLARBDebugOutput.class, func);
+            debugOutput.DebugMessageCallbackARB(arena, (source, type, id, severity, _, message, _) -> {
                 var sb = new StringBuilder(768);
                 sb.append("[OverrunGL] ARB_debug_output message\n");
                 printDetail(sb, "ID", "0x" + Integer.toHexString(id).toUpperCase(Locale.ROOT));
@@ -158,14 +157,14 @@ public final class GLUtil {
                     sb.append("    at ").append(element).append("\n");
                 }
                 logger.accept(sb.toString());
-            }), MemorySegment.NULL);
+            }, MemorySegment.NULL);
             return () -> debugOutput.DebugMessageCallbackARB(MemorySegment.NULL, MemorySegment.NULL);
         }
 
         if (flags.GL_AMD_debug_output) {
             apiLog("[GL] Using AMD_debug_output for error logging.");
-            GLAMDDebugOutput debugOutput = new GLAMDDebugOutput(func);
-            debugOutput.DebugMessageCallbackAMD(GLDebugProcAMD.alloc(arena, (id, category, severity, _, message, _) -> {
+            GLAMDDebugOutput debugOutput = GL.load(GLAMDDebugOutput.class, func);
+            debugOutput.DebugMessageCallbackAMD(arena, (id, category, severity, _, message, _) -> {
                 var sb = new StringBuilder(768);
                 sb.append("[OverrunGL] AMD_debug_output message\n");
                 printDetail(sb, "ID", "0x" + Integer.toHexString(id).toUpperCase(Locale.ROOT));
@@ -177,7 +176,7 @@ public final class GLUtil {
                     sb.append("    at ").append(element).append("\n");
                 }
                 logger.accept(sb.toString());
-            }), MemorySegment.NULL);
+            }, MemorySegment.NULL);
             return () -> debugOutput.DebugMessageCallbackAMD(MemorySegment.NULL, MemorySegment.NULL);
         }
 

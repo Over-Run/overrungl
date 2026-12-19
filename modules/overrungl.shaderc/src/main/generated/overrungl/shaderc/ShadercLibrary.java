@@ -13,7 +13,9 @@ public final class ShadercLibrary {
 
     static {
         var cfg = ffmConfigBuilder(MethodHandles.lookup()).build();
-        ffmConfig(ShadercLibrary.class.getClassLoader().getDefinedPackage("overrungl.shaderc"), cfg);
+        ffmConfig(overrungl.shaderc.ShadercIncludeResolveFn.class, cfg);
+        ffmConfig(overrungl.shaderc.ShadercIncludeResultReleaseFn.class, cfg);
+        ffmConfig(overrungl.shaderc.ShadercIncludeResult.class, cfg);
     }
 
     /// Initializes this class.

@@ -4,9 +4,13 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// Constants and functions of OpenGL 1.0.
-public class GL10 {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GL10 {
     public static final int GL_DEPTH_BUFFER_BIT = 0x00000100;
     public static final int GL_STENCIL_BUFFER_BIT = 0x00000400;
     public static final int GL_COLOR_BUFFER_BIT = 0x00004000;
@@ -177,686 +181,149 @@ public class GL10 {
     public static final int GL_TEXTURE_WRAP_S = 0x2802;
     public static final int GL_TEXTURE_WRAP_T = 0x2803;
     public static final int GL_REPEAT = 0x2901;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glCullFace = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFrontFace = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glHint = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glLineWidth = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_FLOAT));
-        public static final MethodHandle MH_glPointSize = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_FLOAT));
-        public static final MethodHandle MH_glPolygonMode = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glScissor = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glTexParameterf = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT));
-        public static final MethodHandle MH_glTexParameterfv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glTexParameteri = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glTexParameteriv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glTexImage1D = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glTexImage2D = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glDrawBuffer = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glClear = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glClearColor = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT));
-        public static final MethodHandle MH_glClearStencil = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glClearDepth = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_DOUBLE));
-        public static final MethodHandle MH_glStencilMask = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glColorMask = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_BYTE, ValueLayout.JAVA_BYTE, ValueLayout.JAVA_BYTE));
-        public static final MethodHandle MH_glDepthMask = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_BYTE));
-        public static final MethodHandle MH_glDisable = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glEnable = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFinish = downcallHandle(FunctionDescriptor.ofVoid());
-        public static final MethodHandle MH_glFlush = downcallHandle(FunctionDescriptor.ofVoid());
-        public static final MethodHandle MH_glBlendFunc = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glLogicOp = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glStencilFunc = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glStencilOp = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDepthFunc = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glPixelStoref = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT));
-        public static final MethodHandle MH_glPixelStorei = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glReadBuffer = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glReadPixels = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetBooleanv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetDoublev = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetError = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetFloatv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetIntegerv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetString = downcallHandle(FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetTexImage = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetTexParameterfv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetTexParameteriv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetTexLevelParameterfv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetTexLevelParameteriv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glIsEnabled = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDepthRange = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE));
-        public static final MethodHandle MH_glViewport = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glCullFace;
-        public final MemorySegment PFN_glFrontFace;
-        public final MemorySegment PFN_glHint;
-        public final MemorySegment PFN_glLineWidth;
-        public final MemorySegment PFN_glPointSize;
-        public final MemorySegment PFN_glPolygonMode;
-        public final MemorySegment PFN_glScissor;
-        public final MemorySegment PFN_glTexParameterf;
-        public final MemorySegment PFN_glTexParameterfv;
-        public final MemorySegment PFN_glTexParameteri;
-        public final MemorySegment PFN_glTexParameteriv;
-        public final MemorySegment PFN_glTexImage1D;
-        public final MemorySegment PFN_glTexImage2D;
-        public final MemorySegment PFN_glDrawBuffer;
-        public final MemorySegment PFN_glClear;
-        public final MemorySegment PFN_glClearColor;
-        public final MemorySegment PFN_glClearStencil;
-        public final MemorySegment PFN_glClearDepth;
-        public final MemorySegment PFN_glStencilMask;
-        public final MemorySegment PFN_glColorMask;
-        public final MemorySegment PFN_glDepthMask;
-        public final MemorySegment PFN_glDisable;
-        public final MemorySegment PFN_glEnable;
-        public final MemorySegment PFN_glFinish;
-        public final MemorySegment PFN_glFlush;
-        public final MemorySegment PFN_glBlendFunc;
-        public final MemorySegment PFN_glLogicOp;
-        public final MemorySegment PFN_glStencilFunc;
-        public final MemorySegment PFN_glStencilOp;
-        public final MemorySegment PFN_glDepthFunc;
-        public final MemorySegment PFN_glPixelStoref;
-        public final MemorySegment PFN_glPixelStorei;
-        public final MemorySegment PFN_glReadBuffer;
-        public final MemorySegment PFN_glReadPixels;
-        public final MemorySegment PFN_glGetBooleanv;
-        public final MemorySegment PFN_glGetDoublev;
-        public final MemorySegment PFN_glGetError;
-        public final MemorySegment PFN_glGetFloatv;
-        public final MemorySegment PFN_glGetIntegerv;
-        public final MemorySegment PFN_glGetString;
-        public final MemorySegment PFN_glGetTexImage;
-        public final MemorySegment PFN_glGetTexParameterfv;
-        public final MemorySegment PFN_glGetTexParameteriv;
-        public final MemorySegment PFN_glGetTexLevelParameterfv;
-        public final MemorySegment PFN_glGetTexLevelParameteriv;
-        public final MemorySegment PFN_glIsEnabled;
-        public final MemorySegment PFN_glDepthRange;
-        public final MemorySegment PFN_glViewport;
-        private Handles(GLLoadFunc func) {
-            PFN_glCullFace = func.invoke("glCullFace");
-            PFN_glFrontFace = func.invoke("glFrontFace");
-            PFN_glHint = func.invoke("glHint");
-            PFN_glLineWidth = func.invoke("glLineWidth");
-            PFN_glPointSize = func.invoke("glPointSize");
-            PFN_glPolygonMode = func.invoke("glPolygonMode", "glPolygonModeNV");
-            PFN_glScissor = func.invoke("glScissor");
-            PFN_glTexParameterf = func.invoke("glTexParameterf");
-            PFN_glTexParameterfv = func.invoke("glTexParameterfv");
-            PFN_glTexParameteri = func.invoke("glTexParameteri");
-            PFN_glTexParameteriv = func.invoke("glTexParameteriv");
-            PFN_glTexImage1D = func.invoke("glTexImage1D");
-            PFN_glTexImage2D = func.invoke("glTexImage2D");
-            PFN_glDrawBuffer = func.invoke("glDrawBuffer");
-            PFN_glClear = func.invoke("glClear");
-            PFN_glClearColor = func.invoke("glClearColor");
-            PFN_glClearStencil = func.invoke("glClearStencil");
-            PFN_glClearDepth = func.invoke("glClearDepth");
-            PFN_glStencilMask = func.invoke("glStencilMask");
-            PFN_glColorMask = func.invoke("glColorMask");
-            PFN_glDepthMask = func.invoke("glDepthMask");
-            PFN_glDisable = func.invoke("glDisable");
-            PFN_glEnable = func.invoke("glEnable");
-            PFN_glFinish = func.invoke("glFinish");
-            PFN_glFlush = func.invoke("glFlush");
-            PFN_glBlendFunc = func.invoke("glBlendFunc");
-            PFN_glLogicOp = func.invoke("glLogicOp");
-            PFN_glStencilFunc = func.invoke("glStencilFunc");
-            PFN_glStencilOp = func.invoke("glStencilOp");
-            PFN_glDepthFunc = func.invoke("glDepthFunc");
-            PFN_glPixelStoref = func.invoke("glPixelStoref");
-            PFN_glPixelStorei = func.invoke("glPixelStorei");
-            PFN_glReadBuffer = func.invoke("glReadBuffer");
-            PFN_glReadPixels = func.invoke("glReadPixels");
-            PFN_glGetBooleanv = func.invoke("glGetBooleanv");
-            PFN_glGetDoublev = func.invoke("glGetDoublev");
-            PFN_glGetError = func.invoke("glGetError");
-            PFN_glGetFloatv = func.invoke("glGetFloatv");
-            PFN_glGetIntegerv = func.invoke("glGetIntegerv");
-            PFN_glGetString = func.invoke("glGetString");
-            PFN_glGetTexImage = func.invoke("glGetTexImage");
-            PFN_glGetTexParameterfv = func.invoke("glGetTexParameterfv");
-            PFN_glGetTexParameteriv = func.invoke("glGetTexParameteriv");
-            PFN_glGetTexLevelParameterfv = func.invoke("glGetTexLevelParameterfv");
-            PFN_glGetTexLevelParameteriv = func.invoke("glGetTexLevelParameteriv");
-            PFN_glIsEnabled = func.invoke("glIsEnabled");
-            PFN_glDepthRange = func.invoke("glDepthRange");
-            PFN_glViewport = func.invoke("glViewport");
-        }
-    }
 
-    public GL10(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glCullFace(GLenum mode)")
+    void CullFace(int mode);
 
-    /// Invokes `glCullFace`.
-    /// ```
-    /// void glCullFace((unsigned int) GLenum mode);
-    /// ```
-    public void CullFace(int mode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glCullFace)) throw new GLSymbolNotFoundError("Symbol not found: glCullFace");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glCullFace", mode); }
-        Handles.MH_glCullFace.invokeExact(handles.PFN_glCullFace, mode); }
-        catch (Throwable e) { throw new RuntimeException("error in CullFace", e); }
-    }
+    @FFMDefinition("void glFrontFace(GLenum mode)")
+    void FrontFace(int mode);
 
-    /// Invokes `glFrontFace`.
-    /// ```
-    /// void glFrontFace((unsigned int) GLenum mode);
-    /// ```
-    public void FrontFace(int mode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFrontFace)) throw new GLSymbolNotFoundError("Symbol not found: glFrontFace");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFrontFace", mode); }
-        Handles.MH_glFrontFace.invokeExact(handles.PFN_glFrontFace, mode); }
-        catch (Throwable e) { throw new RuntimeException("error in FrontFace", e); }
-    }
+    @FFMDefinition("void glHint(GLenum target, GLenum mode)")
+    void Hint(int target, int mode);
 
-    /// Invokes `glHint`.
-    /// ```
-    /// void glHint((unsigned int) GLenum target, (unsigned int) GLenum mode);
-    /// ```
-    public void Hint(int target, int mode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glHint)) throw new GLSymbolNotFoundError("Symbol not found: glHint");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glHint", target, mode); }
-        Handles.MH_glHint.invokeExact(handles.PFN_glHint, target, mode); }
-        catch (Throwable e) { throw new RuntimeException("error in Hint", e); }
-    }
+    @FFMDefinition("void glLineWidth(GLfloat width)")
+    void LineWidth(float width);
 
-    /// Invokes `glLineWidth`.
-    /// ```
-    /// void glLineWidth(((float) khronos_float_t) GLfloat width);
-    /// ```
-    public void LineWidth(float width) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glLineWidth)) throw new GLSymbolNotFoundError("Symbol not found: glLineWidth");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glLineWidth", width); }
-        Handles.MH_glLineWidth.invokeExact(handles.PFN_glLineWidth, width); }
-        catch (Throwable e) { throw new RuntimeException("error in LineWidth", e); }
-    }
+    @FFMDefinition("void glPointSize(GLfloat size)")
+    void PointSize(float size);
 
-    /// Invokes `glPointSize`.
-    /// ```
-    /// void glPointSize(((float) khronos_float_t) GLfloat size);
-    /// ```
-    public void PointSize(float size) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glPointSize)) throw new GLSymbolNotFoundError("Symbol not found: glPointSize");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glPointSize", size); }
-        Handles.MH_glPointSize.invokeExact(handles.PFN_glPointSize, size); }
-        catch (Throwable e) { throw new RuntimeException("error in PointSize", e); }
-    }
+    @FFMDefinition("void glPolygonMode(GLenum face, GLenum mode)")
+    void PolygonMode(int face, int mode);
 
-    /// Invokes `glPolygonMode`.
-    /// ```
-    /// void glPolygonMode((unsigned int) GLenum face, (unsigned int) GLenum mode);
-    /// ```
-    public void PolygonMode(int face, int mode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glPolygonMode)) throw new GLSymbolNotFoundError("Symbol not found: glPolygonMode");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glPolygonMode", face, mode); }
-        Handles.MH_glPolygonMode.invokeExact(handles.PFN_glPolygonMode, face, mode); }
-        catch (Throwable e) { throw new RuntimeException("error in PolygonMode", e); }
-    }
+    @FFMDefinition("void glScissor(GLint x, GLint y, GLsizei width, GLsizei height)")
+    void Scissor(int x, int y, int width, int height);
 
-    /// Invokes `glScissor`.
-    /// ```
-    /// void glScissor((int) GLint x, (int) GLint y, (int) GLsizei width, (int) GLsizei height);
-    /// ```
-    public void Scissor(int x, int y, int width, int height) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glScissor)) throw new GLSymbolNotFoundError("Symbol not found: glScissor");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glScissor", x, y, width, height); }
-        Handles.MH_glScissor.invokeExact(handles.PFN_glScissor, x, y, width, height); }
-        catch (Throwable e) { throw new RuntimeException("error in Scissor", e); }
-    }
+    @FFMDefinition("void glTexParameterf(GLenum target, GLenum pname, GLfloat param)")
+    void TexParameterf(int target, int pname, float param);
 
-    /// Invokes `glTexParameterf`.
-    /// ```
-    /// void glTexParameterf((unsigned int) GLenum target, (unsigned int) GLenum pname, ((float) khronos_float_t) GLfloat param);
-    /// ```
-    public void TexParameterf(int target, int pname, float param) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexParameterf)) throw new GLSymbolNotFoundError("Symbol not found: glTexParameterf");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexParameterf", target, pname, param); }
-        Handles.MH_glTexParameterf.invokeExact(handles.PFN_glTexParameterf, target, pname, param); }
-        catch (Throwable e) { throw new RuntimeException("error in TexParameterf", e); }
-    }
+    @FFMDefinition("void glTexParameterfv(GLenum target, GLenum pname, const GLfloat* params)")
+    void TexParameterfv(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glTexParameterfv`.
-    /// ```
-    /// void glTexParameterfv((unsigned int) GLenum target, (unsigned int) GLenum pname, const GLfloat* params);
-    /// ```
-    public void TexParameterfv(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexParameterfv)) throw new GLSymbolNotFoundError("Symbol not found: glTexParameterfv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexParameterfv", target, pname, params); }
-        Handles.MH_glTexParameterfv.invokeExact(handles.PFN_glTexParameterfv, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in TexParameterfv", e); }
-    }
+    @FFMDefinition("void glTexParameteri(GLenum target, GLenum pname, GLint param)")
+    void TexParameteri(int target, int pname, int param);
 
-    /// Invokes `glTexParameteri`.
-    /// ```
-    /// void glTexParameteri((unsigned int) GLenum target, (unsigned int) GLenum pname, (int) GLint param);
-    /// ```
-    public void TexParameteri(int target, int pname, int param) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexParameteri)) throw new GLSymbolNotFoundError("Symbol not found: glTexParameteri");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexParameteri", target, pname, param); }
-        Handles.MH_glTexParameteri.invokeExact(handles.PFN_glTexParameteri, target, pname, param); }
-        catch (Throwable e) { throw new RuntimeException("error in TexParameteri", e); }
-    }
+    @FFMDefinition("void glTexParameteriv(GLenum target, GLenum pname, const GLint* params)")
+    void TexParameteriv(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glTexParameteriv`.
-    /// ```
-    /// void glTexParameteriv((unsigned int) GLenum target, (unsigned int) GLenum pname, const GLint* params);
-    /// ```
-    public void TexParameteriv(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexParameteriv)) throw new GLSymbolNotFoundError("Symbol not found: glTexParameteriv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexParameteriv", target, pname, params); }
-        Handles.MH_glTexParameteriv.invokeExact(handles.PFN_glTexParameteriv, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in TexParameteriv", e); }
-    }
+    @FFMDefinition("void glTexImage1D(GLenum target, GLint level, GLint internalformat, GLsizei width, GLint border, GLenum format, GLenum type, const void* pixels)")
+    void TexImage1D(int target, int level, int internalformat, int width, int border, int format, int type, @FFMNullable MemorySegment pixels);
 
-    /// Invokes `glTexImage1D`.
-    /// ```
-    /// void glTexImage1D((unsigned int) GLenum target, (int) GLint level, (int) GLint internalformat, (int) GLsizei width, (int) GLint border, (unsigned int) GLenum format, (unsigned int) GLenum type, const void* pixels);
-    /// ```
-    public void TexImage1D(int target, int level, int internalformat, int width, int border, int format, int type, @NonNull MemorySegment pixels) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexImage1D)) throw new GLSymbolNotFoundError("Symbol not found: glTexImage1D");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexImage1D", target, level, internalformat, width, border, format, type, pixels); }
-        Handles.MH_glTexImage1D.invokeExact(handles.PFN_glTexImage1D, target, level, internalformat, width, border, format, type, pixels); }
-        catch (Throwable e) { throw new RuntimeException("error in TexImage1D", e); }
-    }
+    @FFMDefinition("void glTexImage2D(GLenum target, GLint level, GLint internalformat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const void* pixels)")
+    void TexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, @FFMNullable MemorySegment pixels);
 
-    /// Invokes `glTexImage2D`.
-    /// ```
-    /// void glTexImage2D((unsigned int) GLenum target, (int) GLint level, (int) GLint internalformat, (int) GLsizei width, (int) GLsizei height, (int) GLint border, (unsigned int) GLenum format, (unsigned int) GLenum type, const void* pixels);
-    /// ```
-    public void TexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type, @NonNull MemorySegment pixels) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexImage2D)) throw new GLSymbolNotFoundError("Symbol not found: glTexImage2D");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexImage2D", target, level, internalformat, width, height, border, format, type, pixels); }
-        Handles.MH_glTexImage2D.invokeExact(handles.PFN_glTexImage2D, target, level, internalformat, width, height, border, format, type, pixels); }
-        catch (Throwable e) { throw new RuntimeException("error in TexImage2D", e); }
-    }
+    @FFMDefinition("void glDrawBuffer(GLenum buf)")
+    void DrawBuffer(int buf);
 
-    /// Invokes `glDrawBuffer`.
-    /// ```
-    /// void glDrawBuffer((unsigned int) GLenum buf);
-    /// ```
-    public void DrawBuffer(int buf) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDrawBuffer)) throw new GLSymbolNotFoundError("Symbol not found: glDrawBuffer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDrawBuffer", buf); }
-        Handles.MH_glDrawBuffer.invokeExact(handles.PFN_glDrawBuffer, buf); }
-        catch (Throwable e) { throw new RuntimeException("error in DrawBuffer", e); }
-    }
+    @FFMDefinition("void glClear(GLbitfield mask)")
+    void Clear(int mask);
 
-    /// Invokes `glClear`.
-    /// ```
-    /// void glClear((unsigned int) GLbitfield mask);
-    /// ```
-    public void Clear(int mask) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClear)) throw new GLSymbolNotFoundError("Symbol not found: glClear");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClear", mask); }
-        Handles.MH_glClear.invokeExact(handles.PFN_glClear, mask); }
-        catch (Throwable e) { throw new RuntimeException("error in Clear", e); }
-    }
+    @FFMDefinition("void glClearColor(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha)")
+    void ClearColor(float red, float green, float blue, float alpha);
 
-    /// Invokes `glClearColor`.
-    /// ```
-    /// void glClearColor(((float) khronos_float_t) GLfloat red, ((float) khronos_float_t) GLfloat green, ((float) khronos_float_t) GLfloat blue, ((float) khronos_float_t) GLfloat alpha);
-    /// ```
-    public void ClearColor(float red, float green, float blue, float alpha) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearColor)) throw new GLSymbolNotFoundError("Symbol not found: glClearColor");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearColor", red, green, blue, alpha); }
-        Handles.MH_glClearColor.invokeExact(handles.PFN_glClearColor, red, green, blue, alpha); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearColor", e); }
-    }
+    @FFMDefinition("void glClearStencil(GLint s)")
+    void ClearStencil(int s);
 
-    /// Invokes `glClearStencil`.
-    /// ```
-    /// void glClearStencil((int) GLint s);
-    /// ```
-    public void ClearStencil(int s) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearStencil)) throw new GLSymbolNotFoundError("Symbol not found: glClearStencil");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearStencil", s); }
-        Handles.MH_glClearStencil.invokeExact(handles.PFN_glClearStencil, s); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearStencil", e); }
-    }
+    @FFMDefinition("void glClearDepth(GLdouble depth)")
+    void ClearDepth(double depth);
 
-    /// Invokes `glClearDepth`.
-    /// ```
-    /// void glClearDepth((double) GLdouble depth);
-    /// ```
-    public void ClearDepth(double depth) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearDepth)) throw new GLSymbolNotFoundError("Symbol not found: glClearDepth");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearDepth", depth); }
-        Handles.MH_glClearDepth.invokeExact(handles.PFN_glClearDepth, depth); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearDepth", e); }
-    }
+    @FFMDefinition("void glStencilMask(GLuint mask)")
+    void StencilMask(int mask);
 
-    /// Invokes `glStencilMask`.
-    /// ```
-    /// void glStencilMask((unsigned int) GLuint mask);
-    /// ```
-    public void StencilMask(int mask) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glStencilMask)) throw new GLSymbolNotFoundError("Symbol not found: glStencilMask");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glStencilMask", mask); }
-        Handles.MH_glStencilMask.invokeExact(handles.PFN_glStencilMask, mask); }
-        catch (Throwable e) { throw new RuntimeException("error in StencilMask", e); }
-    }
+    @FFMDefinition("void glColorMask(GLboolean red, GLboolean green, GLboolean blue, GLboolean alpha)")
+    void ColorMask(boolean red, boolean green, boolean blue, boolean alpha);
 
-    /// Invokes `glColorMask`.
-    /// ```
-    /// void glColorMask(GLboolean red, GLboolean green, GLboolean blue, GLboolean alpha);
-    /// ```
-    public void ColorMask(boolean red, boolean green, boolean blue, boolean alpha) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glColorMask)) throw new GLSymbolNotFoundError("Symbol not found: glColorMask");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glColorMask", red, green, blue, alpha); }
-        Handles.MH_glColorMask.invokeExact(handles.PFN_glColorMask, ((red) ? (byte)1 : (byte)0), ((green) ? (byte)1 : (byte)0), ((blue) ? (byte)1 : (byte)0), ((alpha) ? (byte)1 : (byte)0)); }
-        catch (Throwable e) { throw new RuntimeException("error in ColorMask", e); }
-    }
+    @FFMDefinition("void glDepthMask(GLboolean flag)")
+    void DepthMask(boolean flag);
 
-    /// Invokes `glDepthMask`.
-    /// ```
-    /// void glDepthMask(GLboolean flag);
-    /// ```
-    public void DepthMask(boolean flag) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDepthMask)) throw new GLSymbolNotFoundError("Symbol not found: glDepthMask");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDepthMask", flag); }
-        Handles.MH_glDepthMask.invokeExact(handles.PFN_glDepthMask, ((flag) ? (byte)1 : (byte)0)); }
-        catch (Throwable e) { throw new RuntimeException("error in DepthMask", e); }
-    }
+    @FFMDefinition("void glDisable(GLenum cap)")
+    void Disable(int cap);
 
-    /// Invokes `glDisable`.
-    /// ```
-    /// void glDisable((unsigned int) GLenum cap);
-    /// ```
-    public void Disable(int cap) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDisable)) throw new GLSymbolNotFoundError("Symbol not found: glDisable");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDisable", cap); }
-        Handles.MH_glDisable.invokeExact(handles.PFN_glDisable, cap); }
-        catch (Throwable e) { throw new RuntimeException("error in Disable", e); }
-    }
+    @FFMDefinition("void glEnable(GLenum cap)")
+    void Enable(int cap);
 
-    /// Invokes `glEnable`.
-    /// ```
-    /// void glEnable((unsigned int) GLenum cap);
-    /// ```
-    public void Enable(int cap) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glEnable)) throw new GLSymbolNotFoundError("Symbol not found: glEnable");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glEnable", cap); }
-        Handles.MH_glEnable.invokeExact(handles.PFN_glEnable, cap); }
-        catch (Throwable e) { throw new RuntimeException("error in Enable", e); }
-    }
+    @FFMDefinition("void glFinish()")
+    void Finish();
 
-    /// Invokes `glFinish`.
-    /// ```
-    /// void glFinish();
-    /// ```
-    public void Finish() {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFinish)) throw new GLSymbolNotFoundError("Symbol not found: glFinish");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFinish"); }
-        Handles.MH_glFinish.invokeExact(handles.PFN_glFinish); }
-        catch (Throwable e) { throw new RuntimeException("error in Finish", e); }
-    }
+    @FFMDefinition("void glFlush()")
+    void Flush();
 
-    /// Invokes `glFlush`.
-    /// ```
-    /// void glFlush();
-    /// ```
-    public void Flush() {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFlush)) throw new GLSymbolNotFoundError("Symbol not found: glFlush");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFlush"); }
-        Handles.MH_glFlush.invokeExact(handles.PFN_glFlush); }
-        catch (Throwable e) { throw new RuntimeException("error in Flush", e); }
-    }
+    @FFMDefinition("void glBlendFunc(GLenum sfactor, GLenum dfactor)")
+    void BlendFunc(int sfactor, int dfactor);
 
-    /// Invokes `glBlendFunc`.
-    /// ```
-    /// void glBlendFunc((unsigned int) GLenum sfactor, (unsigned int) GLenum dfactor);
-    /// ```
-    public void BlendFunc(int sfactor, int dfactor) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBlendFunc)) throw new GLSymbolNotFoundError("Symbol not found: glBlendFunc");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBlendFunc", sfactor, dfactor); }
-        Handles.MH_glBlendFunc.invokeExact(handles.PFN_glBlendFunc, sfactor, dfactor); }
-        catch (Throwable e) { throw new RuntimeException("error in BlendFunc", e); }
-    }
+    @FFMDefinition("void glLogicOp(GLenum opcode)")
+    void LogicOp(int opcode);
 
-    /// Invokes `glLogicOp`.
-    /// ```
-    /// void glLogicOp((unsigned int) GLenum opcode);
-    /// ```
-    public void LogicOp(int opcode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glLogicOp)) throw new GLSymbolNotFoundError("Symbol not found: glLogicOp");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glLogicOp", opcode); }
-        Handles.MH_glLogicOp.invokeExact(handles.PFN_glLogicOp, opcode); }
-        catch (Throwable e) { throw new RuntimeException("error in LogicOp", e); }
-    }
+    @FFMDefinition("void glStencilFunc(GLenum func, GLint ref, GLuint mask)")
+    void StencilFunc(int func, int ref, int mask);
 
-    /// Invokes `glStencilFunc`.
-    /// ```
-    /// void glStencilFunc((unsigned int) GLenum func, (int) GLint ref, (unsigned int) GLuint mask);
-    /// ```
-    public void StencilFunc(int func, int ref, int mask) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glStencilFunc)) throw new GLSymbolNotFoundError("Symbol not found: glStencilFunc");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glStencilFunc", func, ref, mask); }
-        Handles.MH_glStencilFunc.invokeExact(handles.PFN_glStencilFunc, func, ref, mask); }
-        catch (Throwable e) { throw new RuntimeException("error in StencilFunc", e); }
-    }
+    @FFMDefinition("void glStencilOp(GLenum fail, GLenum zfail, GLenum zpass)")
+    void StencilOp(int fail, int zfail, int zpass);
 
-    /// Invokes `glStencilOp`.
-    /// ```
-    /// void glStencilOp((unsigned int) GLenum fail, (unsigned int) GLenum zfail, (unsigned int) GLenum zpass);
-    /// ```
-    public void StencilOp(int fail, int zfail, int zpass) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glStencilOp)) throw new GLSymbolNotFoundError("Symbol not found: glStencilOp");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glStencilOp", fail, zfail, zpass); }
-        Handles.MH_glStencilOp.invokeExact(handles.PFN_glStencilOp, fail, zfail, zpass); }
-        catch (Throwable e) { throw new RuntimeException("error in StencilOp", e); }
-    }
+    @FFMDefinition("void glDepthFunc(GLenum func)")
+    void DepthFunc(int func);
 
-    /// Invokes `glDepthFunc`.
-    /// ```
-    /// void glDepthFunc((unsigned int) GLenum func);
-    /// ```
-    public void DepthFunc(int func) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDepthFunc)) throw new GLSymbolNotFoundError("Symbol not found: glDepthFunc");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDepthFunc", func); }
-        Handles.MH_glDepthFunc.invokeExact(handles.PFN_glDepthFunc, func); }
-        catch (Throwable e) { throw new RuntimeException("error in DepthFunc", e); }
-    }
+    @FFMDefinition("void glPixelStoref(GLenum pname, GLfloat param)")
+    void PixelStoref(int pname, float param);
 
-    /// Invokes `glPixelStoref`.
-    /// ```
-    /// void glPixelStoref((unsigned int) GLenum pname, ((float) khronos_float_t) GLfloat param);
-    /// ```
-    public void PixelStoref(int pname, float param) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glPixelStoref)) throw new GLSymbolNotFoundError("Symbol not found: glPixelStoref");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glPixelStoref", pname, param); }
-        Handles.MH_glPixelStoref.invokeExact(handles.PFN_glPixelStoref, pname, param); }
-        catch (Throwable e) { throw new RuntimeException("error in PixelStoref", e); }
-    }
+    @FFMDefinition("void glPixelStorei(GLenum pname, GLint param)")
+    void PixelStorei(int pname, int param);
 
-    /// Invokes `glPixelStorei`.
-    /// ```
-    /// void glPixelStorei((unsigned int) GLenum pname, (int) GLint param);
-    /// ```
-    public void PixelStorei(int pname, int param) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glPixelStorei)) throw new GLSymbolNotFoundError("Symbol not found: glPixelStorei");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glPixelStorei", pname, param); }
-        Handles.MH_glPixelStorei.invokeExact(handles.PFN_glPixelStorei, pname, param); }
-        catch (Throwable e) { throw new RuntimeException("error in PixelStorei", e); }
-    }
+    @FFMDefinition("void glReadBuffer(GLenum src)")
+    void ReadBuffer(int src);
 
-    /// Invokes `glReadBuffer`.
-    /// ```
-    /// void glReadBuffer((unsigned int) GLenum src);
-    /// ```
-    public void ReadBuffer(int src) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glReadBuffer)) throw new GLSymbolNotFoundError("Symbol not found: glReadBuffer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glReadBuffer", src); }
-        Handles.MH_glReadBuffer.invokeExact(handles.PFN_glReadBuffer, src); }
-        catch (Throwable e) { throw new RuntimeException("error in ReadBuffer", e); }
-    }
+    @FFMDefinition("void glReadPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, void* pixels)")
+    void ReadPixels(int x, int y, int width, int height, int format, int type, @FFMNullable MemorySegment pixels);
 
-    /// Invokes `glReadPixels`.
-    /// ```
-    /// void glReadPixels((int) GLint x, (int) GLint y, (int) GLsizei width, (int) GLsizei height, (unsigned int) GLenum format, (unsigned int) GLenum type, void* pixels);
-    /// ```
-    public void ReadPixels(int x, int y, int width, int height, int format, int type, @NonNull MemorySegment pixels) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glReadPixels)) throw new GLSymbolNotFoundError("Symbol not found: glReadPixels");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glReadPixels", x, y, width, height, format, type, pixels); }
-        Handles.MH_glReadPixels.invokeExact(handles.PFN_glReadPixels, x, y, width, height, format, type, pixels); }
-        catch (Throwable e) { throw new RuntimeException("error in ReadPixels", e); }
-    }
+    @FFMDefinition("void glGetBooleanv(GLenum pname, GLboolean* data)")
+    void GetBooleanv(int pname, @FFMNullable MemorySegment data);
 
-    /// Invokes `glGetBooleanv`.
-    /// ```
-    /// void glGetBooleanv((unsigned int) GLenum pname, GLboolean* data);
-    /// ```
-    public void GetBooleanv(int pname, @NonNull MemorySegment data) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetBooleanv)) throw new GLSymbolNotFoundError("Symbol not found: glGetBooleanv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetBooleanv", pname, data); }
-        Handles.MH_glGetBooleanv.invokeExact(handles.PFN_glGetBooleanv, pname, data); }
-        catch (Throwable e) { throw new RuntimeException("error in GetBooleanv", e); }
-    }
+    @FFMDefinition("void glGetDoublev(GLenum pname, GLdouble* data)")
+    void GetDoublev(int pname, @FFMNullable MemorySegment data);
 
-    /// Invokes `glGetDoublev`.
-    /// ```
-    /// void glGetDoublev((unsigned int) GLenum pname, GLdouble* data);
-    /// ```
-    public void GetDoublev(int pname, @NonNull MemorySegment data) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetDoublev)) throw new GLSymbolNotFoundError("Symbol not found: glGetDoublev");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetDoublev", pname, data); }
-        Handles.MH_glGetDoublev.invokeExact(handles.PFN_glGetDoublev, pname, data); }
-        catch (Throwable e) { throw new RuntimeException("error in GetDoublev", e); }
-    }
+    @FFMDefinition("GLenum glGetError()")
+    int GetError();
 
-    /// Invokes `glGetError`.
-    /// ```
-    /// (unsigned int) GLenum glGetError();
-    /// ```
-    public int GetError() {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetError)) throw new GLSymbolNotFoundError("Symbol not found: glGetError");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetError"); }
-        return (int) Handles.MH_glGetError.invokeExact(handles.PFN_glGetError); }
-        catch (Throwable e) { throw new RuntimeException("error in GetError", e); }
-    }
+    @FFMDefinition("void glGetFloatv(GLenum pname, GLfloat* data)")
+    void GetFloatv(int pname, @FFMNullable MemorySegment data);
 
-    /// Invokes `glGetFloatv`.
-    /// ```
-    /// void glGetFloatv((unsigned int) GLenum pname, GLfloat* data);
-    /// ```
-    public void GetFloatv(int pname, @NonNull MemorySegment data) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetFloatv)) throw new GLSymbolNotFoundError("Symbol not found: glGetFloatv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetFloatv", pname, data); }
-        Handles.MH_glGetFloatv.invokeExact(handles.PFN_glGetFloatv, pname, data); }
-        catch (Throwable e) { throw new RuntimeException("error in GetFloatv", e); }
-    }
+    @FFMDefinition("void glGetIntegerv(GLenum pname, GLint* data)")
+    void GetIntegerv(int pname, @FFMNullable MemorySegment data);
 
-    /// Invokes `glGetIntegerv`.
-    /// ```
-    /// void glGetIntegerv((unsigned int) GLenum pname, GLint* data);
-    /// ```
-    public void GetIntegerv(int pname, @NonNull MemorySegment data) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetIntegerv)) throw new GLSymbolNotFoundError("Symbol not found: glGetIntegerv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetIntegerv", pname, data); }
-        Handles.MH_glGetIntegerv.invokeExact(handles.PFN_glGetIntegerv, pname, data); }
-        catch (Throwable e) { throw new RuntimeException("error in GetIntegerv", e); }
-    }
+    @FFMDefinition("const GLubyte* glGetString(GLenum name)")
+    MemorySegment GetString(int name);
 
-    /// Invokes `glGetString`.
-    /// ```
-    /// const GLubyte* glGetString((unsigned int) GLenum name);
-    /// ```
-    public @NonNull MemorySegment GetString(int name) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetString)) throw new GLSymbolNotFoundError("Symbol not found: glGetString");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetString", name); }
-        return (MemorySegment) Handles.MH_glGetString.invokeExact(handles.PFN_glGetString, name); }
-        catch (Throwable e) { throw new RuntimeException("error in GetString", e); }
-    }
+    @FFMDefinition("void glGetTexImage(GLenum target, GLint level, GLenum format, GLenum type, void* pixels)")
+    void GetTexImage(int target, int level, int format, int type, @FFMNullable MemorySegment pixels);
 
-    /// Invokes `glGetTexImage`.
-    /// ```
-    /// void glGetTexImage((unsigned int) GLenum target, (int) GLint level, (unsigned int) GLenum format, (unsigned int) GLenum type, void* pixels);
-    /// ```
-    public void GetTexImage(int target, int level, int format, int type, @NonNull MemorySegment pixels) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTexImage)) throw new GLSymbolNotFoundError("Symbol not found: glGetTexImage");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTexImage", target, level, format, type, pixels); }
-        Handles.MH_glGetTexImage.invokeExact(handles.PFN_glGetTexImage, target, level, format, type, pixels); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTexImage", e); }
-    }
+    @FFMDefinition("void glGetTexParameterfv(GLenum target, GLenum pname, GLfloat* params)")
+    void GetTexParameterfv(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetTexParameterfv`.
-    /// ```
-    /// void glGetTexParameterfv((unsigned int) GLenum target, (unsigned int) GLenum pname, GLfloat* params);
-    /// ```
-    public void GetTexParameterfv(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTexParameterfv)) throw new GLSymbolNotFoundError("Symbol not found: glGetTexParameterfv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTexParameterfv", target, pname, params); }
-        Handles.MH_glGetTexParameterfv.invokeExact(handles.PFN_glGetTexParameterfv, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTexParameterfv", e); }
-    }
+    @FFMDefinition("void glGetTexParameteriv(GLenum target, GLenum pname, GLint* params)")
+    void GetTexParameteriv(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetTexParameteriv`.
-    /// ```
-    /// void glGetTexParameteriv((unsigned int) GLenum target, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetTexParameteriv(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTexParameteriv)) throw new GLSymbolNotFoundError("Symbol not found: glGetTexParameteriv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTexParameteriv", target, pname, params); }
-        Handles.MH_glGetTexParameteriv.invokeExact(handles.PFN_glGetTexParameteriv, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTexParameteriv", e); }
-    }
+    @FFMDefinition("void glGetTexLevelParameterfv(GLenum target, GLint level, GLenum pname, GLfloat* params)")
+    void GetTexLevelParameterfv(int target, int level, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetTexLevelParameterfv`.
-    /// ```
-    /// void glGetTexLevelParameterfv((unsigned int) GLenum target, (int) GLint level, (unsigned int) GLenum pname, GLfloat* params);
-    /// ```
-    public void GetTexLevelParameterfv(int target, int level, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTexLevelParameterfv)) throw new GLSymbolNotFoundError("Symbol not found: glGetTexLevelParameterfv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTexLevelParameterfv", target, level, pname, params); }
-        Handles.MH_glGetTexLevelParameterfv.invokeExact(handles.PFN_glGetTexLevelParameterfv, target, level, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTexLevelParameterfv", e); }
-    }
+    @FFMDefinition("void glGetTexLevelParameteriv(GLenum target, GLint level, GLenum pname, GLint* params)")
+    void GetTexLevelParameteriv(int target, int level, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetTexLevelParameteriv`.
-    /// ```
-    /// void glGetTexLevelParameteriv((unsigned int) GLenum target, (int) GLint level, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetTexLevelParameteriv(int target, int level, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTexLevelParameteriv)) throw new GLSymbolNotFoundError("Symbol not found: glGetTexLevelParameteriv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTexLevelParameteriv", target, level, pname, params); }
-        Handles.MH_glGetTexLevelParameteriv.invokeExact(handles.PFN_glGetTexLevelParameteriv, target, level, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTexLevelParameteriv", e); }
-    }
+    @FFMDefinition("GLboolean glIsEnabled(GLenum cap)")
+    boolean IsEnabled(int cap);
 
-    /// Invokes `glIsEnabled`.
-    /// ```
-    /// GLboolean glIsEnabled((unsigned int) GLenum cap);
-    /// ```
-    public boolean IsEnabled(int cap) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glIsEnabled)) throw new GLSymbolNotFoundError("Symbol not found: glIsEnabled");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glIsEnabled", cap); }
-        return (((byte) Handles.MH_glIsEnabled.invokeExact(handles.PFN_glIsEnabled, cap)) != 0); }
-        catch (Throwable e) { throw new RuntimeException("error in IsEnabled", e); }
-    }
+    @FFMDefinition("void glDepthRange(GLdouble n, GLdouble f)")
+    void DepthRange(double n, double f);
 
-    /// Invokes `glDepthRange`.
-    /// ```
-    /// void glDepthRange((double) GLdouble n, (double) GLdouble f);
-    /// ```
-    public void DepthRange(double n, double f) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDepthRange)) throw new GLSymbolNotFoundError("Symbol not found: glDepthRange");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDepthRange", n, f); }
-        Handles.MH_glDepthRange.invokeExact(handles.PFN_glDepthRange, n, f); }
-        catch (Throwable e) { throw new RuntimeException("error in DepthRange", e); }
-    }
-
-    /// Invokes `glViewport`.
-    /// ```
-    /// void glViewport((int) GLint x, (int) GLint y, (int) GLsizei width, (int) GLsizei height);
-    /// ```
-    public void Viewport(int x, int y, int width, int height) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glViewport)) throw new GLSymbolNotFoundError("Symbol not found: glViewport");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glViewport", x, y, width, height); }
-        Handles.MH_glViewport.invokeExact(handles.PFN_glViewport, x, y, width, height); }
-        catch (Throwable e) { throw new RuntimeException("error in Viewport", e); }
-    }
+    @FFMDefinition("void glViewport(GLint x, GLint y, GLsizei width, GLsizei height)")
+    void Viewport(int x, int y, int width, int height);
 
 }

@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_transform_feedback`
-public final class GLEXTTransformFeedback {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTTransformFeedback {
     public static final int GL_TRANSFORM_FEEDBACK_BUFFER_EXT = 0x8C8E;
     public static final int GL_TRANSFORM_FEEDBACK_BUFFER_START_EXT = 0x8C84;
     public static final int GL_TRANSFORM_FEEDBACK_BUFFER_SIZE_EXT = 0x8C85;
@@ -23,112 +27,26 @@ public final class GLEXTTransformFeedback {
     public static final int GL_TRANSFORM_FEEDBACK_VARYINGS_EXT = 0x8C83;
     public static final int GL_TRANSFORM_FEEDBACK_BUFFER_MODE_EXT = 0x8C7F;
     public static final int GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH_EXT = 0x8C76;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glBeginTransformFeedbackEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glEndTransformFeedbackEXT = downcallHandle(FunctionDescriptor.ofVoid());
-        public static final MethodHandle MH_glBindBufferRangeEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
-        public static final MethodHandle MH_glBindBufferOffsetEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG));
-        public static final MethodHandle MH_glBindBufferBaseEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glTransformFeedbackVaryingsEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetTransformFeedbackVaryingEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glBeginTransformFeedbackEXT;
-        public final MemorySegment PFN_glEndTransformFeedbackEXT;
-        public final MemorySegment PFN_glBindBufferRangeEXT;
-        public final MemorySegment PFN_glBindBufferOffsetEXT;
-        public final MemorySegment PFN_glBindBufferBaseEXT;
-        public final MemorySegment PFN_glTransformFeedbackVaryingsEXT;
-        public final MemorySegment PFN_glGetTransformFeedbackVaryingEXT;
-        private Handles(GLLoadFunc func) {
-            PFN_glBeginTransformFeedbackEXT = func.invoke("glBeginTransformFeedbackEXT", "glBeginTransformFeedback");
-            PFN_glEndTransformFeedbackEXT = func.invoke("glEndTransformFeedbackEXT", "glEndTransformFeedback");
-            PFN_glBindBufferRangeEXT = func.invoke("glBindBufferRangeEXT", "glBindBufferRange");
-            PFN_glBindBufferOffsetEXT = func.invoke("glBindBufferOffsetEXT", "glBindBufferOffsetNV");
-            PFN_glBindBufferBaseEXT = func.invoke("glBindBufferBaseEXT", "glBindBufferBase");
-            PFN_glTransformFeedbackVaryingsEXT = func.invoke("glTransformFeedbackVaryingsEXT", "glTransformFeedbackVaryings");
-            PFN_glGetTransformFeedbackVaryingEXT = func.invoke("glGetTransformFeedbackVaryingEXT", "glGetTransformFeedbackVarying");
-        }
-    }
 
-    public GLEXTTransformFeedback(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glBeginTransformFeedbackEXT(GLenum primitiveMode)")
+    void BeginTransformFeedbackEXT(int primitiveMode);
 
-    /// Invokes `glBeginTransformFeedbackEXT`.
-    /// ```
-    /// void glBeginTransformFeedbackEXT((unsigned int) GLenum primitiveMode);
-    /// ```
-    public void BeginTransformFeedbackEXT(int primitiveMode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBeginTransformFeedbackEXT)) throw new GLSymbolNotFoundError("Symbol not found: glBeginTransformFeedbackEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBeginTransformFeedbackEXT", primitiveMode); }
-        Handles.MH_glBeginTransformFeedbackEXT.invokeExact(handles.PFN_glBeginTransformFeedbackEXT, primitiveMode); }
-        catch (Throwable e) { throw new RuntimeException("error in BeginTransformFeedbackEXT", e); }
-    }
+    @FFMDefinition("void glEndTransformFeedbackEXT()")
+    void EndTransformFeedbackEXT();
 
-    /// Invokes `glEndTransformFeedbackEXT`.
-    /// ```
-    /// void glEndTransformFeedbackEXT();
-    /// ```
-    public void EndTransformFeedbackEXT() {
-        if (MemoryUtil.isNullPointer(handles.PFN_glEndTransformFeedbackEXT)) throw new GLSymbolNotFoundError("Symbol not found: glEndTransformFeedbackEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glEndTransformFeedbackEXT"); }
-        Handles.MH_glEndTransformFeedbackEXT.invokeExact(handles.PFN_glEndTransformFeedbackEXT); }
-        catch (Throwable e) { throw new RuntimeException("error in EndTransformFeedbackEXT", e); }
-    }
+    @FFMDefinition("void glBindBufferRangeEXT(GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size)")
+    void BindBufferRangeEXT(int target, int index, int buffer, long offset, long size);
 
-    /// Invokes `glBindBufferRangeEXT`.
-    /// ```
-    /// void glBindBufferRangeEXT((unsigned int) GLenum target, (unsigned int) GLuint index, (unsigned int) GLuint buffer, ((signed long long) khronos_intptr_t) GLintptr offset, ((signed long long) khronos_ssize_t) GLsizeiptr size);
-    /// ```
-    public void BindBufferRangeEXT(int target, int index, int buffer, long offset, long size) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindBufferRangeEXT)) throw new GLSymbolNotFoundError("Symbol not found: glBindBufferRangeEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindBufferRangeEXT", target, index, buffer, offset, size); }
-        Handles.MH_glBindBufferRangeEXT.invokeExact(handles.PFN_glBindBufferRangeEXT, target, index, buffer, offset, size); }
-        catch (Throwable e) { throw new RuntimeException("error in BindBufferRangeEXT", e); }
-    }
+    @FFMDefinition("void glBindBufferOffsetEXT(GLenum target, GLuint index, GLuint buffer, GLintptr offset)")
+    void BindBufferOffsetEXT(int target, int index, int buffer, long offset);
 
-    /// Invokes `glBindBufferOffsetEXT`.
-    /// ```
-    /// void glBindBufferOffsetEXT((unsigned int) GLenum target, (unsigned int) GLuint index, (unsigned int) GLuint buffer, ((signed long long) khronos_intptr_t) GLintptr offset);
-    /// ```
-    public void BindBufferOffsetEXT(int target, int index, int buffer, long offset) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindBufferOffsetEXT)) throw new GLSymbolNotFoundError("Symbol not found: glBindBufferOffsetEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindBufferOffsetEXT", target, index, buffer, offset); }
-        Handles.MH_glBindBufferOffsetEXT.invokeExact(handles.PFN_glBindBufferOffsetEXT, target, index, buffer, offset); }
-        catch (Throwable e) { throw new RuntimeException("error in BindBufferOffsetEXT", e); }
-    }
+    @FFMDefinition("void glBindBufferBaseEXT(GLenum target, GLuint index, GLuint buffer)")
+    void BindBufferBaseEXT(int target, int index, int buffer);
 
-    /// Invokes `glBindBufferBaseEXT`.
-    /// ```
-    /// void glBindBufferBaseEXT((unsigned int) GLenum target, (unsigned int) GLuint index, (unsigned int) GLuint buffer);
-    /// ```
-    public void BindBufferBaseEXT(int target, int index, int buffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindBufferBaseEXT)) throw new GLSymbolNotFoundError("Symbol not found: glBindBufferBaseEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindBufferBaseEXT", target, index, buffer); }
-        Handles.MH_glBindBufferBaseEXT.invokeExact(handles.PFN_glBindBufferBaseEXT, target, index, buffer); }
-        catch (Throwable e) { throw new RuntimeException("error in BindBufferBaseEXT", e); }
-    }
+    @FFMDefinition("void glTransformFeedbackVaryingsEXT(GLuint program, GLsizei count, const GLchar* const * varyings, GLenum bufferMode)")
+    void TransformFeedbackVaryingsEXT(int program, int count, @FFMNullable MemorySegment varyings, int bufferMode);
 
-    /// Invokes `glTransformFeedbackVaryingsEXT`.
-    /// ```
-    /// void glTransformFeedbackVaryingsEXT((unsigned int) GLuint program, (int) GLsizei count, const GLchar* const * varyings, (unsigned int) GLenum bufferMode);
-    /// ```
-    public void TransformFeedbackVaryingsEXT(int program, int count, @NonNull MemorySegment varyings, int bufferMode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTransformFeedbackVaryingsEXT)) throw new GLSymbolNotFoundError("Symbol not found: glTransformFeedbackVaryingsEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTransformFeedbackVaryingsEXT", program, count, varyings, bufferMode); }
-        Handles.MH_glTransformFeedbackVaryingsEXT.invokeExact(handles.PFN_glTransformFeedbackVaryingsEXT, program, count, varyings, bufferMode); }
-        catch (Throwable e) { throw new RuntimeException("error in TransformFeedbackVaryingsEXT", e); }
-    }
-
-    /// Invokes `glGetTransformFeedbackVaryingEXT`.
-    /// ```
-    /// void glGetTransformFeedbackVaryingEXT((unsigned int) GLuint program, (unsigned int) GLuint index, (int) GLsizei bufSize, GLsizei* length, GLsizei* size, GLenum* type, GLchar* name);
-    /// ```
-    public void GetTransformFeedbackVaryingEXT(int program, int index, int bufSize, @NonNull MemorySegment length, @NonNull MemorySegment size, @NonNull MemorySegment type, @NonNull MemorySegment name) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTransformFeedbackVaryingEXT)) throw new GLSymbolNotFoundError("Symbol not found: glGetTransformFeedbackVaryingEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTransformFeedbackVaryingEXT", program, index, bufSize, length, size, type, name); }
-        Handles.MH_glGetTransformFeedbackVaryingEXT.invokeExact(handles.PFN_glGetTransformFeedbackVaryingEXT, program, index, bufSize, length, size, type, name); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTransformFeedbackVaryingEXT", e); }
-    }
+    @FFMDefinition("void glGetTransformFeedbackVaryingEXT(GLuint program, GLuint index, GLsizei bufSize, GLsizei* length, GLsizei* size, GLenum* type, GLchar* name)")
+    void GetTransformFeedbackVaryingEXT(int program, int index, int bufSize, @FFMNullable MemorySegment length, @FFMNullable MemorySegment size, @FFMNullable MemorySegment type, @FFMNullable MemorySegment name);
 
 }

@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_tessellation_shader`
-public final class GLARBTessellationShader {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBTessellationShader {
     public static final int GL_PATCHES = 0x000E;
     public static final int GL_PATCH_VERTICES = 0x8E72;
     public static final int GL_PATCH_DEFAULT_INNER_LEVEL = 0x8E73;
@@ -45,42 +49,11 @@ public final class GLARBTessellationShader {
     public static final int GL_UNIFORM_BLOCK_REFERENCED_BY_TESS_EVALUATION_SHADER = 0x84F1;
     public static final int GL_TESS_EVALUATION_SHADER = 0x8E87;
     public static final int GL_TESS_CONTROL_SHADER = 0x8E88;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glPatchParameteri = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glPatchParameterfv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glPatchParameteri;
-        public final MemorySegment PFN_glPatchParameterfv;
-        private Handles(GLLoadFunc func) {
-            PFN_glPatchParameteri = func.invoke("glPatchParameteri", "glPatchParameteriEXT", "glPatchParameteriOES");
-            PFN_glPatchParameterfv = func.invoke("glPatchParameterfv");
-        }
-    }
 
-    public GLARBTessellationShader(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glPatchParameteri(GLenum pname, GLint value)")
+    void PatchParameteri(int pname, int value);
 
-    /// Invokes `glPatchParameteri`.
-    /// ```
-    /// void glPatchParameteri((unsigned int) GLenum pname, (int) GLint value);
-    /// ```
-    public void PatchParameteri(int pname, int value) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glPatchParameteri)) throw new GLSymbolNotFoundError("Symbol not found: glPatchParameteri");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glPatchParameteri", pname, value); }
-        Handles.MH_glPatchParameteri.invokeExact(handles.PFN_glPatchParameteri, pname, value); }
-        catch (Throwable e) { throw new RuntimeException("error in PatchParameteri", e); }
-    }
-
-    /// Invokes `glPatchParameterfv`.
-    /// ```
-    /// void glPatchParameterfv((unsigned int) GLenum pname, const GLfloat* values);
-    /// ```
-    public void PatchParameterfv(int pname, @NonNull MemorySegment values) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glPatchParameterfv)) throw new GLSymbolNotFoundError("Symbol not found: glPatchParameterfv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glPatchParameterfv", pname, values); }
-        Handles.MH_glPatchParameterfv.invokeExact(handles.PFN_glPatchParameterfv, pname, values); }
-        catch (Throwable e) { throw new RuntimeException("error in PatchParameterfv", e); }
-    }
+    @FFMDefinition("void glPatchParameterfv(GLenum pname, const GLfloat* values)")
+    void PatchParameterfv(int pname, @FFMNullable MemorySegment values);
 
 }

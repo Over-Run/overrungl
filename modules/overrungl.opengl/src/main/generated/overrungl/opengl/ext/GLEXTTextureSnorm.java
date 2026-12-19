@@ -1,7 +1,17 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.opengl.ext;
+import java.lang.foreign.*;
+import java.lang.invoke.*;
+import org.jspecify.annotations.*;
+import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
+import overrungl.opengl.*;
+import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_texture_snorm`
-public final class GLEXTTextureSnorm {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTTextureSnorm {
     public static final int GL_ALPHA_SNORM = 0x9010;
     public static final int GL_LUMINANCE_SNORM = 0x9011;
     public static final int GL_LUMINANCE_ALPHA_SNORM = 0x9012;
@@ -27,8 +37,5 @@ public final class GLEXTTextureSnorm {
     public static final int GL_RGB16_SNORM = 0x8F9A;
     public static final int GL_RGBA16_SNORM = 0x8F9B;
     public static final int GL_SIGNED_NORMALIZED = 0x8F9C;
-
-    private GLEXTTextureSnorm() {
-    }
 
 }

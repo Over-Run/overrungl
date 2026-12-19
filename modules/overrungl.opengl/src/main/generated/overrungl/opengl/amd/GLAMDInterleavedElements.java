@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_AMD_interleaved_elements`
-public final class GLAMDInterleavedElements {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLAMDInterleavedElements {
     public static final int GL_VERTEX_ELEMENT_SWIZZLE_AMD = 0x91A4;
     public static final int GL_VERTEX_ID_SWIZZLE_AMD = 0x91A5;
     public static final int GL_RED = 0x1903;
@@ -17,28 +21,8 @@ public final class GLAMDInterleavedElements {
     public static final int GL_RG8UI = 0x8238;
     public static final int GL_RG16UI = 0x823A;
     public static final int GL_RGBA8UI = 0x8D7C;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glVertexAttribParameteriAMD = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glVertexAttribParameteriAMD;
-        private Handles(GLLoadFunc func) {
-            PFN_glVertexAttribParameteriAMD = func.invoke("glVertexAttribParameteriAMD");
-        }
-    }
 
-    public GLAMDInterleavedElements(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
-
-    /// Invokes `glVertexAttribParameteriAMD`.
-    /// ```
-    /// void glVertexAttribParameteriAMD((unsigned int) GLuint index, (unsigned int) GLenum pname, (int) GLint param);
-    /// ```
-    public void VertexAttribParameteriAMD(int index, int pname, int param) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribParameteriAMD)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribParameteriAMD");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribParameteriAMD", index, pname, param); }
-        Handles.MH_glVertexAttribParameteriAMD.invokeExact(handles.PFN_glVertexAttribParameteriAMD, index, pname, param); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribParameteriAMD", e); }
-    }
+    @FFMDefinition("void glVertexAttribParameteriAMD(GLuint index, GLenum pname, GLint param)")
+    void VertexAttribParameteriAMD(int index, int pname, int param);
 
 }

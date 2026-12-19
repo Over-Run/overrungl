@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_mesh_shader`
-public final class GLEXTMeshShader {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTMeshShader {
     public static final int GL_MESH_SHADER_EXT = 0x9559;
     public static final int GL_TASK_SHADER_EXT = 0x955A;
     public static final int GL_MAX_MESH_UNIFORM_BLOCKS_EXT = 0x8E60;
@@ -74,70 +78,17 @@ public final class GLEXTMeshShader {
     public static final int GL_TASK_SUBROUTINE_UNIFORM_EXT = 0x957F;
     public static final int GL_ATOMIC_COUNTER_BUFFER_REFERENCED_BY_MESH_SHADER_EXT = 0x959E;
     public static final int GL_ATOMIC_COUNTER_BUFFER_REFERENCED_BY_TASK_SHADER_EXT = 0x959F;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glDrawMeshTasksEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDrawMeshTasksIndirectEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG));
-        public static final MethodHandle MH_glMultiDrawMeshTasksIndirectEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glMultiDrawMeshTasksIndirectCountEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glDrawMeshTasksEXT;
-        public final MemorySegment PFN_glDrawMeshTasksIndirectEXT;
-        public final MemorySegment PFN_glMultiDrawMeshTasksIndirectEXT;
-        public final MemorySegment PFN_glMultiDrawMeshTasksIndirectCountEXT;
-        private Handles(GLLoadFunc func) {
-            PFN_glDrawMeshTasksEXT = func.invoke("glDrawMeshTasksEXT");
-            PFN_glDrawMeshTasksIndirectEXT = func.invoke("glDrawMeshTasksIndirectEXT");
-            PFN_glMultiDrawMeshTasksIndirectEXT = func.invoke("glMultiDrawMeshTasksIndirectEXT");
-            PFN_glMultiDrawMeshTasksIndirectCountEXT = func.invoke("glMultiDrawMeshTasksIndirectCountEXT");
-        }
-    }
 
-    public GLEXTMeshShader(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glDrawMeshTasksEXT(GLuint num_groups_x, GLuint num_groups_y, GLuint num_groups_z)")
+    void DrawMeshTasksEXT(int num_groups_x, int num_groups_y, int num_groups_z);
 
-    /// Invokes `glDrawMeshTasksEXT`.
-    /// ```
-    /// void glDrawMeshTasksEXT((unsigned int) GLuint num_groups_x, (unsigned int) GLuint num_groups_y, (unsigned int) GLuint num_groups_z);
-    /// ```
-    public void DrawMeshTasksEXT(int num_groups_x, int num_groups_y, int num_groups_z) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDrawMeshTasksEXT)) throw new GLSymbolNotFoundError("Symbol not found: glDrawMeshTasksEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDrawMeshTasksEXT", num_groups_x, num_groups_y, num_groups_z); }
-        Handles.MH_glDrawMeshTasksEXT.invokeExact(handles.PFN_glDrawMeshTasksEXT, num_groups_x, num_groups_y, num_groups_z); }
-        catch (Throwable e) { throw new RuntimeException("error in DrawMeshTasksEXT", e); }
-    }
+    @FFMDefinition("void glDrawMeshTasksIndirectEXT(GLintptr indirect)")
+    void DrawMeshTasksIndirectEXT(long indirect);
 
-    /// Invokes `glDrawMeshTasksIndirectEXT`.
-    /// ```
-    /// void glDrawMeshTasksIndirectEXT(((signed long long) khronos_intptr_t) GLintptr indirect);
-    /// ```
-    public void DrawMeshTasksIndirectEXT(long indirect) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDrawMeshTasksIndirectEXT)) throw new GLSymbolNotFoundError("Symbol not found: glDrawMeshTasksIndirectEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDrawMeshTasksIndirectEXT", indirect); }
-        Handles.MH_glDrawMeshTasksIndirectEXT.invokeExact(handles.PFN_glDrawMeshTasksIndirectEXT, indirect); }
-        catch (Throwable e) { throw new RuntimeException("error in DrawMeshTasksIndirectEXT", e); }
-    }
+    @FFMDefinition("void glMultiDrawMeshTasksIndirectEXT(GLintptr indirect, GLsizei drawcount, GLsizei stride)")
+    void MultiDrawMeshTasksIndirectEXT(long indirect, int drawcount, int stride);
 
-    /// Invokes `glMultiDrawMeshTasksIndirectEXT`.
-    /// ```
-    /// void glMultiDrawMeshTasksIndirectEXT(((signed long long) khronos_intptr_t) GLintptr indirect, (int) GLsizei drawcount, (int) GLsizei stride);
-    /// ```
-    public void MultiDrawMeshTasksIndirectEXT(long indirect, int drawcount, int stride) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glMultiDrawMeshTasksIndirectEXT)) throw new GLSymbolNotFoundError("Symbol not found: glMultiDrawMeshTasksIndirectEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glMultiDrawMeshTasksIndirectEXT", indirect, drawcount, stride); }
-        Handles.MH_glMultiDrawMeshTasksIndirectEXT.invokeExact(handles.PFN_glMultiDrawMeshTasksIndirectEXT, indirect, drawcount, stride); }
-        catch (Throwable e) { throw new RuntimeException("error in MultiDrawMeshTasksIndirectEXT", e); }
-    }
-
-    /// Invokes `glMultiDrawMeshTasksIndirectCountEXT`.
-    /// ```
-    /// void glMultiDrawMeshTasksIndirectCountEXT(((signed long long) khronos_intptr_t) GLintptr indirect, ((signed long long) khronos_intptr_t) GLintptr drawcount, (int) GLsizei maxdrawcount, (int) GLsizei stride);
-    /// ```
-    public void MultiDrawMeshTasksIndirectCountEXT(long indirect, long drawcount, int maxdrawcount, int stride) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glMultiDrawMeshTasksIndirectCountEXT)) throw new GLSymbolNotFoundError("Symbol not found: glMultiDrawMeshTasksIndirectCountEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glMultiDrawMeshTasksIndirectCountEXT", indirect, drawcount, maxdrawcount, stride); }
-        Handles.MH_glMultiDrawMeshTasksIndirectCountEXT.invokeExact(handles.PFN_glMultiDrawMeshTasksIndirectCountEXT, indirect, drawcount, maxdrawcount, stride); }
-        catch (Throwable e) { throw new RuntimeException("error in MultiDrawMeshTasksIndirectCountEXT", e); }
-    }
+    @FFMDefinition("void glMultiDrawMeshTasksIndirectCountEXT(GLintptr indirect, GLintptr drawcount, GLsizei maxdrawcount, GLsizei stride)")
+    void MultiDrawMeshTasksIndirectCountEXT(long indirect, long drawcount, int maxdrawcount, int stride);
 
 }

@@ -13,7 +13,11 @@ public final class OpenALLibrary {
 
     static {
         var cfg = ffmConfigBuilder(MethodHandles.lookup()).build();
-        ffmConfig(OpenALLibrary.class.getClassLoader().getDefinedPackage("overrungl.openal"), cfg);
+        ffmConfig(overrungl.openal.ALFoldbackCallback.class, cfg);
+        ffmConfig(overrungl.openal.ALEventProcSOFT.class, cfg);
+        ffmConfig(overrungl.openal.ALBufferCallbackTypeSOFT.class, cfg);
+        ffmConfig(overrungl.openal.ALDebugProcEXT.class, cfg);
+        ffmConfig(overrungl.openal.ALCEventProcTypeSOFT.class, cfg);
     }
 
     /// Initializes this class.

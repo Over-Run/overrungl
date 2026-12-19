@@ -38,7 +38,7 @@ void main() {
     }
 
     // for OpenGL, create instance of wrappers
-    var gl = new GL(glfw::GetProcAddress);
+    var gl = GL.load(GL10.class, glfw::GetProcAddress);
     // invoke OpenGL functions via instance methods
     gl.ClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 }

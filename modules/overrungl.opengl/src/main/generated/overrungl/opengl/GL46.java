@@ -4,9 +4,13 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// Constants and functions of OpenGL 4.6.
-public class GL46 extends GL45 {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GL46 extends GL45 {
     public static final int GL_SHADER_BINARY_FORMAT_SPIR_V = 0x9551;
     public static final int GL_SPIR_V_BINARY = 0x9552;
     public static final int GL_PARAMETER_BUFFER = 0x80EE;
@@ -29,71 +33,17 @@ public class GL46 extends GL45 {
     public static final int GL_MAX_TEXTURE_MAX_ANISOTROPY = 0x84FF;
     public static final int GL_TRANSFORM_FEEDBACK_OVERFLOW = 0x82EC;
     public static final int GL_TRANSFORM_FEEDBACK_STREAM_OVERFLOW = 0x82ED;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glSpecializeShader = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glMultiDrawArraysIndirectCount = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glMultiDrawElementsIndirectCount = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glPolygonOffsetClamp = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT));
-        public final MemorySegment PFN_glSpecializeShader;
-        public final MemorySegment PFN_glMultiDrawArraysIndirectCount;
-        public final MemorySegment PFN_glMultiDrawElementsIndirectCount;
-        public final MemorySegment PFN_glPolygonOffsetClamp;
-        private Handles(GLLoadFunc func) {
-            PFN_glSpecializeShader = func.invoke("glSpecializeShader", "glSpecializeShaderARB");
-            PFN_glMultiDrawArraysIndirectCount = func.invoke("glMultiDrawArraysIndirectCount", "glMultiDrawArraysIndirectCountARB");
-            PFN_glMultiDrawElementsIndirectCount = func.invoke("glMultiDrawElementsIndirectCount", "glMultiDrawElementsIndirectCountARB");
-            PFN_glPolygonOffsetClamp = func.invoke("glPolygonOffsetClamp", "glPolygonOffsetClampEXT");
-        }
-    }
 
-    public GL46(GLLoadFunc func) {
-        super(func);
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glSpecializeShader(GLuint shader, const GLchar* pEntryPoint, GLuint numSpecializationConstants, const GLuint* pConstantIndex, const GLuint* pConstantValue)")
+    void SpecializeShader(int shader, @FFMNullable MemorySegment pEntryPoint, int numSpecializationConstants, @FFMNullable MemorySegment pConstantIndex, @FFMNullable MemorySegment pConstantValue);
 
-    /// Invokes `glSpecializeShader`.
-    /// ```
-    /// void glSpecializeShader((unsigned int) GLuint shader, const GLchar* pEntryPoint, (unsigned int) GLuint numSpecializationConstants, const GLuint* pConstantIndex, const GLuint* pConstantValue);
-    /// ```
-    public void SpecializeShader(int shader, @NonNull MemorySegment pEntryPoint, int numSpecializationConstants, @NonNull MemorySegment pConstantIndex, @NonNull MemorySegment pConstantValue) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glSpecializeShader)) throw new GLSymbolNotFoundError("Symbol not found: glSpecializeShader");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glSpecializeShader", shader, pEntryPoint, numSpecializationConstants, pConstantIndex, pConstantValue); }
-        Handles.MH_glSpecializeShader.invokeExact(handles.PFN_glSpecializeShader, shader, pEntryPoint, numSpecializationConstants, pConstantIndex, pConstantValue); }
-        catch (Throwable e) { throw new RuntimeException("error in SpecializeShader", e); }
-    }
+    @FFMDefinition("void glMultiDrawArraysIndirectCount(GLenum mode, const void* indirect, GLintptr drawcount, GLsizei maxdrawcount, GLsizei stride)")
+    void MultiDrawArraysIndirectCount(int mode, @FFMNullable MemorySegment indirect, long drawcount, int maxdrawcount, int stride);
 
-    /// Invokes `glMultiDrawArraysIndirectCount`.
-    /// ```
-    /// void glMultiDrawArraysIndirectCount((unsigned int) GLenum mode, const void* indirect, ((signed long long) khronos_intptr_t) GLintptr drawcount, (int) GLsizei maxdrawcount, (int) GLsizei stride);
-    /// ```
-    public void MultiDrawArraysIndirectCount(int mode, @NonNull MemorySegment indirect, long drawcount, int maxdrawcount, int stride) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glMultiDrawArraysIndirectCount)) throw new GLSymbolNotFoundError("Symbol not found: glMultiDrawArraysIndirectCount");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glMultiDrawArraysIndirectCount", mode, indirect, drawcount, maxdrawcount, stride); }
-        Handles.MH_glMultiDrawArraysIndirectCount.invokeExact(handles.PFN_glMultiDrawArraysIndirectCount, mode, indirect, drawcount, maxdrawcount, stride); }
-        catch (Throwable e) { throw new RuntimeException("error in MultiDrawArraysIndirectCount", e); }
-    }
+    @FFMDefinition("void glMultiDrawElementsIndirectCount(GLenum mode, GLenum type, const void* indirect, GLintptr drawcount, GLsizei maxdrawcount, GLsizei stride)")
+    void MultiDrawElementsIndirectCount(int mode, int type, @FFMNullable MemorySegment indirect, long drawcount, int maxdrawcount, int stride);
 
-    /// Invokes `glMultiDrawElementsIndirectCount`.
-    /// ```
-    /// void glMultiDrawElementsIndirectCount((unsigned int) GLenum mode, (unsigned int) GLenum type, const void* indirect, ((signed long long) khronos_intptr_t) GLintptr drawcount, (int) GLsizei maxdrawcount, (int) GLsizei stride);
-    /// ```
-    public void MultiDrawElementsIndirectCount(int mode, int type, @NonNull MemorySegment indirect, long drawcount, int maxdrawcount, int stride) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glMultiDrawElementsIndirectCount)) throw new GLSymbolNotFoundError("Symbol not found: glMultiDrawElementsIndirectCount");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glMultiDrawElementsIndirectCount", mode, type, indirect, drawcount, maxdrawcount, stride); }
-        Handles.MH_glMultiDrawElementsIndirectCount.invokeExact(handles.PFN_glMultiDrawElementsIndirectCount, mode, type, indirect, drawcount, maxdrawcount, stride); }
-        catch (Throwable e) { throw new RuntimeException("error in MultiDrawElementsIndirectCount", e); }
-    }
-
-    /// Invokes `glPolygonOffsetClamp`.
-    /// ```
-    /// void glPolygonOffsetClamp(((float) khronos_float_t) GLfloat factor, ((float) khronos_float_t) GLfloat units, ((float) khronos_float_t) GLfloat clamp);
-    /// ```
-    public void PolygonOffsetClamp(float factor, float units, float clamp) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glPolygonOffsetClamp)) throw new GLSymbolNotFoundError("Symbol not found: glPolygonOffsetClamp");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glPolygonOffsetClamp", factor, units, clamp); }
-        Handles.MH_glPolygonOffsetClamp.invokeExact(handles.PFN_glPolygonOffsetClamp, factor, units, clamp); }
-        catch (Throwable e) { throw new RuntimeException("error in PolygonOffsetClamp", e); }
-    }
+    @FFMDefinition("void glPolygonOffsetClamp(GLfloat factor, GLfloat units, GLfloat clamp)")
+    void PolygonOffsetClamp(float factor, float units, float clamp);
 
 }

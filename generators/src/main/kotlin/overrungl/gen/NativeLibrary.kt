@@ -24,7 +24,7 @@
 
 package overrungl.gen
 
-import overrungl.gen.file.ffmPackages
+import overrungl.gen.file.ffmTypes
 import java.nio.file.Path
 import kotlin.io.path.Path
 
@@ -56,8 +56,8 @@ fun generateLookupAccessor(
                         var cfg = ffmConfigBuilder(MethodHandles.lookup()).build();
             """.trimIndent()
         )
-        ffmPackages.forEach {
-            appendLine("        ffmConfig($className.class.getClassLoader().getDefinedPackage(\"$it\"), cfg);")
+        ffmTypes.forEach {
+            appendLine("        ffmConfig($it.class, cfg);")
         }
         appendLine("    }")
         appendLine()

@@ -1,7 +1,17 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.opengl.arb;
+import java.lang.foreign.*;
+import java.lang.invoke.*;
+import org.jspecify.annotations.*;
+import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
+import overrungl.opengl.*;
+import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_texture_rg`
-public final class GLARBTextureRg {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBTextureRg {
     public static final int GL_RG = 0x8227;
     public static final int GL_RG_INTEGER = 0x8228;
     public static final int GL_R8 = 0x8229;
@@ -24,8 +34,5 @@ public final class GLARBTextureRg {
     public static final int GL_RG16UI = 0x823A;
     public static final int GL_RG32I = 0x823B;
     public static final int GL_RG32UI = 0x823C;
-
-    private GLARBTextureRg() {
-    }
 
 }

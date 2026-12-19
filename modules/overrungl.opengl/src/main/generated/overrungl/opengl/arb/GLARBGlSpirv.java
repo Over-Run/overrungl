@@ -4,34 +4,18 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_gl_spirv`
-public final class GLARBGlSpirv {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBGlSpirv {
     public static final int GL_SHADER_BINARY_FORMAT_SPIR_V_ARB = 0x9551;
     public static final int GL_SPIR_V_BINARY_ARB = 0x9552;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glSpecializeShaderARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glSpecializeShaderARB;
-        private Handles(GLLoadFunc func) {
-            PFN_glSpecializeShaderARB = func.invoke("glSpecializeShaderARB", "glSpecializeShader");
-        }
-    }
 
-    public GLARBGlSpirv(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
-
-    /// Invokes `glSpecializeShaderARB`.
-    /// ```
-    /// void glSpecializeShaderARB((unsigned int) GLuint shader, const GLchar* pEntryPoint, (unsigned int) GLuint numSpecializationConstants, const GLuint* pConstantIndex, const GLuint* pConstantValue);
-    /// ```
-    public void SpecializeShaderARB(int shader, @NonNull MemorySegment pEntryPoint, int numSpecializationConstants, @NonNull MemorySegment pConstantIndex, @NonNull MemorySegment pConstantValue) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glSpecializeShaderARB)) throw new GLSymbolNotFoundError("Symbol not found: glSpecializeShaderARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glSpecializeShaderARB", shader, pEntryPoint, numSpecializationConstants, pConstantIndex, pConstantValue); }
-        Handles.MH_glSpecializeShaderARB.invokeExact(handles.PFN_glSpecializeShaderARB, shader, pEntryPoint, numSpecializationConstants, pConstantIndex, pConstantValue); }
-        catch (Throwable e) { throw new RuntimeException("error in SpecializeShaderARB", e); }
-    }
+    @FFMDefinition("void glSpecializeShaderARB(GLuint shader, const GLchar* pEntryPoint, GLuint numSpecializationConstants, const GLuint* pConstantIndex, const GLuint* pConstantValue)")
+    void SpecializeShaderARB(int shader, @FFMNullable MemorySegment pEntryPoint, int numSpecializationConstants, @FFMNullable MemorySegment pConstantIndex, @FFMNullable MemorySegment pConstantValue);
 
 }

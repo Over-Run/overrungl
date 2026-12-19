@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_fragment_program`
-public final class GLARBFragmentProgram {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBFragmentProgram {
     public static final int GL_FRAGMENT_PROGRAM_ARB = 0x8804;
     public static final int GL_PROGRAM_FORMAT_ASCII_ARB = 0x8875;
     public static final int GL_PROGRAM_LENGTH_ARB = 0x8627;
@@ -86,280 +90,62 @@ public final class GLARBFragmentProgram {
     public static final int GL_MATRIX29_ARB = 0x88DD;
     public static final int GL_MATRIX30_ARB = 0x88DE;
     public static final int GL_MATRIX31_ARB = 0x88DF;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glProgramStringARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glBindProgramARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDeleteProgramsARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGenProgramsARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glProgramEnvParameter4dARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE));
-        public static final MethodHandle MH_glProgramEnvParameter4dvARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glProgramEnvParameter4fARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT));
-        public static final MethodHandle MH_glProgramEnvParameter4fvARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glProgramLocalParameter4dARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE));
-        public static final MethodHandle MH_glProgramLocalParameter4dvARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glProgramLocalParameter4fARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT));
-        public static final MethodHandle MH_glProgramLocalParameter4fvARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetProgramEnvParameterdvARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetProgramEnvParameterfvARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetProgramLocalParameterdvARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetProgramLocalParameterfvARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetProgramivARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetProgramStringARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glIsProgramARB = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glProgramStringARB;
-        public final MemorySegment PFN_glBindProgramARB;
-        public final MemorySegment PFN_glDeleteProgramsARB;
-        public final MemorySegment PFN_glGenProgramsARB;
-        public final MemorySegment PFN_glProgramEnvParameter4dARB;
-        public final MemorySegment PFN_glProgramEnvParameter4dvARB;
-        public final MemorySegment PFN_glProgramEnvParameter4fARB;
-        public final MemorySegment PFN_glProgramEnvParameter4fvARB;
-        public final MemorySegment PFN_glProgramLocalParameter4dARB;
-        public final MemorySegment PFN_glProgramLocalParameter4dvARB;
-        public final MemorySegment PFN_glProgramLocalParameter4fARB;
-        public final MemorySegment PFN_glProgramLocalParameter4fvARB;
-        public final MemorySegment PFN_glGetProgramEnvParameterdvARB;
-        public final MemorySegment PFN_glGetProgramEnvParameterfvARB;
-        public final MemorySegment PFN_glGetProgramLocalParameterdvARB;
-        public final MemorySegment PFN_glGetProgramLocalParameterfvARB;
-        public final MemorySegment PFN_glGetProgramivARB;
-        public final MemorySegment PFN_glGetProgramStringARB;
-        public final MemorySegment PFN_glIsProgramARB;
-        private Handles(GLLoadFunc func) {
-            PFN_glProgramStringARB = func.invoke("glProgramStringARB");
-            PFN_glBindProgramARB = func.invoke("glBindProgramARB", "glBindProgramNV");
-            PFN_glDeleteProgramsARB = func.invoke("glDeleteProgramsARB", "glDeleteProgramsNV");
-            PFN_glGenProgramsARB = func.invoke("glGenProgramsARB", "glGenProgramsNV");
-            PFN_glProgramEnvParameter4dARB = func.invoke("glProgramEnvParameter4dARB");
-            PFN_glProgramEnvParameter4dvARB = func.invoke("glProgramEnvParameter4dvARB");
-            PFN_glProgramEnvParameter4fARB = func.invoke("glProgramEnvParameter4fARB");
-            PFN_glProgramEnvParameter4fvARB = func.invoke("glProgramEnvParameter4fvARB");
-            PFN_glProgramLocalParameter4dARB = func.invoke("glProgramLocalParameter4dARB");
-            PFN_glProgramLocalParameter4dvARB = func.invoke("glProgramLocalParameter4dvARB");
-            PFN_glProgramLocalParameter4fARB = func.invoke("glProgramLocalParameter4fARB");
-            PFN_glProgramLocalParameter4fvARB = func.invoke("glProgramLocalParameter4fvARB");
-            PFN_glGetProgramEnvParameterdvARB = func.invoke("glGetProgramEnvParameterdvARB");
-            PFN_glGetProgramEnvParameterfvARB = func.invoke("glGetProgramEnvParameterfvARB");
-            PFN_glGetProgramLocalParameterdvARB = func.invoke("glGetProgramLocalParameterdvARB");
-            PFN_glGetProgramLocalParameterfvARB = func.invoke("glGetProgramLocalParameterfvARB");
-            PFN_glGetProgramivARB = func.invoke("glGetProgramivARB");
-            PFN_glGetProgramStringARB = func.invoke("glGetProgramStringARB");
-            PFN_glIsProgramARB = func.invoke("glIsProgramARB", "glIsProgramNV");
-        }
-    }
 
-    public GLARBFragmentProgram(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glProgramStringARB(GLenum target, GLenum format, GLsizei len, const void* string)")
+    void ProgramStringARB(int target, int format, int len, @FFMNullable MemorySegment string);
 
-    /// Invokes `glProgramStringARB`.
-    /// ```
-    /// void glProgramStringARB((unsigned int) GLenum target, (unsigned int) GLenum format, (int) GLsizei len, const void* string);
-    /// ```
-    public void ProgramStringARB(int target, int format, int len, @NonNull MemorySegment string) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramStringARB)) throw new GLSymbolNotFoundError("Symbol not found: glProgramStringARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramStringARB", target, format, len, string); }
-        Handles.MH_glProgramStringARB.invokeExact(handles.PFN_glProgramStringARB, target, format, len, string); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramStringARB", e); }
-    }
+    @FFMDefinition("void glBindProgramARB(GLenum target, GLuint program)")
+    void BindProgramARB(int target, int program);
 
-    /// Invokes `glBindProgramARB`.
-    /// ```
-    /// void glBindProgramARB((unsigned int) GLenum target, (unsigned int) GLuint program);
-    /// ```
-    public void BindProgramARB(int target, int program) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindProgramARB)) throw new GLSymbolNotFoundError("Symbol not found: glBindProgramARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindProgramARB", target, program); }
-        Handles.MH_glBindProgramARB.invokeExact(handles.PFN_glBindProgramARB, target, program); }
-        catch (Throwable e) { throw new RuntimeException("error in BindProgramARB", e); }
-    }
+    @FFMDefinition("void glDeleteProgramsARB(GLsizei n, const GLuint* programs)")
+    void DeleteProgramsARB(int n, @FFMNullable MemorySegment programs);
 
-    /// Invokes `glDeleteProgramsARB`.
-    /// ```
-    /// void glDeleteProgramsARB((int) GLsizei n, const GLuint* programs);
-    /// ```
-    public void DeleteProgramsARB(int n, @NonNull MemorySegment programs) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDeleteProgramsARB)) throw new GLSymbolNotFoundError("Symbol not found: glDeleteProgramsARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDeleteProgramsARB", n, programs); }
-        Handles.MH_glDeleteProgramsARB.invokeExact(handles.PFN_glDeleteProgramsARB, n, programs); }
-        catch (Throwable e) { throw new RuntimeException("error in DeleteProgramsARB", e); }
-    }
+    @FFMDefinition("void glGenProgramsARB(GLsizei n, GLuint* programs)")
+    void GenProgramsARB(int n, @FFMNullable MemorySegment programs);
 
-    /// Invokes `glGenProgramsARB`.
-    /// ```
-    /// void glGenProgramsARB((int) GLsizei n, GLuint* programs);
-    /// ```
-    public void GenProgramsARB(int n, @NonNull MemorySegment programs) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGenProgramsARB)) throw new GLSymbolNotFoundError("Symbol not found: glGenProgramsARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGenProgramsARB", n, programs); }
-        Handles.MH_glGenProgramsARB.invokeExact(handles.PFN_glGenProgramsARB, n, programs); }
-        catch (Throwable e) { throw new RuntimeException("error in GenProgramsARB", e); }
-    }
+    @FFMDefinition("void glProgramEnvParameter4dARB(GLenum target, GLuint index, GLdouble x, GLdouble y, GLdouble z, GLdouble w)")
+    void ProgramEnvParameter4dARB(int target, int index, double x, double y, double z, double w);
 
-    /// Invokes `glProgramEnvParameter4dARB`.
-    /// ```
-    /// void glProgramEnvParameter4dARB((unsigned int) GLenum target, (unsigned int) GLuint index, (double) GLdouble x, (double) GLdouble y, (double) GLdouble z, (double) GLdouble w);
-    /// ```
-    public void ProgramEnvParameter4dARB(int target, int index, double x, double y, double z, double w) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramEnvParameter4dARB)) throw new GLSymbolNotFoundError("Symbol not found: glProgramEnvParameter4dARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramEnvParameter4dARB", target, index, x, y, z, w); }
-        Handles.MH_glProgramEnvParameter4dARB.invokeExact(handles.PFN_glProgramEnvParameter4dARB, target, index, x, y, z, w); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramEnvParameter4dARB", e); }
-    }
+    @FFMDefinition("void glProgramEnvParameter4dvARB(GLenum target, GLuint index, const GLdouble* params)")
+    void ProgramEnvParameter4dvARB(int target, int index, @FFMNullable MemorySegment params);
 
-    /// Invokes `glProgramEnvParameter4dvARB`.
-    /// ```
-    /// void glProgramEnvParameter4dvARB((unsigned int) GLenum target, (unsigned int) GLuint index, const GLdouble* params);
-    /// ```
-    public void ProgramEnvParameter4dvARB(int target, int index, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramEnvParameter4dvARB)) throw new GLSymbolNotFoundError("Symbol not found: glProgramEnvParameter4dvARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramEnvParameter4dvARB", target, index, params); }
-        Handles.MH_glProgramEnvParameter4dvARB.invokeExact(handles.PFN_glProgramEnvParameter4dvARB, target, index, params); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramEnvParameter4dvARB", e); }
-    }
+    @FFMDefinition("void glProgramEnvParameter4fARB(GLenum target, GLuint index, GLfloat x, GLfloat y, GLfloat z, GLfloat w)")
+    void ProgramEnvParameter4fARB(int target, int index, float x, float y, float z, float w);
 
-    /// Invokes `glProgramEnvParameter4fARB`.
-    /// ```
-    /// void glProgramEnvParameter4fARB((unsigned int) GLenum target, (unsigned int) GLuint index, ((float) khronos_float_t) GLfloat x, ((float) khronos_float_t) GLfloat y, ((float) khronos_float_t) GLfloat z, ((float) khronos_float_t) GLfloat w);
-    /// ```
-    public void ProgramEnvParameter4fARB(int target, int index, float x, float y, float z, float w) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramEnvParameter4fARB)) throw new GLSymbolNotFoundError("Symbol not found: glProgramEnvParameter4fARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramEnvParameter4fARB", target, index, x, y, z, w); }
-        Handles.MH_glProgramEnvParameter4fARB.invokeExact(handles.PFN_glProgramEnvParameter4fARB, target, index, x, y, z, w); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramEnvParameter4fARB", e); }
-    }
+    @FFMDefinition("void glProgramEnvParameter4fvARB(GLenum target, GLuint index, const GLfloat* params)")
+    void ProgramEnvParameter4fvARB(int target, int index, @FFMNullable MemorySegment params);
 
-    /// Invokes `glProgramEnvParameter4fvARB`.
-    /// ```
-    /// void glProgramEnvParameter4fvARB((unsigned int) GLenum target, (unsigned int) GLuint index, const GLfloat* params);
-    /// ```
-    public void ProgramEnvParameter4fvARB(int target, int index, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramEnvParameter4fvARB)) throw new GLSymbolNotFoundError("Symbol not found: glProgramEnvParameter4fvARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramEnvParameter4fvARB", target, index, params); }
-        Handles.MH_glProgramEnvParameter4fvARB.invokeExact(handles.PFN_glProgramEnvParameter4fvARB, target, index, params); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramEnvParameter4fvARB", e); }
-    }
+    @FFMDefinition("void glProgramLocalParameter4dARB(GLenum target, GLuint index, GLdouble x, GLdouble y, GLdouble z, GLdouble w)")
+    void ProgramLocalParameter4dARB(int target, int index, double x, double y, double z, double w);
 
-    /// Invokes `glProgramLocalParameter4dARB`.
-    /// ```
-    /// void glProgramLocalParameter4dARB((unsigned int) GLenum target, (unsigned int) GLuint index, (double) GLdouble x, (double) GLdouble y, (double) GLdouble z, (double) GLdouble w);
-    /// ```
-    public void ProgramLocalParameter4dARB(int target, int index, double x, double y, double z, double w) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramLocalParameter4dARB)) throw new GLSymbolNotFoundError("Symbol not found: glProgramLocalParameter4dARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramLocalParameter4dARB", target, index, x, y, z, w); }
-        Handles.MH_glProgramLocalParameter4dARB.invokeExact(handles.PFN_glProgramLocalParameter4dARB, target, index, x, y, z, w); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramLocalParameter4dARB", e); }
-    }
+    @FFMDefinition("void glProgramLocalParameter4dvARB(GLenum target, GLuint index, const GLdouble* params)")
+    void ProgramLocalParameter4dvARB(int target, int index, @FFMNullable MemorySegment params);
 
-    /// Invokes `glProgramLocalParameter4dvARB`.
-    /// ```
-    /// void glProgramLocalParameter4dvARB((unsigned int) GLenum target, (unsigned int) GLuint index, const GLdouble* params);
-    /// ```
-    public void ProgramLocalParameter4dvARB(int target, int index, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramLocalParameter4dvARB)) throw new GLSymbolNotFoundError("Symbol not found: glProgramLocalParameter4dvARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramLocalParameter4dvARB", target, index, params); }
-        Handles.MH_glProgramLocalParameter4dvARB.invokeExact(handles.PFN_glProgramLocalParameter4dvARB, target, index, params); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramLocalParameter4dvARB", e); }
-    }
+    @FFMDefinition("void glProgramLocalParameter4fARB(GLenum target, GLuint index, GLfloat x, GLfloat y, GLfloat z, GLfloat w)")
+    void ProgramLocalParameter4fARB(int target, int index, float x, float y, float z, float w);
 
-    /// Invokes `glProgramLocalParameter4fARB`.
-    /// ```
-    /// void glProgramLocalParameter4fARB((unsigned int) GLenum target, (unsigned int) GLuint index, ((float) khronos_float_t) GLfloat x, ((float) khronos_float_t) GLfloat y, ((float) khronos_float_t) GLfloat z, ((float) khronos_float_t) GLfloat w);
-    /// ```
-    public void ProgramLocalParameter4fARB(int target, int index, float x, float y, float z, float w) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramLocalParameter4fARB)) throw new GLSymbolNotFoundError("Symbol not found: glProgramLocalParameter4fARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramLocalParameter4fARB", target, index, x, y, z, w); }
-        Handles.MH_glProgramLocalParameter4fARB.invokeExact(handles.PFN_glProgramLocalParameter4fARB, target, index, x, y, z, w); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramLocalParameter4fARB", e); }
-    }
+    @FFMDefinition("void glProgramLocalParameter4fvARB(GLenum target, GLuint index, const GLfloat* params)")
+    void ProgramLocalParameter4fvARB(int target, int index, @FFMNullable MemorySegment params);
 
-    /// Invokes `glProgramLocalParameter4fvARB`.
-    /// ```
-    /// void glProgramLocalParameter4fvARB((unsigned int) GLenum target, (unsigned int) GLuint index, const GLfloat* params);
-    /// ```
-    public void ProgramLocalParameter4fvARB(int target, int index, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramLocalParameter4fvARB)) throw new GLSymbolNotFoundError("Symbol not found: glProgramLocalParameter4fvARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramLocalParameter4fvARB", target, index, params); }
-        Handles.MH_glProgramLocalParameter4fvARB.invokeExact(handles.PFN_glProgramLocalParameter4fvARB, target, index, params); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramLocalParameter4fvARB", e); }
-    }
+    @FFMDefinition("void glGetProgramEnvParameterdvARB(GLenum target, GLuint index, GLdouble* params)")
+    void GetProgramEnvParameterdvARB(int target, int index, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetProgramEnvParameterdvARB`.
-    /// ```
-    /// void glGetProgramEnvParameterdvARB((unsigned int) GLenum target, (unsigned int) GLuint index, GLdouble* params);
-    /// ```
-    public void GetProgramEnvParameterdvARB(int target, int index, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetProgramEnvParameterdvARB)) throw new GLSymbolNotFoundError("Symbol not found: glGetProgramEnvParameterdvARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetProgramEnvParameterdvARB", target, index, params); }
-        Handles.MH_glGetProgramEnvParameterdvARB.invokeExact(handles.PFN_glGetProgramEnvParameterdvARB, target, index, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetProgramEnvParameterdvARB", e); }
-    }
+    @FFMDefinition("void glGetProgramEnvParameterfvARB(GLenum target, GLuint index, GLfloat* params)")
+    void GetProgramEnvParameterfvARB(int target, int index, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetProgramEnvParameterfvARB`.
-    /// ```
-    /// void glGetProgramEnvParameterfvARB((unsigned int) GLenum target, (unsigned int) GLuint index, GLfloat* params);
-    /// ```
-    public void GetProgramEnvParameterfvARB(int target, int index, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetProgramEnvParameterfvARB)) throw new GLSymbolNotFoundError("Symbol not found: glGetProgramEnvParameterfvARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetProgramEnvParameterfvARB", target, index, params); }
-        Handles.MH_glGetProgramEnvParameterfvARB.invokeExact(handles.PFN_glGetProgramEnvParameterfvARB, target, index, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetProgramEnvParameterfvARB", e); }
-    }
+    @FFMDefinition("void glGetProgramLocalParameterdvARB(GLenum target, GLuint index, GLdouble* params)")
+    void GetProgramLocalParameterdvARB(int target, int index, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetProgramLocalParameterdvARB`.
-    /// ```
-    /// void glGetProgramLocalParameterdvARB((unsigned int) GLenum target, (unsigned int) GLuint index, GLdouble* params);
-    /// ```
-    public void GetProgramLocalParameterdvARB(int target, int index, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetProgramLocalParameterdvARB)) throw new GLSymbolNotFoundError("Symbol not found: glGetProgramLocalParameterdvARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetProgramLocalParameterdvARB", target, index, params); }
-        Handles.MH_glGetProgramLocalParameterdvARB.invokeExact(handles.PFN_glGetProgramLocalParameterdvARB, target, index, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetProgramLocalParameterdvARB", e); }
-    }
+    @FFMDefinition("void glGetProgramLocalParameterfvARB(GLenum target, GLuint index, GLfloat* params)")
+    void GetProgramLocalParameterfvARB(int target, int index, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetProgramLocalParameterfvARB`.
-    /// ```
-    /// void glGetProgramLocalParameterfvARB((unsigned int) GLenum target, (unsigned int) GLuint index, GLfloat* params);
-    /// ```
-    public void GetProgramLocalParameterfvARB(int target, int index, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetProgramLocalParameterfvARB)) throw new GLSymbolNotFoundError("Symbol not found: glGetProgramLocalParameterfvARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetProgramLocalParameterfvARB", target, index, params); }
-        Handles.MH_glGetProgramLocalParameterfvARB.invokeExact(handles.PFN_glGetProgramLocalParameterfvARB, target, index, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetProgramLocalParameterfvARB", e); }
-    }
+    @FFMDefinition("void glGetProgramivARB(GLenum target, GLenum pname, GLint* params)")
+    void GetProgramivARB(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetProgramivARB`.
-    /// ```
-    /// void glGetProgramivARB((unsigned int) GLenum target, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetProgramivARB(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetProgramivARB)) throw new GLSymbolNotFoundError("Symbol not found: glGetProgramivARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetProgramivARB", target, pname, params); }
-        Handles.MH_glGetProgramivARB.invokeExact(handles.PFN_glGetProgramivARB, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetProgramivARB", e); }
-    }
+    @FFMDefinition("void glGetProgramStringARB(GLenum target, GLenum pname, void* string)")
+    void GetProgramStringARB(int target, int pname, @FFMNullable MemorySegment string);
 
-    /// Invokes `glGetProgramStringARB`.
-    /// ```
-    /// void glGetProgramStringARB((unsigned int) GLenum target, (unsigned int) GLenum pname, void* string);
-    /// ```
-    public void GetProgramStringARB(int target, int pname, @NonNull MemorySegment string) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetProgramStringARB)) throw new GLSymbolNotFoundError("Symbol not found: glGetProgramStringARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetProgramStringARB", target, pname, string); }
-        Handles.MH_glGetProgramStringARB.invokeExact(handles.PFN_glGetProgramStringARB, target, pname, string); }
-        catch (Throwable e) { throw new RuntimeException("error in GetProgramStringARB", e); }
-    }
-
-    /// Invokes `glIsProgramARB`.
-    /// ```
-    /// GLboolean glIsProgramARB((unsigned int) GLuint program);
-    /// ```
-    public boolean IsProgramARB(int program) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glIsProgramARB)) throw new GLSymbolNotFoundError("Symbol not found: glIsProgramARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glIsProgramARB", program); }
-        return (((byte) Handles.MH_glIsProgramARB.invokeExact(handles.PFN_glIsProgramARB, program)) != 0); }
-        catch (Throwable e) { throw new RuntimeException("error in IsProgramARB", e); }
-    }
+    @FFMDefinition("GLboolean glIsProgramARB(GLuint program)")
+    boolean IsProgramARB(int program);
 
 }

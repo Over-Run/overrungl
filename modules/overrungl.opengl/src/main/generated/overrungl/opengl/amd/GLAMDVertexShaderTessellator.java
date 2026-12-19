@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_AMD_vertex_shader_tessellator`
-public final class GLAMDVertexShaderTessellator {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLAMDVertexShaderTessellator {
     public static final int GL_SAMPLER_BUFFER_AMD = 0x9001;
     public static final int GL_INT_SAMPLER_BUFFER_AMD = 0x9002;
     public static final int GL_UNSIGNED_INT_SAMPLER_BUFFER_AMD = 0x9003;
@@ -15,42 +19,11 @@ public final class GLAMDVertexShaderTessellator {
     public static final int GL_TESSELLATION_FACTOR_AMD = 0x9005;
     public static final int GL_DISCRETE_AMD = 0x9006;
     public static final int GL_CONTINUOUS_AMD = 0x9007;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glTessellationFactorAMD = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_FLOAT));
-        public static final MethodHandle MH_glTessellationModeAMD = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glTessellationFactorAMD;
-        public final MemorySegment PFN_glTessellationModeAMD;
-        private Handles(GLLoadFunc func) {
-            PFN_glTessellationFactorAMD = func.invoke("glTessellationFactorAMD");
-            PFN_glTessellationModeAMD = func.invoke("glTessellationModeAMD");
-        }
-    }
 
-    public GLAMDVertexShaderTessellator(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glTessellationFactorAMD(GLfloat factor)")
+    void TessellationFactorAMD(float factor);
 
-    /// Invokes `glTessellationFactorAMD`.
-    /// ```
-    /// void glTessellationFactorAMD(((float) khronos_float_t) GLfloat factor);
-    /// ```
-    public void TessellationFactorAMD(float factor) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTessellationFactorAMD)) throw new GLSymbolNotFoundError("Symbol not found: glTessellationFactorAMD");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTessellationFactorAMD", factor); }
-        Handles.MH_glTessellationFactorAMD.invokeExact(handles.PFN_glTessellationFactorAMD, factor); }
-        catch (Throwable e) { throw new RuntimeException("error in TessellationFactorAMD", e); }
-    }
-
-    /// Invokes `glTessellationModeAMD`.
-    /// ```
-    /// void glTessellationModeAMD((unsigned int) GLenum mode);
-    /// ```
-    public void TessellationModeAMD(int mode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTessellationModeAMD)) throw new GLSymbolNotFoundError("Symbol not found: glTessellationModeAMD");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTessellationModeAMD", mode); }
-        Handles.MH_glTessellationModeAMD.invokeExact(handles.PFN_glTessellationModeAMD, mode); }
-        catch (Throwable e) { throw new RuntimeException("error in TessellationModeAMD", e); }
-    }
+    @FFMDefinition("void glTessellationModeAMD(GLenum mode)")
+    void TessellationModeAMD(int mode);
 
 }

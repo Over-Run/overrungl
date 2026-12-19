@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_ES2_compatibility`
-public final class GLARBES2Compatibility {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBES2Compatibility {
     public static final int GL_FIXED = 0x140C;
     public static final int GL_IMPLEMENTATION_COLOR_READ_TYPE = 0x8B9A;
     public static final int GL_IMPLEMENTATION_COLOR_READ_FORMAT = 0x8B9B;
@@ -24,84 +28,20 @@ public final class GLARBES2Compatibility {
     public static final int GL_MAX_VARYING_VECTORS = 0x8DFC;
     public static final int GL_MAX_FRAGMENT_UNIFORM_VECTORS = 0x8DFD;
     public static final int GL_RGB565 = 0x8D62;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glReleaseShaderCompiler = downcallHandle(FunctionDescriptor.ofVoid());
-        public static final MethodHandle MH_glShaderBinary = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetShaderPrecisionFormat = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glDepthRangef = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT));
-        public static final MethodHandle MH_glClearDepthf = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_FLOAT));
-        public final MemorySegment PFN_glReleaseShaderCompiler;
-        public final MemorySegment PFN_glShaderBinary;
-        public final MemorySegment PFN_glGetShaderPrecisionFormat;
-        public final MemorySegment PFN_glDepthRangef;
-        public final MemorySegment PFN_glClearDepthf;
-        private Handles(GLLoadFunc func) {
-            PFN_glReleaseShaderCompiler = func.invoke("glReleaseShaderCompiler");
-            PFN_glShaderBinary = func.invoke("glShaderBinary");
-            PFN_glGetShaderPrecisionFormat = func.invoke("glGetShaderPrecisionFormat");
-            PFN_glDepthRangef = func.invoke("glDepthRangef", "glDepthRangefOES");
-            PFN_glClearDepthf = func.invoke("glClearDepthf", "glClearDepthfOES");
-        }
-    }
 
-    public GLARBES2Compatibility(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glReleaseShaderCompiler()")
+    void ReleaseShaderCompiler();
 
-    /// Invokes `glReleaseShaderCompiler`.
-    /// ```
-    /// void glReleaseShaderCompiler();
-    /// ```
-    public void ReleaseShaderCompiler() {
-        if (MemoryUtil.isNullPointer(handles.PFN_glReleaseShaderCompiler)) throw new GLSymbolNotFoundError("Symbol not found: glReleaseShaderCompiler");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glReleaseShaderCompiler"); }
-        Handles.MH_glReleaseShaderCompiler.invokeExact(handles.PFN_glReleaseShaderCompiler); }
-        catch (Throwable e) { throw new RuntimeException("error in ReleaseShaderCompiler", e); }
-    }
+    @FFMDefinition("void glShaderBinary(GLsizei count, const GLuint* shaders, GLenum binaryFormat, const void* binary, GLsizei length)")
+    void ShaderBinary(int count, @FFMNullable MemorySegment shaders, int binaryFormat, @FFMNullable MemorySegment binary, int length);
 
-    /// Invokes `glShaderBinary`.
-    /// ```
-    /// void glShaderBinary((int) GLsizei count, const GLuint* shaders, (unsigned int) GLenum binaryFormat, const void* binary, (int) GLsizei length);
-    /// ```
-    public void ShaderBinary(int count, @NonNull MemorySegment shaders, int binaryFormat, @NonNull MemorySegment binary, int length) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glShaderBinary)) throw new GLSymbolNotFoundError("Symbol not found: glShaderBinary");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glShaderBinary", count, shaders, binaryFormat, binary, length); }
-        Handles.MH_glShaderBinary.invokeExact(handles.PFN_glShaderBinary, count, shaders, binaryFormat, binary, length); }
-        catch (Throwable e) { throw new RuntimeException("error in ShaderBinary", e); }
-    }
+    @FFMDefinition("void glGetShaderPrecisionFormat(GLenum shadertype, GLenum precisiontype, GLint* range, GLint* precision)")
+    void GetShaderPrecisionFormat(int shadertype, int precisiontype, @FFMNullable MemorySegment range, @FFMNullable MemorySegment precision);
 
-    /// Invokes `glGetShaderPrecisionFormat`.
-    /// ```
-    /// void glGetShaderPrecisionFormat((unsigned int) GLenum shadertype, (unsigned int) GLenum precisiontype, GLint* range, GLint* precision);
-    /// ```
-    public void GetShaderPrecisionFormat(int shadertype, int precisiontype, @NonNull MemorySegment range, @NonNull MemorySegment precision) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetShaderPrecisionFormat)) throw new GLSymbolNotFoundError("Symbol not found: glGetShaderPrecisionFormat");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetShaderPrecisionFormat", shadertype, precisiontype, range, precision); }
-        Handles.MH_glGetShaderPrecisionFormat.invokeExact(handles.PFN_glGetShaderPrecisionFormat, shadertype, precisiontype, range, precision); }
-        catch (Throwable e) { throw new RuntimeException("error in GetShaderPrecisionFormat", e); }
-    }
+    @FFMDefinition("void glDepthRangef(GLfloat n, GLfloat f)")
+    void DepthRangef(float n, float f);
 
-    /// Invokes `glDepthRangef`.
-    /// ```
-    /// void glDepthRangef(((float) khronos_float_t) GLfloat n, ((float) khronos_float_t) GLfloat f);
-    /// ```
-    public void DepthRangef(float n, float f) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDepthRangef)) throw new GLSymbolNotFoundError("Symbol not found: glDepthRangef");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDepthRangef", n, f); }
-        Handles.MH_glDepthRangef.invokeExact(handles.PFN_glDepthRangef, n, f); }
-        catch (Throwable e) { throw new RuntimeException("error in DepthRangef", e); }
-    }
-
-    /// Invokes `glClearDepthf`.
-    /// ```
-    /// void glClearDepthf(((float) khronos_float_t) GLfloat d);
-    /// ```
-    public void ClearDepthf(float d) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearDepthf)) throw new GLSymbolNotFoundError("Symbol not found: glClearDepthf");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearDepthf", d); }
-        Handles.MH_glClearDepthf.invokeExact(handles.PFN_glClearDepthf, d); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearDepthf", e); }
-    }
+    @FFMDefinition("void glClearDepthf(GLfloat d)")
+    void ClearDepthf(float d);
 
 }

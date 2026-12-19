@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_geometry_shader4`
-public final class GLEXTGeometryShader4 {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTGeometryShader4 {
     public static final int GL_GEOMETRY_SHADER_EXT = 0x8DD9;
     public static final int GL_GEOMETRY_VERTICES_OUT_EXT = 0x8DDA;
     public static final int GL_GEOMETRY_INPUT_TYPE_EXT = 0x8DDB;
@@ -28,28 +32,8 @@ public final class GLEXTGeometryShader4 {
     public static final int GL_FRAMEBUFFER_ATTACHMENT_LAYERED_EXT = 0x8DA7;
     public static final int GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LAYER_EXT = 0x8CD4;
     public static final int GL_PROGRAM_POINT_SIZE_EXT = 0x8642;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glProgramParameteriEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glProgramParameteriEXT;
-        private Handles(GLLoadFunc func) {
-            PFN_glProgramParameteriEXT = func.invoke("glProgramParameteriEXT", "glProgramParameteri");
-        }
-    }
 
-    public GLEXTGeometryShader4(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
-
-    /// Invokes `glProgramParameteriEXT`.
-    /// ```
-    /// void glProgramParameteriEXT((unsigned int) GLuint program, (unsigned int) GLenum pname, (int) GLint value);
-    /// ```
-    public void ProgramParameteriEXT(int program, int pname, int value) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glProgramParameteriEXT)) throw new GLSymbolNotFoundError("Symbol not found: glProgramParameteriEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glProgramParameteriEXT", program, pname, value); }
-        Handles.MH_glProgramParameteriEXT.invokeExact(handles.PFN_glProgramParameteriEXT, program, pname, value); }
-        catch (Throwable e) { throw new RuntimeException("error in ProgramParameteriEXT", e); }
-    }
+    @FFMDefinition("void glProgramParameteriEXT(GLuint program, GLenum pname, GLint value)")
+    void ProgramParameteriEXT(int program, int pname, int value);
 
 }

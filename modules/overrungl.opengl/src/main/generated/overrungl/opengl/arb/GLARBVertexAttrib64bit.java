@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_vertex_attrib_64bit`
-public final class GLARBVertexAttrib64bit {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBVertexAttrib64bit {
     public static final int GL_RGB32I = 0x8D83;
     public static final int GL_DOUBLE_VEC2 = 0x8FFC;
     public static final int GL_DOUBLE_VEC3 = 0x8FFD;
@@ -21,154 +25,35 @@ public final class GLARBVertexAttrib64bit {
     public static final int GL_DOUBLE_MAT3x4 = 0x8F4C;
     public static final int GL_DOUBLE_MAT4x2 = 0x8F4D;
     public static final int GL_DOUBLE_MAT4x3 = 0x8F4E;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glVertexAttribL1d = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE));
-        public static final MethodHandle MH_glVertexAttribL2d = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE));
-        public static final MethodHandle MH_glVertexAttribL3d = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE));
-        public static final MethodHandle MH_glVertexAttribL4d = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE));
-        public static final MethodHandle MH_glVertexAttribL1dv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribL2dv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribL3dv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribL4dv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribLPointer = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetVertexAttribLdv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glVertexAttribL1d;
-        public final MemorySegment PFN_glVertexAttribL2d;
-        public final MemorySegment PFN_glVertexAttribL3d;
-        public final MemorySegment PFN_glVertexAttribL4d;
-        public final MemorySegment PFN_glVertexAttribL1dv;
-        public final MemorySegment PFN_glVertexAttribL2dv;
-        public final MemorySegment PFN_glVertexAttribL3dv;
-        public final MemorySegment PFN_glVertexAttribL4dv;
-        public final MemorySegment PFN_glVertexAttribLPointer;
-        public final MemorySegment PFN_glGetVertexAttribLdv;
-        private Handles(GLLoadFunc func) {
-            PFN_glVertexAttribL1d = func.invoke("glVertexAttribL1d", "glVertexAttribL1dEXT");
-            PFN_glVertexAttribL2d = func.invoke("glVertexAttribL2d", "glVertexAttribL2dEXT");
-            PFN_glVertexAttribL3d = func.invoke("glVertexAttribL3d", "glVertexAttribL3dEXT");
-            PFN_glVertexAttribL4d = func.invoke("glVertexAttribL4d", "glVertexAttribL4dEXT");
-            PFN_glVertexAttribL1dv = func.invoke("glVertexAttribL1dv", "glVertexAttribL1dvEXT");
-            PFN_glVertexAttribL2dv = func.invoke("glVertexAttribL2dv", "glVertexAttribL2dvEXT");
-            PFN_glVertexAttribL3dv = func.invoke("glVertexAttribL3dv", "glVertexAttribL3dvEXT");
-            PFN_glVertexAttribL4dv = func.invoke("glVertexAttribL4dv", "glVertexAttribL4dvEXT");
-            PFN_glVertexAttribLPointer = func.invoke("glVertexAttribLPointer", "glVertexAttribLPointerEXT");
-            PFN_glGetVertexAttribLdv = func.invoke("glGetVertexAttribLdv", "glGetVertexAttribLdvEXT");
-        }
-    }
 
-    public GLARBVertexAttrib64bit(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glVertexAttribL1d(GLuint index, GLdouble x)")
+    void VertexAttribL1d(int index, double x);
 
-    /// Invokes `glVertexAttribL1d`.
-    /// ```
-    /// void glVertexAttribL1d((unsigned int) GLuint index, (double) GLdouble x);
-    /// ```
-    public void VertexAttribL1d(int index, double x) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribL1d)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribL1d");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribL1d", index, x); }
-        Handles.MH_glVertexAttribL1d.invokeExact(handles.PFN_glVertexAttribL1d, index, x); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribL1d", e); }
-    }
+    @FFMDefinition("void glVertexAttribL2d(GLuint index, GLdouble x, GLdouble y)")
+    void VertexAttribL2d(int index, double x, double y);
 
-    /// Invokes `glVertexAttribL2d`.
-    /// ```
-    /// void glVertexAttribL2d((unsigned int) GLuint index, (double) GLdouble x, (double) GLdouble y);
-    /// ```
-    public void VertexAttribL2d(int index, double x, double y) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribL2d)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribL2d");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribL2d", index, x, y); }
-        Handles.MH_glVertexAttribL2d.invokeExact(handles.PFN_glVertexAttribL2d, index, x, y); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribL2d", e); }
-    }
+    @FFMDefinition("void glVertexAttribL3d(GLuint index, GLdouble x, GLdouble y, GLdouble z)")
+    void VertexAttribL3d(int index, double x, double y, double z);
 
-    /// Invokes `glVertexAttribL3d`.
-    /// ```
-    /// void glVertexAttribL3d((unsigned int) GLuint index, (double) GLdouble x, (double) GLdouble y, (double) GLdouble z);
-    /// ```
-    public void VertexAttribL3d(int index, double x, double y, double z) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribL3d)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribL3d");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribL3d", index, x, y, z); }
-        Handles.MH_glVertexAttribL3d.invokeExact(handles.PFN_glVertexAttribL3d, index, x, y, z); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribL3d", e); }
-    }
+    @FFMDefinition("void glVertexAttribL4d(GLuint index, GLdouble x, GLdouble y, GLdouble z, GLdouble w)")
+    void VertexAttribL4d(int index, double x, double y, double z, double w);
 
-    /// Invokes `glVertexAttribL4d`.
-    /// ```
-    /// void glVertexAttribL4d((unsigned int) GLuint index, (double) GLdouble x, (double) GLdouble y, (double) GLdouble z, (double) GLdouble w);
-    /// ```
-    public void VertexAttribL4d(int index, double x, double y, double z, double w) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribL4d)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribL4d");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribL4d", index, x, y, z, w); }
-        Handles.MH_glVertexAttribL4d.invokeExact(handles.PFN_glVertexAttribL4d, index, x, y, z, w); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribL4d", e); }
-    }
+    @FFMDefinition("void glVertexAttribL1dv(GLuint index, const GLdouble* v)")
+    void VertexAttribL1dv(int index, @FFMNullable MemorySegment v);
 
-    /// Invokes `glVertexAttribL1dv`.
-    /// ```
-    /// void glVertexAttribL1dv((unsigned int) GLuint index, const GLdouble* v);
-    /// ```
-    public void VertexAttribL1dv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribL1dv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribL1dv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribL1dv", index, v); }
-        Handles.MH_glVertexAttribL1dv.invokeExact(handles.PFN_glVertexAttribL1dv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribL1dv", e); }
-    }
+    @FFMDefinition("void glVertexAttribL2dv(GLuint index, const GLdouble* v)")
+    void VertexAttribL2dv(int index, @FFMNullable MemorySegment v);
 
-    /// Invokes `glVertexAttribL2dv`.
-    /// ```
-    /// void glVertexAttribL2dv((unsigned int) GLuint index, const GLdouble* v);
-    /// ```
-    public void VertexAttribL2dv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribL2dv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribL2dv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribL2dv", index, v); }
-        Handles.MH_glVertexAttribL2dv.invokeExact(handles.PFN_glVertexAttribL2dv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribL2dv", e); }
-    }
+    @FFMDefinition("void glVertexAttribL3dv(GLuint index, const GLdouble* v)")
+    void VertexAttribL3dv(int index, @FFMNullable MemorySegment v);
 
-    /// Invokes `glVertexAttribL3dv`.
-    /// ```
-    /// void glVertexAttribL3dv((unsigned int) GLuint index, const GLdouble* v);
-    /// ```
-    public void VertexAttribL3dv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribL3dv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribL3dv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribL3dv", index, v); }
-        Handles.MH_glVertexAttribL3dv.invokeExact(handles.PFN_glVertexAttribL3dv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribL3dv", e); }
-    }
+    @FFMDefinition("void glVertexAttribL4dv(GLuint index, const GLdouble* v)")
+    void VertexAttribL4dv(int index, @FFMNullable MemorySegment v);
 
-    /// Invokes `glVertexAttribL4dv`.
-    /// ```
-    /// void glVertexAttribL4dv((unsigned int) GLuint index, const GLdouble* v);
-    /// ```
-    public void VertexAttribL4dv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribL4dv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribL4dv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribL4dv", index, v); }
-        Handles.MH_glVertexAttribL4dv.invokeExact(handles.PFN_glVertexAttribL4dv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribL4dv", e); }
-    }
+    @FFMDefinition("void glVertexAttribLPointer(GLuint index, GLint size, GLenum type, GLsizei stride, const void* pointer)")
+    void VertexAttribLPointer(int index, int size, int type, int stride, @FFMNullable MemorySegment pointer);
 
-    /// Invokes `glVertexAttribLPointer`.
-    /// ```
-    /// void glVertexAttribLPointer((unsigned int) GLuint index, (int) GLint size, (unsigned int) GLenum type, (int) GLsizei stride, const void* pointer);
-    /// ```
-    public void VertexAttribLPointer(int index, int size, int type, int stride, @NonNull MemorySegment pointer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribLPointer)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribLPointer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribLPointer", index, size, type, stride, pointer); }
-        Handles.MH_glVertexAttribLPointer.invokeExact(handles.PFN_glVertexAttribLPointer, index, size, type, stride, pointer); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribLPointer", e); }
-    }
-
-    /// Invokes `glGetVertexAttribLdv`.
-    /// ```
-    /// void glGetVertexAttribLdv((unsigned int) GLuint index, (unsigned int) GLenum pname, GLdouble* params);
-    /// ```
-    public void GetVertexAttribLdv(int index, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetVertexAttribLdv)) throw new GLSymbolNotFoundError("Symbol not found: glGetVertexAttribLdv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetVertexAttribLdv", index, pname, params); }
-        Handles.MH_glGetVertexAttribLdv.invokeExact(handles.PFN_glGetVertexAttribLdv, index, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetVertexAttribLdv", e); }
-    }
+    @FFMDefinition("void glGetVertexAttribLdv(GLuint index, GLenum pname, GLdouble* params)")
+    void GetVertexAttribLdv(int index, int pname, @FFMNullable MemorySegment params);
 
 }

@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_shader_atomic_counters`
-public final class GLARBShaderAtomicCounters {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBShaderAtomicCounters {
     public static final int GL_ATOMIC_COUNTER_BUFFER = 0x92C0;
     public static final int GL_ATOMIC_COUNTER_BUFFER_BINDING = 0x92C1;
     public static final int GL_ATOMIC_COUNTER_BUFFER_START = 0x92C2;
@@ -37,28 +41,8 @@ public final class GLARBShaderAtomicCounters {
     public static final int GL_ACTIVE_ATOMIC_COUNTER_BUFFERS = 0x92D9;
     public static final int GL_UNIFORM_ATOMIC_COUNTER_BUFFER_INDEX = 0x92DA;
     public static final int GL_UNSIGNED_INT_ATOMIC_COUNTER = 0x92DB;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glGetActiveAtomicCounterBufferiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glGetActiveAtomicCounterBufferiv;
-        private Handles(GLLoadFunc func) {
-            PFN_glGetActiveAtomicCounterBufferiv = func.invoke("glGetActiveAtomicCounterBufferiv");
-        }
-    }
 
-    public GLARBShaderAtomicCounters(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
-
-    /// Invokes `glGetActiveAtomicCounterBufferiv`.
-    /// ```
-    /// void glGetActiveAtomicCounterBufferiv((unsigned int) GLuint program, (unsigned int) GLuint bufferIndex, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetActiveAtomicCounterBufferiv(int program, int bufferIndex, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetActiveAtomicCounterBufferiv)) throw new GLSymbolNotFoundError("Symbol not found: glGetActiveAtomicCounterBufferiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetActiveAtomicCounterBufferiv", program, bufferIndex, pname, params); }
-        Handles.MH_glGetActiveAtomicCounterBufferiv.invokeExact(handles.PFN_glGetActiveAtomicCounterBufferiv, program, bufferIndex, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetActiveAtomicCounterBufferiv", e); }
-    }
+    @FFMDefinition("void glGetActiveAtomicCounterBufferiv(GLuint program, GLuint bufferIndex, GLenum pname, GLint* params)")
+    void GetActiveAtomicCounterBufferiv(int program, int bufferIndex, int pname, @FFMNullable MemorySegment params);
 
 }

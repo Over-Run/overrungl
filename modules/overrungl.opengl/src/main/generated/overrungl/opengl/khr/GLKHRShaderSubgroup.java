@@ -1,7 +1,17 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.opengl.khr;
+import java.lang.foreign.*;
+import java.lang.invoke.*;
+import org.jspecify.annotations.*;
+import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
+import overrungl.opengl.*;
+import static overrungl.internal.RuntimeHelper.*;
 /// `GL_KHR_shader_subgroup`
-public final class GLKHRShaderSubgroup {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLKHRShaderSubgroup {
     public static final int GL_SUBGROUP_SIZE_KHR = 0x9532;
     public static final int GL_SUBGROUP_SUPPORTED_STAGES_KHR = 0x9533;
     public static final int GL_SUBGROUP_SUPPORTED_FEATURES_KHR = 0x9534;
@@ -14,8 +24,5 @@ public final class GLKHRShaderSubgroup {
     public static final int GL_SUBGROUP_FEATURE_SHUFFLE_RELATIVE_BIT_KHR = 0x00000020;
     public static final int GL_SUBGROUP_FEATURE_CLUSTERED_BIT_KHR = 0x00000040;
     public static final int GL_SUBGROUP_FEATURE_QUAD_BIT_KHR = 0x00000080;
-
-    private GLKHRShaderSubgroup() {
-    }
 
 }

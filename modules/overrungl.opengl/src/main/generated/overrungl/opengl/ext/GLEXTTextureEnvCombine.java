@@ -1,7 +1,17 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.opengl.ext;
+import java.lang.foreign.*;
+import java.lang.invoke.*;
+import org.jspecify.annotations.*;
+import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
+import overrungl.opengl.*;
+import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_texture_env_combine`
-public final class GLEXTTextureEnvCombine {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTTextureEnvCombine {
     public static final int GL_COMBINE_EXT = 0x8570;
     public static final int GL_COMBINE_RGB_EXT = 0x8571;
     public static final int GL_COMBINE_ALPHA_EXT = 0x8572;
@@ -23,8 +33,5 @@ public final class GLEXTTextureEnvCombine {
     public static final int GL_OPERAND0_ALPHA_EXT = 0x8598;
     public static final int GL_OPERAND1_ALPHA_EXT = 0x8599;
     public static final int GL_OPERAND2_ALPHA_EXT = 0x859A;
-
-    private GLEXTTextureEnvCombine() {
-    }
 
 }

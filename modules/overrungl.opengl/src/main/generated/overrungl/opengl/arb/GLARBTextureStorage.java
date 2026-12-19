@@ -4,61 +4,23 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_texture_storage`
-public final class GLARBTextureStorage {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBTextureStorage {
     public static final int GL_TEXTURE_IMMUTABLE_FORMAT = 0x912F;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glTexStorage1D = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glTexStorage2D = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glTexStorage3D = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glTexStorage1D;
-        public final MemorySegment PFN_glTexStorage2D;
-        public final MemorySegment PFN_glTexStorage3D;
-        private Handles(GLLoadFunc func) {
-            PFN_glTexStorage1D = func.invoke("glTexStorage1D", "glTexStorage1DEXT");
-            PFN_glTexStorage2D = func.invoke("glTexStorage2D", "glTexStorage2DEXT");
-            PFN_glTexStorage3D = func.invoke("glTexStorage3D", "glTexStorage3DEXT");
-        }
-    }
 
-    public GLARBTextureStorage(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glTexStorage1D(GLenum target, GLsizei levels, GLenum internalformat, GLsizei width)")
+    void TexStorage1D(int target, int levels, int internalformat, int width);
 
-    /// Invokes `glTexStorage1D`.
-    /// ```
-    /// void glTexStorage1D((unsigned int) GLenum target, (int) GLsizei levels, (unsigned int) GLenum internalformat, (int) GLsizei width);
-    /// ```
-    public void TexStorage1D(int target, int levels, int internalformat, int width) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexStorage1D)) throw new GLSymbolNotFoundError("Symbol not found: glTexStorage1D");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexStorage1D", target, levels, internalformat, width); }
-        Handles.MH_glTexStorage1D.invokeExact(handles.PFN_glTexStorage1D, target, levels, internalformat, width); }
-        catch (Throwable e) { throw new RuntimeException("error in TexStorage1D", e); }
-    }
+    @FFMDefinition("void glTexStorage2D(GLenum target, GLsizei levels, GLenum internalformat, GLsizei width, GLsizei height)")
+    void TexStorage2D(int target, int levels, int internalformat, int width, int height);
 
-    /// Invokes `glTexStorage2D`.
-    /// ```
-    /// void glTexStorage2D((unsigned int) GLenum target, (int) GLsizei levels, (unsigned int) GLenum internalformat, (int) GLsizei width, (int) GLsizei height);
-    /// ```
-    public void TexStorage2D(int target, int levels, int internalformat, int width, int height) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexStorage2D)) throw new GLSymbolNotFoundError("Symbol not found: glTexStorage2D");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexStorage2D", target, levels, internalformat, width, height); }
-        Handles.MH_glTexStorage2D.invokeExact(handles.PFN_glTexStorage2D, target, levels, internalformat, width, height); }
-        catch (Throwable e) { throw new RuntimeException("error in TexStorage2D", e); }
-    }
-
-    /// Invokes `glTexStorage3D`.
-    /// ```
-    /// void glTexStorage3D((unsigned int) GLenum target, (int) GLsizei levels, (unsigned int) GLenum internalformat, (int) GLsizei width, (int) GLsizei height, (int) GLsizei depth);
-    /// ```
-    public void TexStorage3D(int target, int levels, int internalformat, int width, int height, int depth) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexStorage3D)) throw new GLSymbolNotFoundError("Symbol not found: glTexStorage3D");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexStorage3D", target, levels, internalformat, width, height, depth); }
-        Handles.MH_glTexStorage3D.invokeExact(handles.PFN_glTexStorage3D, target, levels, internalformat, width, height, depth); }
-        catch (Throwable e) { throw new RuntimeException("error in TexStorage3D", e); }
-    }
+    @FFMDefinition("void glTexStorage3D(GLenum target, GLsizei levels, GLenum internalformat, GLsizei width, GLsizei height, GLsizei depth)")
+    void TexStorage3D(int target, int levels, int internalformat, int width, int height, int depth);
 
 }

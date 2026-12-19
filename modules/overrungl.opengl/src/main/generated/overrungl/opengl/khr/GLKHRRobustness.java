@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_KHR_robustness`
-public final class GLKHRRobustness {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLKHRRobustness {
     public static final int GL_NO_ERROR = 0;
     public static final int GL_CONTEXT_ROBUST_ACCESS = 0x90F3;
     public static final int GL_LOSE_CONTEXT_ON_RESET = 0x8252;
@@ -17,84 +21,20 @@ public final class GLKHRRobustness {
     public static final int GL_RESET_NOTIFICATION_STRATEGY = 0x8256;
     public static final int GL_NO_RESET_NOTIFICATION = 0x8261;
     public static final int GL_CONTEXT_LOST = 0x0507;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glGetGraphicsResetStatus = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glReadnPixels = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetnUniformfv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetnUniformiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetnUniformuiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glGetGraphicsResetStatus;
-        public final MemorySegment PFN_glReadnPixels;
-        public final MemorySegment PFN_glGetnUniformfv;
-        public final MemorySegment PFN_glGetnUniformiv;
-        public final MemorySegment PFN_glGetnUniformuiv;
-        private Handles(GLLoadFunc func) {
-            PFN_glGetGraphicsResetStatus = func.invoke("glGetGraphicsResetStatus", "glGetGraphicsResetStatusEXT", "glGetGraphicsResetStatusKHR");
-            PFN_glReadnPixels = func.invoke("glReadnPixels", "glReadnPixelsARB", "glReadnPixelsEXT", "glReadnPixelsKHR");
-            PFN_glGetnUniformfv = func.invoke("glGetnUniformfv", "glGetnUniformfvEXT", "glGetnUniformfvKHR");
-            PFN_glGetnUniformiv = func.invoke("glGetnUniformiv", "glGetnUniformivEXT", "glGetnUniformivKHR");
-            PFN_glGetnUniformuiv = func.invoke("glGetnUniformuiv", "glGetnUniformuivKHR");
-        }
-    }
 
-    public GLKHRRobustness(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("GLenum glGetGraphicsResetStatus()")
+    int GetGraphicsResetStatus();
 
-    /// Invokes `glGetGraphicsResetStatus`.
-    /// ```
-    /// (unsigned int) GLenum glGetGraphicsResetStatus();
-    /// ```
-    public int GetGraphicsResetStatus() {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetGraphicsResetStatus)) throw new GLSymbolNotFoundError("Symbol not found: glGetGraphicsResetStatus");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetGraphicsResetStatus"); }
-        return (int) Handles.MH_glGetGraphicsResetStatus.invokeExact(handles.PFN_glGetGraphicsResetStatus); }
-        catch (Throwable e) { throw new RuntimeException("error in GetGraphicsResetStatus", e); }
-    }
+    @FFMDefinition("void glReadnPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLsizei bufSize, void* data)")
+    void ReadnPixels(int x, int y, int width, int height, int format, int type, int bufSize, @FFMNullable MemorySegment data);
 
-    /// Invokes `glReadnPixels`.
-    /// ```
-    /// void glReadnPixels((int) GLint x, (int) GLint y, (int) GLsizei width, (int) GLsizei height, (unsigned int) GLenum format, (unsigned int) GLenum type, (int) GLsizei bufSize, void* data);
-    /// ```
-    public void ReadnPixels(int x, int y, int width, int height, int format, int type, int bufSize, @NonNull MemorySegment data) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glReadnPixels)) throw new GLSymbolNotFoundError("Symbol not found: glReadnPixels");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glReadnPixels", x, y, width, height, format, type, bufSize, data); }
-        Handles.MH_glReadnPixels.invokeExact(handles.PFN_glReadnPixels, x, y, width, height, format, type, bufSize, data); }
-        catch (Throwable e) { throw new RuntimeException("error in ReadnPixels", e); }
-    }
+    @FFMDefinition("void glGetnUniformfv(GLuint program, GLint location, GLsizei bufSize, GLfloat* params)")
+    void GetnUniformfv(int program, int location, int bufSize, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetnUniformfv`.
-    /// ```
-    /// void glGetnUniformfv((unsigned int) GLuint program, (int) GLint location, (int) GLsizei bufSize, GLfloat* params);
-    /// ```
-    public void GetnUniformfv(int program, int location, int bufSize, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetnUniformfv)) throw new GLSymbolNotFoundError("Symbol not found: glGetnUniformfv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetnUniformfv", program, location, bufSize, params); }
-        Handles.MH_glGetnUniformfv.invokeExact(handles.PFN_glGetnUniformfv, program, location, bufSize, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetnUniformfv", e); }
-    }
+    @FFMDefinition("void glGetnUniformiv(GLuint program, GLint location, GLsizei bufSize, GLint* params)")
+    void GetnUniformiv(int program, int location, int bufSize, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetnUniformiv`.
-    /// ```
-    /// void glGetnUniformiv((unsigned int) GLuint program, (int) GLint location, (int) GLsizei bufSize, GLint* params);
-    /// ```
-    public void GetnUniformiv(int program, int location, int bufSize, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetnUniformiv)) throw new GLSymbolNotFoundError("Symbol not found: glGetnUniformiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetnUniformiv", program, location, bufSize, params); }
-        Handles.MH_glGetnUniformiv.invokeExact(handles.PFN_glGetnUniformiv, program, location, bufSize, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetnUniformiv", e); }
-    }
-
-    /// Invokes `glGetnUniformuiv`.
-    /// ```
-    /// void glGetnUniformuiv((unsigned int) GLuint program, (int) GLint location, (int) GLsizei bufSize, GLuint* params);
-    /// ```
-    public void GetnUniformuiv(int program, int location, int bufSize, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetnUniformuiv)) throw new GLSymbolNotFoundError("Symbol not found: glGetnUniformuiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetnUniformuiv", program, location, bufSize, params); }
-        Handles.MH_glGetnUniformuiv.invokeExact(handles.PFN_glGetnUniformuiv, program, location, bufSize, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetnUniformuiv", e); }
-    }
+    @FFMDefinition("void glGetnUniformuiv(GLuint program, GLint location, GLsizei bufSize, GLuint* params)")
+    void GetnUniformuiv(int program, int location, int bufSize, @FFMNullable MemorySegment params);
 
 }

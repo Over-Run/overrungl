@@ -1,7 +1,17 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.opengl.ext;
+import java.lang.foreign.*;
+import java.lang.invoke.*;
+import org.jspecify.annotations.*;
+import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
+import overrungl.opengl.*;
+import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_texture_sRGB`
-public final class GLEXTTextureSRGB {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTTextureSRGB {
     public static final int GL_SRGB_EXT = 0x8C40;
     public static final int GL_SRGB8_EXT = 0x8C41;
     public static final int GL_SRGB_ALPHA_EXT = 0x8C42;
@@ -18,8 +28,5 @@ public final class GLEXTTextureSRGB {
     public static final int GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT = 0x8C4D;
     public static final int GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT3_EXT = 0x8C4E;
     public static final int GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT = 0x8C4F;
-
-    private GLEXTTextureSRGB() {
-    }
 
 }

@@ -34,7 +34,7 @@ import java.lang.foreign.MemorySegment;
  * <h2>Example</h2>
  * {@snippet lang = java:
  * // loads OpenGL forward-compatible profile
- * gl = new GL(GLFW::glfwGetProcAddress);
+ * gl = GL.load(GL33.class, glfw::GetProcAddress);
  *}
  *
  * @author squid233

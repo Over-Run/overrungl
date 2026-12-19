@@ -25,10 +25,12 @@
 import overrungl.glfw.GLFW;
 import overrungl.glfw.GLFWErrorCallback;
 import overrungl.opengl.GL;
+import overrungl.opengl.GL10;
 import overrungl.util.MemoryUtil;
 
 import static overrungl.glfw.GLFW.*;
-import static overrungl.opengl.GL.*;
+import static overrungl.opengl.GL10.GL_COLOR_BUFFER_BIT;
+import static overrungl.opengl.GL10.GL_DEPTH_BUFFER_BIT;
 
 static final int INIT_WIDTH = 300;
 static final int INIT_HEIGHT = 300;
@@ -39,7 +41,7 @@ Arena windowArena = null;
 MemorySegment window = MemorySegment.NULL;
 /// The OpenGL context.
 /// We use scoped value to ensure OpenGL functions only be called from main thread
-static final ScopedValue<GL> GL_VALUE = ScopedValue.newInstance();
+static final ScopedValue<GL10> GL_VALUE = ScopedValue.newInstance();
 
 void start() {
     // Set up an error callback. The default implementation
@@ -99,7 +101,7 @@ void start() {
 
     // Load OpenGL capabilities with GLFW.
     // This uses core profile, which cannot access deprecated and removed functions.
-    ScopedValue.where(GL_VALUE, new GL(glfw::GetProcAddress))
+    ScopedValue.where(GL_VALUE, GL.load(GL10.class, glfw::GetProcAddress))
         .run(() -> {
             initGL();
             run();
@@ -107,7 +109,7 @@ void start() {
 }
 
 void initGL() {
-    GL gl = GL_VALUE.get();
+    var gl = GL_VALUE.get();
     // Set the clear color
     gl.ClearColor(0.4f, 0.6f, 0.9f, 1.0f);
 }
@@ -124,7 +126,7 @@ void run() {
 }
 
 void render() {
-    GL gl = GL_VALUE.get();
+    var gl = GL_VALUE.get();
     // clear the framebuffer
     gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     // swap the color buffers

@@ -4,51 +4,24 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_blend_func_extended`
-public final class GLARBBlendFuncExtended {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBBlendFuncExtended {
     public static final int GL_SRC1_COLOR = 0x88F9;
     public static final int GL_SRC1_ALPHA = 0x8589;
     public static final int GL_ONE_MINUS_SRC1_COLOR = 0x88FA;
     public static final int GL_ONE_MINUS_SRC1_ALPHA = 0x88FB;
     public static final int GL_MAX_DUAL_SOURCE_DRAW_BUFFERS = 0x88FC;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glBindFragDataLocationIndexed = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetFragDataIndex = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glBindFragDataLocationIndexed;
-        public final MemorySegment PFN_glGetFragDataIndex;
-        private Handles(GLLoadFunc func) {
-            PFN_glBindFragDataLocationIndexed = func.invoke("glBindFragDataLocationIndexed", "glBindFragDataLocationIndexedEXT");
-            PFN_glGetFragDataIndex = func.invoke("glGetFragDataIndex", "glGetFragDataIndexEXT");
-        }
-    }
 
-    public GLARBBlendFuncExtended(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glBindFragDataLocationIndexed(GLuint program, GLuint colorNumber, GLuint index, const GLchar* name)")
+    void BindFragDataLocationIndexed(int program, int colorNumber, int index, @FFMNullable MemorySegment name);
 
-    /// Invokes `glBindFragDataLocationIndexed`.
-    /// ```
-    /// void glBindFragDataLocationIndexed((unsigned int) GLuint program, (unsigned int) GLuint colorNumber, (unsigned int) GLuint index, const GLchar* name);
-    /// ```
-    public void BindFragDataLocationIndexed(int program, int colorNumber, int index, @NonNull MemorySegment name) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindFragDataLocationIndexed)) throw new GLSymbolNotFoundError("Symbol not found: glBindFragDataLocationIndexed");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindFragDataLocationIndexed", program, colorNumber, index, name); }
-        Handles.MH_glBindFragDataLocationIndexed.invokeExact(handles.PFN_glBindFragDataLocationIndexed, program, colorNumber, index, name); }
-        catch (Throwable e) { throw new RuntimeException("error in BindFragDataLocationIndexed", e); }
-    }
-
-    /// Invokes `glGetFragDataIndex`.
-    /// ```
-    /// (int) GLint glGetFragDataIndex((unsigned int) GLuint program, const GLchar* name);
-    /// ```
-    public int GetFragDataIndex(int program, @NonNull MemorySegment name) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetFragDataIndex)) throw new GLSymbolNotFoundError("Symbol not found: glGetFragDataIndex");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetFragDataIndex", program, name); }
-        return (int) Handles.MH_glGetFragDataIndex.invokeExact(handles.PFN_glGetFragDataIndex, program, name); }
-        catch (Throwable e) { throw new RuntimeException("error in GetFragDataIndex", e); }
-    }
+    @FFMDefinition("GLint glGetFragDataIndex(GLuint program, const GLchar* name)")
+    int GetFragDataIndex(int program, @FFMNullable MemorySegment name);
 
 }

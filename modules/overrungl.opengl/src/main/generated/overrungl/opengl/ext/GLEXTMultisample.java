@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_multisample`
-public final class GLEXTMultisample {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTMultisample {
     public static final int GL_MULTISAMPLE_EXT = 0x809D;
     public static final int GL_SAMPLE_ALPHA_TO_MASK_EXT = 0x809E;
     public static final int GL_SAMPLE_ALPHA_TO_ONE_EXT = 0x809F;
@@ -25,42 +29,11 @@ public final class GLEXTMultisample {
     public static final int GL_SAMPLE_MASK_INVERT_EXT = 0x80AB;
     public static final int GL_SAMPLE_PATTERN_EXT = 0x80AC;
     public static final int GL_MULTISAMPLE_BIT_EXT = 0x20000000;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glSampleMaskEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_BYTE));
-        public static final MethodHandle MH_glSamplePatternEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glSampleMaskEXT;
-        public final MemorySegment PFN_glSamplePatternEXT;
-        private Handles(GLLoadFunc func) {
-            PFN_glSampleMaskEXT = func.invoke("glSampleMaskEXT", "glSampleMaskSGIS");
-            PFN_glSamplePatternEXT = func.invoke("glSamplePatternEXT", "glSamplePatternSGIS");
-        }
-    }
 
-    public GLEXTMultisample(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glSampleMaskEXT(GLclampf value, GLboolean invert)")
+    void SampleMaskEXT(float value, boolean invert);
 
-    /// Invokes `glSampleMaskEXT`.
-    /// ```
-    /// void glSampleMaskEXT(((float) khronos_float_t) GLclampf value, GLboolean invert);
-    /// ```
-    public void SampleMaskEXT(float value, boolean invert) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glSampleMaskEXT)) throw new GLSymbolNotFoundError("Symbol not found: glSampleMaskEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glSampleMaskEXT", value, invert); }
-        Handles.MH_glSampleMaskEXT.invokeExact(handles.PFN_glSampleMaskEXT, value, ((invert) ? (byte)1 : (byte)0)); }
-        catch (Throwable e) { throw new RuntimeException("error in SampleMaskEXT", e); }
-    }
-
-    /// Invokes `glSamplePatternEXT`.
-    /// ```
-    /// void glSamplePatternEXT((unsigned int) GLenum pattern);
-    /// ```
-    public void SamplePatternEXT(int pattern) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glSamplePatternEXT)) throw new GLSymbolNotFoundError("Symbol not found: glSamplePatternEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glSamplePatternEXT", pattern); }
-        Handles.MH_glSamplePatternEXT.invokeExact(handles.PFN_glSamplePatternEXT, pattern); }
-        catch (Throwable e) { throw new RuntimeException("error in SamplePatternEXT", e); }
-    }
+    @FFMDefinition("void glSamplePatternEXT(GLenum pattern)")
+    void SamplePatternEXT(int pattern);
 
 }

@@ -29,10 +29,7 @@ import org.lwjgl.system.SegmentStack;
 import org.overrun.timer.Timer;
 import overrungl.glfw.GLFWErrorCallback;
 import overrungl.joml.Matrixn;
-import overrungl.opengl.GL;
-import overrungl.opengl.GLFlags;
-import overrungl.opengl.GLLoadFunc;
-import overrungl.opengl.GLUtil;
+import overrungl.opengl.*;
 import overrungl.util.MemoryUtil;
 
 import java.lang.foreign.Arena;
@@ -44,7 +41,7 @@ import static overrungl.demo.Libraries.glfw;
 import static overrungl.demo.util.IntSegmentConsumer.glDelete;
 import static overrungl.demo.util.IntSegmentConsumer.glGen;
 import static overrungl.glfw.GLFW.*;
-import static overrungl.opengl.GL.*;
+import static overrungl.opengl.GL33.*;
 
 /**
  * Tests OpenGL 3.3 instanced rendering
@@ -58,7 +55,7 @@ public class GL33Test {
     private static final boolean VSYNC = true;
     private Arena windowArena;
     private MemorySegment window;
-    private GL gl;
+    private GL43 gl;
     private GLUtil.Removable debugMessageCallback;
     private int program;
     private int rotationMat;
@@ -133,7 +130,7 @@ public class GL33Test {
 
     private void load(Arena arena) {
         GLLoadFunc glLoadFunc = glfw::GetProcAddress;
-        gl = new GL(glLoadFunc);
+        gl = GL.load(GL43.class, glLoadFunc);
 
         var flags = new GLFlags(glLoadFunc);
         debugMessageCallback = GLUtil.setupDebugMessageCallback(Arena.global(), gl, flags, glLoadFunc);

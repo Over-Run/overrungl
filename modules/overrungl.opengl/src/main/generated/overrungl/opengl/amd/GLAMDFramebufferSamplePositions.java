@@ -4,78 +4,29 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_AMD_framebuffer_sample_positions`
-public final class GLAMDFramebufferSamplePositions {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLAMDFramebufferSamplePositions {
     public static final int GL_SUBSAMPLE_DISTANCE_AMD = 0x883F;
     public static final int GL_PIXELS_PER_SAMPLE_PATTERN_X_AMD = 0x91AE;
     public static final int GL_PIXELS_PER_SAMPLE_PATTERN_Y_AMD = 0x91AF;
     public static final int GL_ALL_PIXELS_AMD = 0xFFFFFFFF;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glFramebufferSamplePositionsfvAMD = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glNamedFramebufferSamplePositionsfvAMD = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetFramebufferParameterfvAMD = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetNamedFramebufferParameterfvAMD = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glFramebufferSamplePositionsfvAMD;
-        public final MemorySegment PFN_glNamedFramebufferSamplePositionsfvAMD;
-        public final MemorySegment PFN_glGetFramebufferParameterfvAMD;
-        public final MemorySegment PFN_glGetNamedFramebufferParameterfvAMD;
-        private Handles(GLLoadFunc func) {
-            PFN_glFramebufferSamplePositionsfvAMD = func.invoke("glFramebufferSamplePositionsfvAMD");
-            PFN_glNamedFramebufferSamplePositionsfvAMD = func.invoke("glNamedFramebufferSamplePositionsfvAMD");
-            PFN_glGetFramebufferParameterfvAMD = func.invoke("glGetFramebufferParameterfvAMD");
-            PFN_glGetNamedFramebufferParameterfvAMD = func.invoke("glGetNamedFramebufferParameterfvAMD");
-        }
-    }
 
-    public GLAMDFramebufferSamplePositions(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glFramebufferSamplePositionsfvAMD(GLenum target, GLuint numsamples, GLuint pixelindex, const GLfloat* values)")
+    void FramebufferSamplePositionsfvAMD(int target, int numsamples, int pixelindex, @FFMNullable MemorySegment values);
 
-    /// Invokes `glFramebufferSamplePositionsfvAMD`.
-    /// ```
-    /// void glFramebufferSamplePositionsfvAMD((unsigned int) GLenum target, (unsigned int) GLuint numsamples, (unsigned int) GLuint pixelindex, const GLfloat* values);
-    /// ```
-    public void FramebufferSamplePositionsfvAMD(int target, int numsamples, int pixelindex, @NonNull MemorySegment values) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferSamplePositionsfvAMD)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferSamplePositionsfvAMD");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferSamplePositionsfvAMD", target, numsamples, pixelindex, values); }
-        Handles.MH_glFramebufferSamplePositionsfvAMD.invokeExact(handles.PFN_glFramebufferSamplePositionsfvAMD, target, numsamples, pixelindex, values); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferSamplePositionsfvAMD", e); }
-    }
+    @FFMDefinition("void glNamedFramebufferSamplePositionsfvAMD(GLuint framebuffer, GLuint numsamples, GLuint pixelindex, const GLfloat* values)")
+    void NamedFramebufferSamplePositionsfvAMD(int framebuffer, int numsamples, int pixelindex, @FFMNullable MemorySegment values);
 
-    /// Invokes `glNamedFramebufferSamplePositionsfvAMD`.
-    /// ```
-    /// void glNamedFramebufferSamplePositionsfvAMD((unsigned int) GLuint framebuffer, (unsigned int) GLuint numsamples, (unsigned int) GLuint pixelindex, const GLfloat* values);
-    /// ```
-    public void NamedFramebufferSamplePositionsfvAMD(int framebuffer, int numsamples, int pixelindex, @NonNull MemorySegment values) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glNamedFramebufferSamplePositionsfvAMD)) throw new GLSymbolNotFoundError("Symbol not found: glNamedFramebufferSamplePositionsfvAMD");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glNamedFramebufferSamplePositionsfvAMD", framebuffer, numsamples, pixelindex, values); }
-        Handles.MH_glNamedFramebufferSamplePositionsfvAMD.invokeExact(handles.PFN_glNamedFramebufferSamplePositionsfvAMD, framebuffer, numsamples, pixelindex, values); }
-        catch (Throwable e) { throw new RuntimeException("error in NamedFramebufferSamplePositionsfvAMD", e); }
-    }
+    @FFMDefinition("void glGetFramebufferParameterfvAMD(GLenum target, GLenum pname, GLuint numsamples, GLuint pixelindex, GLsizei size, GLfloat* values)")
+    void GetFramebufferParameterfvAMD(int target, int pname, int numsamples, int pixelindex, int size, @FFMNullable MemorySegment values);
 
-    /// Invokes `glGetFramebufferParameterfvAMD`.
-    /// ```
-    /// void glGetFramebufferParameterfvAMD((unsigned int) GLenum target, (unsigned int) GLenum pname, (unsigned int) GLuint numsamples, (unsigned int) GLuint pixelindex, (int) GLsizei size, GLfloat* values);
-    /// ```
-    public void GetFramebufferParameterfvAMD(int target, int pname, int numsamples, int pixelindex, int size, @NonNull MemorySegment values) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetFramebufferParameterfvAMD)) throw new GLSymbolNotFoundError("Symbol not found: glGetFramebufferParameterfvAMD");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetFramebufferParameterfvAMD", target, pname, numsamples, pixelindex, size, values); }
-        Handles.MH_glGetFramebufferParameterfvAMD.invokeExact(handles.PFN_glGetFramebufferParameterfvAMD, target, pname, numsamples, pixelindex, size, values); }
-        catch (Throwable e) { throw new RuntimeException("error in GetFramebufferParameterfvAMD", e); }
-    }
-
-    /// Invokes `glGetNamedFramebufferParameterfvAMD`.
-    /// ```
-    /// void glGetNamedFramebufferParameterfvAMD((unsigned int) GLuint framebuffer, (unsigned int) GLenum pname, (unsigned int) GLuint numsamples, (unsigned int) GLuint pixelindex, (int) GLsizei size, GLfloat* values);
-    /// ```
-    public void GetNamedFramebufferParameterfvAMD(int framebuffer, int pname, int numsamples, int pixelindex, int size, @NonNull MemorySegment values) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetNamedFramebufferParameterfvAMD)) throw new GLSymbolNotFoundError("Symbol not found: glGetNamedFramebufferParameterfvAMD");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetNamedFramebufferParameterfvAMD", framebuffer, pname, numsamples, pixelindex, size, values); }
-        Handles.MH_glGetNamedFramebufferParameterfvAMD.invokeExact(handles.PFN_glGetNamedFramebufferParameterfvAMD, framebuffer, pname, numsamples, pixelindex, size, values); }
-        catch (Throwable e) { throw new RuntimeException("error in GetNamedFramebufferParameterfvAMD", e); }
-    }
+    @FFMDefinition("void glGetNamedFramebufferParameterfvAMD(GLuint framebuffer, GLenum pname, GLuint numsamples, GLuint pixelindex, GLsizei size, GLfloat* values)")
+    void GetNamedFramebufferParameterfvAMD(int framebuffer, int pname, int numsamples, int pixelindex, int size, @FFMNullable MemorySegment values);
 
 }

@@ -25,7 +25,8 @@
 package overrungl.gen
 
 import io.github.overrun.codegen.base.GeneratedFileCache
-import overrungl.gen.file.ffmPackages
+import overrungl.gen.file.ffmTypes
+import overrungl.gen.opengl.generateGl
 import java.io.IOException
 import java.nio.file.Files
 import kotlin.io.path.Path
@@ -43,13 +44,14 @@ fun main() {
             "modules/overrungl.glfw/" to ::generateGlfw,
             "modules/overrungl.nfd/" to ::generateNfd,
             "modules/overrungl.openal/" to ::generateAl,
+            "modules/overrungl.opengl/" to ::generateGl,
             "modules/overrungl.shaderc/" to ::generateShaderc,
             "modules/overrungl.stb/" to ::generateStb,
             "modules/overrungl.vma/" to ::generateVma,
         )
         list.forEach { [path, func] ->
             func(Path(path))
-            ffmPackages.clear()
+            ffmTypes.clear()
         }
     }
     cache1.save()

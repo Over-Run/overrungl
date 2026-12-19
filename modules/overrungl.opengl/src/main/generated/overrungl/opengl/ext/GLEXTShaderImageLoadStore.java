@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_shader_image_load_store`
-public final class GLEXTShaderImageLoadStore {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTShaderImageLoadStore {
     public static final int GL_MAX_IMAGE_UNITS_EXT = 0x8F38;
     public static final int GL_MAX_COMBINED_IMAGE_UNITS_AND_FRAGMENT_OUTPUTS_EXT = 0x8F39;
     public static final int GL_IMAGE_BINDING_NAME_EXT = 0x8F3A;
@@ -63,42 +67,11 @@ public final class GLEXTShaderImageLoadStore {
     public static final int GL_TRANSFORM_FEEDBACK_BARRIER_BIT_EXT = 0x00000800;
     public static final int GL_ATOMIC_COUNTER_BARRIER_BIT_EXT = 0x00001000;
     public static final int GL_ALL_BARRIER_BITS_EXT = 0xFFFFFFFF;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glBindImageTextureEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glMemoryBarrierEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glBindImageTextureEXT;
-        public final MemorySegment PFN_glMemoryBarrierEXT;
-        private Handles(GLLoadFunc func) {
-            PFN_glBindImageTextureEXT = func.invoke("glBindImageTextureEXT");
-            PFN_glMemoryBarrierEXT = func.invoke("glMemoryBarrierEXT", "glMemoryBarrier");
-        }
-    }
 
-    public GLEXTShaderImageLoadStore(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glBindImageTextureEXT(GLuint index, GLuint texture, GLint level, GLboolean layered, GLint layer, GLenum access, GLint format)")
+    void BindImageTextureEXT(int index, int texture, int level, boolean layered, int layer, int access, int format);
 
-    /// Invokes `glBindImageTextureEXT`.
-    /// ```
-    /// void glBindImageTextureEXT((unsigned int) GLuint index, (unsigned int) GLuint texture, (int) GLint level, GLboolean layered, (int) GLint layer, (unsigned int) GLenum access, (int) GLint format);
-    /// ```
-    public void BindImageTextureEXT(int index, int texture, int level, boolean layered, int layer, int access, int format) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindImageTextureEXT)) throw new GLSymbolNotFoundError("Symbol not found: glBindImageTextureEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindImageTextureEXT", index, texture, level, layered, layer, access, format); }
-        Handles.MH_glBindImageTextureEXT.invokeExact(handles.PFN_glBindImageTextureEXT, index, texture, level, ((layered) ? (byte)1 : (byte)0), layer, access, format); }
-        catch (Throwable e) { throw new RuntimeException("error in BindImageTextureEXT", e); }
-    }
-
-    /// Invokes `glMemoryBarrierEXT`.
-    /// ```
-    /// void glMemoryBarrierEXT((unsigned int) GLbitfield barriers);
-    /// ```
-    public void MemoryBarrierEXT(int barriers) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glMemoryBarrierEXT)) throw new GLSymbolNotFoundError("Symbol not found: glMemoryBarrierEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glMemoryBarrierEXT", barriers); }
-        Handles.MH_glMemoryBarrierEXT.invokeExact(handles.PFN_glMemoryBarrierEXT, barriers); }
-        catch (Throwable e) { throw new RuntimeException("error in MemoryBarrierEXT", e); }
-    }
+    @FFMDefinition("void glMemoryBarrierEXT(GLbitfield barriers)")
+    void MemoryBarrierEXT(int barriers);
 
 }

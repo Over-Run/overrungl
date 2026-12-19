@@ -13,7 +13,31 @@ public final class STBLibrary {
 
     static {
         var cfg = ffmConfigBuilder(MethodHandles.lookup()).build();
-        ffmConfig(STBLibrary.class.getClassLoader().getDefinedPackage("overrungl.stb"), cfg);
+        ffmConfig(overrungl.stb.STBIIORead.class, cfg);
+        ffmConfig(overrungl.stb.STBIIOSkip.class, cfg);
+        ffmConfig(overrungl.stb.STBIIOEof.class, cfg);
+        ffmConfig(overrungl.stb.STBIIOCallbacks.class, cfg);
+        ffmConfig(overrungl.stb.STBIRInputCallback.class, cfg);
+        ffmConfig(overrungl.stb.STBIROutputCallback.class, cfg);
+        ffmConfig(overrungl.stb.STBIRKernelCallback.class, cfg);
+        ffmConfig(overrungl.stb.STBIRSupportCallback.class, cfg);
+        ffmConfig(overrungl.stb.STBIR_RESIZE.class, cfg);
+        ffmConfig(overrungl.stb.STBIWriteFunc.class, cfg);
+        ffmConfig(overrungl.stb.STBRPRect.class, cfg);
+        ffmConfig(overrungl.stb.STBRPNode.class, cfg);
+        ffmConfig(overrungl.stb.STBRPContext.class, cfg);
+        ffmConfig(overrungl.stb.STBTT__buf.class, cfg);
+        ffmConfig(overrungl.stb.STBTTBakedChar.class, cfg);
+        ffmConfig(overrungl.stb.STBTTAlignedQuad.class, cfg);
+        ffmConfig(overrungl.stb.STBTTPackedChar.class, cfg);
+        ffmConfig(overrungl.stb.STBTTPackRange.class, cfg);
+        ffmConfig(overrungl.stb.STBTTFontInfo.class, cfg);
+        ffmConfig(overrungl.stb.STBTTKerningEntry.class, cfg);
+        ffmConfig(overrungl.stb.STBTTVertex.class, cfg);
+        ffmConfig(overrungl.stb.STBTT__bitmap.class, cfg);
+        ffmConfig(overrungl.stb.STBVorbisAlloc.class, cfg);
+        ffmConfig(overrungl.stb.STBVorbisInfo.class, cfg);
+        ffmConfig(overrungl.stb.STBVorbisComment.class, cfg);
     }
 
     /// Initializes this class.

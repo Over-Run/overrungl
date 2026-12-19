@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_KHR_blend_equation_advanced`
-public final class GLKHRBlendEquationAdvanced {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLKHRBlendEquationAdvanced {
     public static final int GL_MULTIPLY_KHR = 0x9294;
     public static final int GL_SCREEN_KHR = 0x9295;
     public static final int GL_OVERLAY_KHR = 0x9296;
@@ -23,28 +27,8 @@ public final class GLKHRBlendEquationAdvanced {
     public static final int GL_HSL_SATURATION_KHR = 0x92AE;
     public static final int GL_HSL_COLOR_KHR = 0x92AF;
     public static final int GL_HSL_LUMINOSITY_KHR = 0x92B0;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glBlendBarrierKHR = downcallHandle(FunctionDescriptor.ofVoid());
-        public final MemorySegment PFN_glBlendBarrierKHR;
-        private Handles(GLLoadFunc func) {
-            PFN_glBlendBarrierKHR = func.invoke("glBlendBarrierKHR", "glBlendBarrier");
-        }
-    }
 
-    public GLKHRBlendEquationAdvanced(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
-
-    /// Invokes `glBlendBarrierKHR`.
-    /// ```
-    /// void glBlendBarrierKHR();
-    /// ```
-    public void BlendBarrierKHR() {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBlendBarrierKHR)) throw new GLSymbolNotFoundError("Symbol not found: glBlendBarrierKHR");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBlendBarrierKHR"); }
-        Handles.MH_glBlendBarrierKHR.invokeExact(handles.PFN_glBlendBarrierKHR); }
-        catch (Throwable e) { throw new RuntimeException("error in BlendBarrierKHR", e); }
-    }
+    @FFMDefinition("void glBlendBarrierKHR()")
+    void BlendBarrierKHR();
 
 }

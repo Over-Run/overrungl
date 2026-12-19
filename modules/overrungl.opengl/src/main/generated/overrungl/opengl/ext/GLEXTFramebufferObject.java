@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_framebuffer_object`
-public final class GLEXTFramebufferObject {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTFramebufferObject {
     public static final int GL_INVALID_FRAMEBUFFER_OPERATION_EXT = 0x0506;
     public static final int GL_MAX_RENDERBUFFER_SIZE_EXT = 0x84E8;
     public static final int GL_FRAMEBUFFER_BINDING_EXT = 0x8CA6;
@@ -59,252 +63,56 @@ public final class GLEXTFramebufferObject {
     public static final int GL_RENDERBUFFER_ALPHA_SIZE_EXT = 0x8D53;
     public static final int GL_RENDERBUFFER_DEPTH_SIZE_EXT = 0x8D54;
     public static final int GL_RENDERBUFFER_STENCIL_SIZE_EXT = 0x8D55;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glIsRenderbufferEXT = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glBindRenderbufferEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDeleteRenderbuffersEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGenRenderbuffersEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glRenderbufferStorageEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetRenderbufferParameterivEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glIsFramebufferEXT = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glBindFramebufferEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDeleteFramebuffersEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGenFramebuffersEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glCheckFramebufferStatusEXT = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFramebufferTexture1DEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFramebufferTexture2DEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFramebufferTexture3DEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFramebufferRenderbufferEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetFramebufferAttachmentParameterivEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGenerateMipmapEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glIsRenderbufferEXT;
-        public final MemorySegment PFN_glBindRenderbufferEXT;
-        public final MemorySegment PFN_glDeleteRenderbuffersEXT;
-        public final MemorySegment PFN_glGenRenderbuffersEXT;
-        public final MemorySegment PFN_glRenderbufferStorageEXT;
-        public final MemorySegment PFN_glGetRenderbufferParameterivEXT;
-        public final MemorySegment PFN_glIsFramebufferEXT;
-        public final MemorySegment PFN_glBindFramebufferEXT;
-        public final MemorySegment PFN_glDeleteFramebuffersEXT;
-        public final MemorySegment PFN_glGenFramebuffersEXT;
-        public final MemorySegment PFN_glCheckFramebufferStatusEXT;
-        public final MemorySegment PFN_glFramebufferTexture1DEXT;
-        public final MemorySegment PFN_glFramebufferTexture2DEXT;
-        public final MemorySegment PFN_glFramebufferTexture3DEXT;
-        public final MemorySegment PFN_glFramebufferRenderbufferEXT;
-        public final MemorySegment PFN_glGetFramebufferAttachmentParameterivEXT;
-        public final MemorySegment PFN_glGenerateMipmapEXT;
-        private Handles(GLLoadFunc func) {
-            PFN_glIsRenderbufferEXT = func.invoke("glIsRenderbufferEXT", "glIsRenderbuffer");
-            PFN_glBindRenderbufferEXT = func.invoke("glBindRenderbufferEXT");
-            PFN_glDeleteRenderbuffersEXT = func.invoke("glDeleteRenderbuffersEXT", "glDeleteRenderbuffers");
-            PFN_glGenRenderbuffersEXT = func.invoke("glGenRenderbuffersEXT", "glGenRenderbuffers");
-            PFN_glRenderbufferStorageEXT = func.invoke("glRenderbufferStorageEXT", "glRenderbufferStorage");
-            PFN_glGetRenderbufferParameterivEXT = func.invoke("glGetRenderbufferParameterivEXT", "glGetRenderbufferParameteriv");
-            PFN_glIsFramebufferEXT = func.invoke("glIsFramebufferEXT", "glIsFramebuffer");
-            PFN_glBindFramebufferEXT = func.invoke("glBindFramebufferEXT");
-            PFN_glDeleteFramebuffersEXT = func.invoke("glDeleteFramebuffersEXT", "glDeleteFramebuffers");
-            PFN_glGenFramebuffersEXT = func.invoke("glGenFramebuffersEXT", "glGenFramebuffers");
-            PFN_glCheckFramebufferStatusEXT = func.invoke("glCheckFramebufferStatusEXT", "glCheckFramebufferStatus");
-            PFN_glFramebufferTexture1DEXT = func.invoke("glFramebufferTexture1DEXT", "glFramebufferTexture1D");
-            PFN_glFramebufferTexture2DEXT = func.invoke("glFramebufferTexture2DEXT", "glFramebufferTexture2D");
-            PFN_glFramebufferTexture3DEXT = func.invoke("glFramebufferTexture3DEXT", "glFramebufferTexture3D");
-            PFN_glFramebufferRenderbufferEXT = func.invoke("glFramebufferRenderbufferEXT", "glFramebufferRenderbuffer");
-            PFN_glGetFramebufferAttachmentParameterivEXT = func.invoke("glGetFramebufferAttachmentParameterivEXT", "glGetFramebufferAttachmentParameteriv");
-            PFN_glGenerateMipmapEXT = func.invoke("glGenerateMipmapEXT", "glGenerateMipmap");
-        }
-    }
 
-    public GLEXTFramebufferObject(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("GLboolean glIsRenderbufferEXT(GLuint renderbuffer)")
+    boolean IsRenderbufferEXT(int renderbuffer);
 
-    /// Invokes `glIsRenderbufferEXT`.
-    /// ```
-    /// GLboolean glIsRenderbufferEXT((unsigned int) GLuint renderbuffer);
-    /// ```
-    public boolean IsRenderbufferEXT(int renderbuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glIsRenderbufferEXT)) throw new GLSymbolNotFoundError("Symbol not found: glIsRenderbufferEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glIsRenderbufferEXT", renderbuffer); }
-        return (((byte) Handles.MH_glIsRenderbufferEXT.invokeExact(handles.PFN_glIsRenderbufferEXT, renderbuffer)) != 0); }
-        catch (Throwable e) { throw new RuntimeException("error in IsRenderbufferEXT", e); }
-    }
+    @FFMDefinition("void glBindRenderbufferEXT(GLenum target, GLuint renderbuffer)")
+    void BindRenderbufferEXT(int target, int renderbuffer);
 
-    /// Invokes `glBindRenderbufferEXT`.
-    /// ```
-    /// void glBindRenderbufferEXT((unsigned int) GLenum target, (unsigned int) GLuint renderbuffer);
-    /// ```
-    public void BindRenderbufferEXT(int target, int renderbuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindRenderbufferEXT)) throw new GLSymbolNotFoundError("Symbol not found: glBindRenderbufferEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindRenderbufferEXT", target, renderbuffer); }
-        Handles.MH_glBindRenderbufferEXT.invokeExact(handles.PFN_glBindRenderbufferEXT, target, renderbuffer); }
-        catch (Throwable e) { throw new RuntimeException("error in BindRenderbufferEXT", e); }
-    }
+    @FFMDefinition("void glDeleteRenderbuffersEXT(GLsizei n, const GLuint* renderbuffers)")
+    void DeleteRenderbuffersEXT(int n, @FFMNullable MemorySegment renderbuffers);
 
-    /// Invokes `glDeleteRenderbuffersEXT`.
-    /// ```
-    /// void glDeleteRenderbuffersEXT((int) GLsizei n, const GLuint* renderbuffers);
-    /// ```
-    public void DeleteRenderbuffersEXT(int n, @NonNull MemorySegment renderbuffers) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDeleteRenderbuffersEXT)) throw new GLSymbolNotFoundError("Symbol not found: glDeleteRenderbuffersEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDeleteRenderbuffersEXT", n, renderbuffers); }
-        Handles.MH_glDeleteRenderbuffersEXT.invokeExact(handles.PFN_glDeleteRenderbuffersEXT, n, renderbuffers); }
-        catch (Throwable e) { throw new RuntimeException("error in DeleteRenderbuffersEXT", e); }
-    }
+    @FFMDefinition("void glGenRenderbuffersEXT(GLsizei n, GLuint* renderbuffers)")
+    void GenRenderbuffersEXT(int n, @FFMNullable MemorySegment renderbuffers);
 
-    /// Invokes `glGenRenderbuffersEXT`.
-    /// ```
-    /// void glGenRenderbuffersEXT((int) GLsizei n, GLuint* renderbuffers);
-    /// ```
-    public void GenRenderbuffersEXT(int n, @NonNull MemorySegment renderbuffers) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGenRenderbuffersEXT)) throw new GLSymbolNotFoundError("Symbol not found: glGenRenderbuffersEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGenRenderbuffersEXT", n, renderbuffers); }
-        Handles.MH_glGenRenderbuffersEXT.invokeExact(handles.PFN_glGenRenderbuffersEXT, n, renderbuffers); }
-        catch (Throwable e) { throw new RuntimeException("error in GenRenderbuffersEXT", e); }
-    }
+    @FFMDefinition("void glRenderbufferStorageEXT(GLenum target, GLenum internalformat, GLsizei width, GLsizei height)")
+    void RenderbufferStorageEXT(int target, int internalformat, int width, int height);
 
-    /// Invokes `glRenderbufferStorageEXT`.
-    /// ```
-    /// void glRenderbufferStorageEXT((unsigned int) GLenum target, (unsigned int) GLenum internalformat, (int) GLsizei width, (int) GLsizei height);
-    /// ```
-    public void RenderbufferStorageEXT(int target, int internalformat, int width, int height) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glRenderbufferStorageEXT)) throw new GLSymbolNotFoundError("Symbol not found: glRenderbufferStorageEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glRenderbufferStorageEXT", target, internalformat, width, height); }
-        Handles.MH_glRenderbufferStorageEXT.invokeExact(handles.PFN_glRenderbufferStorageEXT, target, internalformat, width, height); }
-        catch (Throwable e) { throw new RuntimeException("error in RenderbufferStorageEXT", e); }
-    }
+    @FFMDefinition("void glGetRenderbufferParameterivEXT(GLenum target, GLenum pname, GLint* params)")
+    void GetRenderbufferParameterivEXT(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetRenderbufferParameterivEXT`.
-    /// ```
-    /// void glGetRenderbufferParameterivEXT((unsigned int) GLenum target, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetRenderbufferParameterivEXT(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetRenderbufferParameterivEXT)) throw new GLSymbolNotFoundError("Symbol not found: glGetRenderbufferParameterivEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetRenderbufferParameterivEXT", target, pname, params); }
-        Handles.MH_glGetRenderbufferParameterivEXT.invokeExact(handles.PFN_glGetRenderbufferParameterivEXT, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetRenderbufferParameterivEXT", e); }
-    }
+    @FFMDefinition("GLboolean glIsFramebufferEXT(GLuint framebuffer)")
+    boolean IsFramebufferEXT(int framebuffer);
 
-    /// Invokes `glIsFramebufferEXT`.
-    /// ```
-    /// GLboolean glIsFramebufferEXT((unsigned int) GLuint framebuffer);
-    /// ```
-    public boolean IsFramebufferEXT(int framebuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glIsFramebufferEXT)) throw new GLSymbolNotFoundError("Symbol not found: glIsFramebufferEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glIsFramebufferEXT", framebuffer); }
-        return (((byte) Handles.MH_glIsFramebufferEXT.invokeExact(handles.PFN_glIsFramebufferEXT, framebuffer)) != 0); }
-        catch (Throwable e) { throw new RuntimeException("error in IsFramebufferEXT", e); }
-    }
+    @FFMDefinition("void glBindFramebufferEXT(GLenum target, GLuint framebuffer)")
+    void BindFramebufferEXT(int target, int framebuffer);
 
-    /// Invokes `glBindFramebufferEXT`.
-    /// ```
-    /// void glBindFramebufferEXT((unsigned int) GLenum target, (unsigned int) GLuint framebuffer);
-    /// ```
-    public void BindFramebufferEXT(int target, int framebuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindFramebufferEXT)) throw new GLSymbolNotFoundError("Symbol not found: glBindFramebufferEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindFramebufferEXT", target, framebuffer); }
-        Handles.MH_glBindFramebufferEXT.invokeExact(handles.PFN_glBindFramebufferEXT, target, framebuffer); }
-        catch (Throwable e) { throw new RuntimeException("error in BindFramebufferEXT", e); }
-    }
+    @FFMDefinition("void glDeleteFramebuffersEXT(GLsizei n, const GLuint* framebuffers)")
+    void DeleteFramebuffersEXT(int n, @FFMNullable MemorySegment framebuffers);
 
-    /// Invokes `glDeleteFramebuffersEXT`.
-    /// ```
-    /// void glDeleteFramebuffersEXT((int) GLsizei n, const GLuint* framebuffers);
-    /// ```
-    public void DeleteFramebuffersEXT(int n, @NonNull MemorySegment framebuffers) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDeleteFramebuffersEXT)) throw new GLSymbolNotFoundError("Symbol not found: glDeleteFramebuffersEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDeleteFramebuffersEXT", n, framebuffers); }
-        Handles.MH_glDeleteFramebuffersEXT.invokeExact(handles.PFN_glDeleteFramebuffersEXT, n, framebuffers); }
-        catch (Throwable e) { throw new RuntimeException("error in DeleteFramebuffersEXT", e); }
-    }
+    @FFMDefinition("void glGenFramebuffersEXT(GLsizei n, GLuint* framebuffers)")
+    void GenFramebuffersEXT(int n, @FFMNullable MemorySegment framebuffers);
 
-    /// Invokes `glGenFramebuffersEXT`.
-    /// ```
-    /// void glGenFramebuffersEXT((int) GLsizei n, GLuint* framebuffers);
-    /// ```
-    public void GenFramebuffersEXT(int n, @NonNull MemorySegment framebuffers) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGenFramebuffersEXT)) throw new GLSymbolNotFoundError("Symbol not found: glGenFramebuffersEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGenFramebuffersEXT", n, framebuffers); }
-        Handles.MH_glGenFramebuffersEXT.invokeExact(handles.PFN_glGenFramebuffersEXT, n, framebuffers); }
-        catch (Throwable e) { throw new RuntimeException("error in GenFramebuffersEXT", e); }
-    }
+    @FFMDefinition("GLenum glCheckFramebufferStatusEXT(GLenum target)")
+    int CheckFramebufferStatusEXT(int target);
 
-    /// Invokes `glCheckFramebufferStatusEXT`.
-    /// ```
-    /// (unsigned int) GLenum glCheckFramebufferStatusEXT((unsigned int) GLenum target);
-    /// ```
-    public int CheckFramebufferStatusEXT(int target) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glCheckFramebufferStatusEXT)) throw new GLSymbolNotFoundError("Symbol not found: glCheckFramebufferStatusEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glCheckFramebufferStatusEXT", target); }
-        return (int) Handles.MH_glCheckFramebufferStatusEXT.invokeExact(handles.PFN_glCheckFramebufferStatusEXT, target); }
-        catch (Throwable e) { throw new RuntimeException("error in CheckFramebufferStatusEXT", e); }
-    }
+    @FFMDefinition("void glFramebufferTexture1DEXT(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level)")
+    void FramebufferTexture1DEXT(int target, int attachment, int textarget, int texture, int level);
 
-    /// Invokes `glFramebufferTexture1DEXT`.
-    /// ```
-    /// void glFramebufferTexture1DEXT((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum textarget, (unsigned int) GLuint texture, (int) GLint level);
-    /// ```
-    public void FramebufferTexture1DEXT(int target, int attachment, int textarget, int texture, int level) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferTexture1DEXT)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferTexture1DEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferTexture1DEXT", target, attachment, textarget, texture, level); }
-        Handles.MH_glFramebufferTexture1DEXT.invokeExact(handles.PFN_glFramebufferTexture1DEXT, target, attachment, textarget, texture, level); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferTexture1DEXT", e); }
-    }
+    @FFMDefinition("void glFramebufferTexture2DEXT(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level)")
+    void FramebufferTexture2DEXT(int target, int attachment, int textarget, int texture, int level);
 
-    /// Invokes `glFramebufferTexture2DEXT`.
-    /// ```
-    /// void glFramebufferTexture2DEXT((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum textarget, (unsigned int) GLuint texture, (int) GLint level);
-    /// ```
-    public void FramebufferTexture2DEXT(int target, int attachment, int textarget, int texture, int level) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferTexture2DEXT)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferTexture2DEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferTexture2DEXT", target, attachment, textarget, texture, level); }
-        Handles.MH_glFramebufferTexture2DEXT.invokeExact(handles.PFN_glFramebufferTexture2DEXT, target, attachment, textarget, texture, level); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferTexture2DEXT", e); }
-    }
+    @FFMDefinition("void glFramebufferTexture3DEXT(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level, GLint zoffset)")
+    void FramebufferTexture3DEXT(int target, int attachment, int textarget, int texture, int level, int zoffset);
 
-    /// Invokes `glFramebufferTexture3DEXT`.
-    /// ```
-    /// void glFramebufferTexture3DEXT((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum textarget, (unsigned int) GLuint texture, (int) GLint level, (int) GLint zoffset);
-    /// ```
-    public void FramebufferTexture3DEXT(int target, int attachment, int textarget, int texture, int level, int zoffset) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferTexture3DEXT)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferTexture3DEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferTexture3DEXT", target, attachment, textarget, texture, level, zoffset); }
-        Handles.MH_glFramebufferTexture3DEXT.invokeExact(handles.PFN_glFramebufferTexture3DEXT, target, attachment, textarget, texture, level, zoffset); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferTexture3DEXT", e); }
-    }
+    @FFMDefinition("void glFramebufferRenderbufferEXT(GLenum target, GLenum attachment, GLenum renderbuffertarget, GLuint renderbuffer)")
+    void FramebufferRenderbufferEXT(int target, int attachment, int renderbuffertarget, int renderbuffer);
 
-    /// Invokes `glFramebufferRenderbufferEXT`.
-    /// ```
-    /// void glFramebufferRenderbufferEXT((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum renderbuffertarget, (unsigned int) GLuint renderbuffer);
-    /// ```
-    public void FramebufferRenderbufferEXT(int target, int attachment, int renderbuffertarget, int renderbuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferRenderbufferEXT)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferRenderbufferEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferRenderbufferEXT", target, attachment, renderbuffertarget, renderbuffer); }
-        Handles.MH_glFramebufferRenderbufferEXT.invokeExact(handles.PFN_glFramebufferRenderbufferEXT, target, attachment, renderbuffertarget, renderbuffer); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferRenderbufferEXT", e); }
-    }
+    @FFMDefinition("void glGetFramebufferAttachmentParameterivEXT(GLenum target, GLenum attachment, GLenum pname, GLint* params)")
+    void GetFramebufferAttachmentParameterivEXT(int target, int attachment, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetFramebufferAttachmentParameterivEXT`.
-    /// ```
-    /// void glGetFramebufferAttachmentParameterivEXT((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetFramebufferAttachmentParameterivEXT(int target, int attachment, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetFramebufferAttachmentParameterivEXT)) throw new GLSymbolNotFoundError("Symbol not found: glGetFramebufferAttachmentParameterivEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetFramebufferAttachmentParameterivEXT", target, attachment, pname, params); }
-        Handles.MH_glGetFramebufferAttachmentParameterivEXT.invokeExact(handles.PFN_glGetFramebufferAttachmentParameterivEXT, target, attachment, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetFramebufferAttachmentParameterivEXT", e); }
-    }
-
-    /// Invokes `glGenerateMipmapEXT`.
-    /// ```
-    /// void glGenerateMipmapEXT((unsigned int) GLenum target);
-    /// ```
-    public void GenerateMipmapEXT(int target) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGenerateMipmapEXT)) throw new GLSymbolNotFoundError("Symbol not found: glGenerateMipmapEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGenerateMipmapEXT", target); }
-        Handles.MH_glGenerateMipmapEXT.invokeExact(handles.PFN_glGenerateMipmapEXT, target); }
-        catch (Throwable e) { throw new RuntimeException("error in GenerateMipmapEXT", e); }
-    }
+    @FFMDefinition("void glGenerateMipmapEXT(GLenum target)")
+    void GenerateMipmapEXT(int target);
 
 }

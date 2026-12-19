@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_draw_buffers`
-public final class GLARBDrawBuffers {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBDrawBuffers {
     public static final int GL_MAX_DRAW_BUFFERS_ARB = 0x8824;
     public static final int GL_DRAW_BUFFER0_ARB = 0x8825;
     public static final int GL_DRAW_BUFFER1_ARB = 0x8826;
@@ -25,28 +29,8 @@ public final class GLARBDrawBuffers {
     public static final int GL_DRAW_BUFFER13_ARB = 0x8832;
     public static final int GL_DRAW_BUFFER14_ARB = 0x8833;
     public static final int GL_DRAW_BUFFER15_ARB = 0x8834;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glDrawBuffersARB = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glDrawBuffersARB;
-        private Handles(GLLoadFunc func) {
-            PFN_glDrawBuffersARB = func.invoke("glDrawBuffersARB", "glDrawBuffers");
-        }
-    }
 
-    public GLARBDrawBuffers(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
-
-    /// Invokes `glDrawBuffersARB`.
-    /// ```
-    /// void glDrawBuffersARB((int) GLsizei n, const GLenum* bufs);
-    /// ```
-    public void DrawBuffersARB(int n, @NonNull MemorySegment bufs) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDrawBuffersARB)) throw new GLSymbolNotFoundError("Symbol not found: glDrawBuffersARB");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDrawBuffersARB", n, bufs); }
-        Handles.MH_glDrawBuffersARB.invokeExact(handles.PFN_glDrawBuffersARB, n, bufs); }
-        catch (Throwable e) { throw new RuntimeException("error in DrawBuffersARB", e); }
-    }
+    @FFMDefinition("void glDrawBuffersARB(GLsizei n, const GLenum* bufs)")
+    void DrawBuffersARB(int n, @FFMNullable MemorySegment bufs);
 
 }

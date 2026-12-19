@@ -1,7 +1,17 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.opengl.ext;
+import java.lang.foreign.*;
+import java.lang.invoke.*;
+import org.jspecify.annotations.*;
+import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
+import overrungl.opengl.*;
+import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_texture`
-public final class GLEXTTexture {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTTexture {
     public static final int GL_ALPHA4_EXT = 0x803B;
     public static final int GL_ALPHA8_EXT = 0x803C;
     public static final int GL_ALPHA12_EXT = 0x803D;
@@ -45,8 +55,5 @@ public final class GLEXTTexture {
     public static final int GL_PROXY_TEXTURE_1D_EXT = 0x8063;
     public static final int GL_PROXY_TEXTURE_2D_EXT = 0x8064;
     public static final int GL_TEXTURE_TOO_LARGE_EXT = 0x8065;
-
-    private GLEXTTexture() {
-    }
 
 }

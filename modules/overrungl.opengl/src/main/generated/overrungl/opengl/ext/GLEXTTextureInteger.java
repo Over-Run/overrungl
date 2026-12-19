@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_EXT_texture_integer`
-public final class GLEXTTextureInteger {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLEXTTextureInteger {
     public static final int GL_RGBA32UI_EXT = 0x8D70;
     public static final int GL_RGB32UI_EXT = 0x8D71;
     public static final int GL_ALPHA32UI_EXT = 0x8D72;
@@ -55,98 +59,23 @@ public final class GLEXTTextureInteger {
     public static final int GL_LUMINANCE_INTEGER_EXT = 0x8D9C;
     public static final int GL_LUMINANCE_ALPHA_INTEGER_EXT = 0x8D9D;
     public static final int GL_RGBA_INTEGER_MODE_EXT = 0x8D9E;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glTexParameterIivEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glTexParameterIuivEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetTexParameterIivEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetTexParameterIuivEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glClearColorIiEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glClearColorIuiEXT = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glTexParameterIivEXT;
-        public final MemorySegment PFN_glTexParameterIuivEXT;
-        public final MemorySegment PFN_glGetTexParameterIivEXT;
-        public final MemorySegment PFN_glGetTexParameterIuivEXT;
-        public final MemorySegment PFN_glClearColorIiEXT;
-        public final MemorySegment PFN_glClearColorIuiEXT;
-        private Handles(GLLoadFunc func) {
-            PFN_glTexParameterIivEXT = func.invoke("glTexParameterIivEXT", "glTexParameterIiv");
-            PFN_glTexParameterIuivEXT = func.invoke("glTexParameterIuivEXT", "glTexParameterIuiv");
-            PFN_glGetTexParameterIivEXT = func.invoke("glGetTexParameterIivEXT", "glGetTexParameterIiv");
-            PFN_glGetTexParameterIuivEXT = func.invoke("glGetTexParameterIuivEXT", "glGetTexParameterIuiv");
-            PFN_glClearColorIiEXT = func.invoke("glClearColorIiEXT");
-            PFN_glClearColorIuiEXT = func.invoke("glClearColorIuiEXT");
-        }
-    }
 
-    public GLEXTTextureInteger(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
+    @FFMDefinition("void glTexParameterIivEXT(GLenum target, GLenum pname, const GLint* params)")
+    void TexParameterIivEXT(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glTexParameterIivEXT`.
-    /// ```
-    /// void glTexParameterIivEXT((unsigned int) GLenum target, (unsigned int) GLenum pname, const GLint* params);
-    /// ```
-    public void TexParameterIivEXT(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexParameterIivEXT)) throw new GLSymbolNotFoundError("Symbol not found: glTexParameterIivEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexParameterIivEXT", target, pname, params); }
-        Handles.MH_glTexParameterIivEXT.invokeExact(handles.PFN_glTexParameterIivEXT, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in TexParameterIivEXT", e); }
-    }
+    @FFMDefinition("void glTexParameterIuivEXT(GLenum target, GLenum pname, const GLuint* params)")
+    void TexParameterIuivEXT(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glTexParameterIuivEXT`.
-    /// ```
-    /// void glTexParameterIuivEXT((unsigned int) GLenum target, (unsigned int) GLenum pname, const GLuint* params);
-    /// ```
-    public void TexParameterIuivEXT(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexParameterIuivEXT)) throw new GLSymbolNotFoundError("Symbol not found: glTexParameterIuivEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexParameterIuivEXT", target, pname, params); }
-        Handles.MH_glTexParameterIuivEXT.invokeExact(handles.PFN_glTexParameterIuivEXT, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in TexParameterIuivEXT", e); }
-    }
+    @FFMDefinition("void glGetTexParameterIivEXT(GLenum target, GLenum pname, GLint* params)")
+    void GetTexParameterIivEXT(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetTexParameterIivEXT`.
-    /// ```
-    /// void glGetTexParameterIivEXT((unsigned int) GLenum target, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetTexParameterIivEXT(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTexParameterIivEXT)) throw new GLSymbolNotFoundError("Symbol not found: glGetTexParameterIivEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTexParameterIivEXT", target, pname, params); }
-        Handles.MH_glGetTexParameterIivEXT.invokeExact(handles.PFN_glGetTexParameterIivEXT, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTexParameterIivEXT", e); }
-    }
+    @FFMDefinition("void glGetTexParameterIuivEXT(GLenum target, GLenum pname, GLuint* params)")
+    void GetTexParameterIuivEXT(int target, int pname, @FFMNullable MemorySegment params);
 
-    /// Invokes `glGetTexParameterIuivEXT`.
-    /// ```
-    /// void glGetTexParameterIuivEXT((unsigned int) GLenum target, (unsigned int) GLenum pname, GLuint* params);
-    /// ```
-    public void GetTexParameterIuivEXT(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTexParameterIuivEXT)) throw new GLSymbolNotFoundError("Symbol not found: glGetTexParameterIuivEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTexParameterIuivEXT", target, pname, params); }
-        Handles.MH_glGetTexParameterIuivEXT.invokeExact(handles.PFN_glGetTexParameterIuivEXT, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTexParameterIuivEXT", e); }
-    }
+    @FFMDefinition("void glClearColorIiEXT(GLint red, GLint green, GLint blue, GLint alpha)")
+    void ClearColorIiEXT(int red, int green, int blue, int alpha);
 
-    /// Invokes `glClearColorIiEXT`.
-    /// ```
-    /// void glClearColorIiEXT((int) GLint red, (int) GLint green, (int) GLint blue, (int) GLint alpha);
-    /// ```
-    public void ClearColorIiEXT(int red, int green, int blue, int alpha) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearColorIiEXT)) throw new GLSymbolNotFoundError("Symbol not found: glClearColorIiEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearColorIiEXT", red, green, blue, alpha); }
-        Handles.MH_glClearColorIiEXT.invokeExact(handles.PFN_glClearColorIiEXT, red, green, blue, alpha); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearColorIiEXT", e); }
-    }
-
-    /// Invokes `glClearColorIuiEXT`.
-    /// ```
-    /// void glClearColorIuiEXT((unsigned int) GLuint red, (unsigned int) GLuint green, (unsigned int) GLuint blue, (unsigned int) GLuint alpha);
-    /// ```
-    public void ClearColorIuiEXT(int red, int green, int blue, int alpha) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearColorIuiEXT)) throw new GLSymbolNotFoundError("Symbol not found: glClearColorIuiEXT");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearColorIuiEXT", red, green, blue, alpha); }
-        Handles.MH_glClearColorIuiEXT.invokeExact(handles.PFN_glClearColorIuiEXT, red, green, blue, alpha); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearColorIuiEXT", e); }
-    }
+    @FFMDefinition("void glClearColorIuiEXT(GLuint red, GLuint green, GLuint blue, GLuint alpha)")
+    void ClearColorIuiEXT(int red, int green, int blue, int alpha);
 
 }

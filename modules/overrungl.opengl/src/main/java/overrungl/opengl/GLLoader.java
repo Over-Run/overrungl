@@ -27,8 +27,11 @@ package overrungl.opengl;
 import org.lwjgl.system.SegmentStack;
 import overrungl.util.MemoryUtil;
 
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
 import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -47,6 +50,10 @@ final class GLLoader {
         "OpenGL SC "
     };
     private static final Pattern versionPattern = Pattern.compile("(\\d+)\\.(\\d+)");
+    public static final Linker LINKER = Linker.nativeLinker();
+    private static final MethodHandle MH_glGetIntegerv = LINKER.downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle MH_glGetString = LINKER.downcallHandle(FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
+    private static final MethodHandle MH_glGetStringi = LINKER.downcallHandle(FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
     private final GLLoadFunc func;
     private final MemorySegment glGetString;
     private final boolean hasGL;
@@ -74,7 +81,7 @@ final class GLLoader {
 
         MemorySegment pVersion;
         try {
-            pVersion = (MemorySegment) GL10.Handles.MH_glGetString.invokeExact(glGetString, GL10.GL_VERSION);
+            pVersion = (MemorySegment) MH_glGetString.invokeExact(glGetString, GL10.GL_VERSION);
         } catch (Throwable e) {
             throw new RuntimeException(e);
         }
@@ -110,7 +117,7 @@ final class GLLoader {
             if (!hasGL) return GetExtensions.FAIL;
             MemorySegment segment;
             try {
-                segment = (MemorySegment) GL10.Handles.MH_glGetString.invokeExact(glGetString, GL10.GL_VERSION);
+                segment = (MemorySegment) MH_glGetString.invokeExact(glGetString, GL10.GL_VERSION);
             } catch (Throwable e) {
                 throw new RuntimeException(e);
             }
@@ -129,7 +136,7 @@ final class GLLoader {
             try (SegmentStack stack = SegmentStack.stackPush()) {
                 var pNumExtsI = stack.allocate(ValueLayout.JAVA_INT);
                 try {
-                    GL10.Handles.MH_glGetIntegerv.invokeExact(glGetIntegerv, GL30.GL_NUM_EXTENSIONS, pNumExtsI);
+                    MH_glGetIntegerv.invokeExact(glGetIntegerv, GL30.GL_NUM_EXTENSIONS, pNumExtsI);
                 } catch (Throwable e) {
                     throw new RuntimeException(e);
                 }
@@ -141,7 +148,7 @@ final class GLLoader {
             if (extsI == null) return GetExtensions.FAIL;
             try {
                 for (int index = 0; index < numExtsI; index++) {
-                    extsI[index] = MemoryUtil.nativeString((MemorySegment) GL30.Handles.MH_glGetStringi.invokeExact(glGetStringi, GL10.GL_EXTENSIONS, index));
+                    extsI[index] = MemoryUtil.nativeString((MemorySegment) MH_glGetStringi.invokeExact(glGetStringi, GL10.GL_EXTENSIONS, index));
                 }
             } catch (Throwable e) {
                 throw new RuntimeException(e);

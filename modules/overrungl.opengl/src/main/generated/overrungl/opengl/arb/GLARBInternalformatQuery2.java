@@ -4,10 +4,14 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import overrungl.opengl.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_internalformat_query2`
-public final class GLARBInternalformatQuery2 {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBInternalformatQuery2 {
     public static final int GL_IMAGE_FORMAT_COMPATIBILITY_TYPE = 0x90C7;
     public static final int GL_NUM_SAMPLE_COUNTS = 0x9380;
     public static final int GL_RENDERBUFFER = 0x8D41;
@@ -142,28 +146,8 @@ public final class GLARBInternalformatQuery2 {
     public static final int GL_VIEW_CLASS_ASTC_10x10_RGBA = 0x9393;
     public static final int GL_VIEW_CLASS_ASTC_12x10_RGBA = 0x9394;
     public static final int GL_VIEW_CLASS_ASTC_12x12_RGBA = 0x9395;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glGetInternalformati64v = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public final MemorySegment PFN_glGetInternalformati64v;
-        private Handles(GLLoadFunc func) {
-            PFN_glGetInternalformati64v = func.invoke("glGetInternalformati64v");
-        }
-    }
 
-    public GLARBInternalformatQuery2(GLLoadFunc func) {
-        this.handles = new Handles(func);
-    }
-
-    /// Invokes `glGetInternalformati64v`.
-    /// ```
-    /// void glGetInternalformati64v((unsigned int) GLenum target, (unsigned int) GLenum internalformat, (unsigned int) GLenum pname, (int) GLsizei count, GLint64* params);
-    /// ```
-    public void GetInternalformati64v(int target, int internalformat, int pname, int count, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetInternalformati64v)) throw new GLSymbolNotFoundError("Symbol not found: glGetInternalformati64v");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetInternalformati64v", target, internalformat, pname, count, params); }
-        Handles.MH_glGetInternalformati64v.invokeExact(handles.PFN_glGetInternalformati64v, target, internalformat, pname, count, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetInternalformati64v", e); }
-    }
+    @FFMDefinition("void glGetInternalformati64v(GLenum target, GLenum internalformat, GLenum pname, GLsizei count, GLint64* params)")
+    void GetInternalformati64v(int target, int internalformat, int pname, int count, @FFMNullable MemorySegment params);
 
 }

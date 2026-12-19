@@ -28,6 +28,7 @@ import org.lwjgl.system.SegmentStack;
 import overrungl.demo.util.IOUtil;
 import overrungl.glfw.GLFWErrorCallback;
 import overrungl.opengl.GL;
+import overrungl.opengl.GL30;
 import overrungl.util.MemoryUtil;
 
 import java.io.IOException;
@@ -40,7 +41,7 @@ import static overrungl.demo.Libraries.stbi;
 import static overrungl.demo.util.IntSegmentConsumer.glDelete;
 import static overrungl.demo.util.IntSegmentConsumer.glGen;
 import static overrungl.glfw.GLFW.*;
-import static overrungl.opengl.GL.*;
+import static overrungl.opengl.GL30.*;
 import static overrungl.stb.STBImage.STBI_rgb;
 
 /**
@@ -52,7 +53,7 @@ import static overrungl.stb.STBImage.STBI_rgb;
 public final class GL30Test {
     private Arena windowArena;
     private MemorySegment window;
-    private GL gl;
+    private GL30 gl;
     private int program;
     private int colorFactor;
     private int vao, vbo, ebo;
@@ -115,7 +116,7 @@ public final class GL30Test {
     }
 
     private void load(Arena arena) {
-        gl = new GL(glfw::GetProcAddress);
+        gl = GL.load(GL30.class, glfw::GetProcAddress);
 
         gl.ClearColor(0.4f, 0.6f, 0.9f, 1.0f);
 

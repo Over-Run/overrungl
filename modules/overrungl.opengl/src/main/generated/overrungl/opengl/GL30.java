@@ -4,9 +4,13 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import org.jspecify.annotations.*;
 import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
 import static overrungl.internal.RuntimeHelper.*;
 /// Constants and functions of OpenGL 3.0.
-public class GL30 extends GL21 {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GL30 extends GL21 {
     public static final int GL_COMPARE_REF_TO_TEXTURE = 0x884E;
     public static final int GL_CLIP_DISTANCE0 = 0x3000;
     public static final int GL_CLIP_DISTANCE1 = 0x3001;
@@ -238,1191 +242,257 @@ public class GL30 extends GL21 {
     public static final int GL_RG32I = 0x823B;
     public static final int GL_RG32UI = 0x823C;
     public static final int GL_VERTEX_ARRAY_BINDING = 0x85B5;
-    private final Handles handles;
-    public static final class Handles {
-        public static final MethodHandle MH_glColorMaski = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_BYTE, ValueLayout.JAVA_BYTE, ValueLayout.JAVA_BYTE, ValueLayout.JAVA_BYTE));
-        public static final MethodHandle MH_glGetBooleani_v = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetIntegeri_v = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glEnablei = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDisablei = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glIsEnabledi = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glBeginTransformFeedback = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glEndTransformFeedback = downcallHandle(FunctionDescriptor.ofVoid());
-        public static final MethodHandle MH_glBindBufferRange = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
-        public static final MethodHandle MH_glBindBufferBase = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glTransformFeedbackVaryings = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetTransformFeedbackVarying = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glClampColor = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glBeginConditionalRender = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glEndConditionalRender = downcallHandle(FunctionDescriptor.ofVoid());
-        public static final MethodHandle MH_glVertexAttribIPointer = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetVertexAttribIiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetVertexAttribIuiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI1i = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glVertexAttribI2i = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glVertexAttribI3i = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glVertexAttribI4i = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glVertexAttribI1ui = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glVertexAttribI2ui = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glVertexAttribI3ui = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glVertexAttribI4ui = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glVertexAttribI1iv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI2iv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI3iv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI4iv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI1uiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI2uiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI3uiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI4uiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI4bv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI4sv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI4ubv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glVertexAttribI4usv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetUniformuiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glBindFragDataLocation = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetFragDataLocation = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glUniform1ui = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glUniform2ui = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glUniform3ui = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glUniform4ui = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glUniform1uiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glUniform2uiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glUniform3uiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glUniform4uiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glTexParameterIiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glTexParameterIuiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetTexParameterIiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGetTexParameterIuiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glClearBufferiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glClearBufferuiv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glClearBufferfv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glClearBufferfi = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetStringi = downcallHandle(FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glIsRenderbuffer = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glBindRenderbuffer = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDeleteRenderbuffers = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGenRenderbuffers = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glRenderbufferStorage = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetRenderbufferParameteriv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glIsFramebuffer = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glBindFramebuffer = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDeleteFramebuffers = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGenFramebuffers = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glCheckFramebufferStatus = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFramebufferTexture1D = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFramebufferTexture2D = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFramebufferTexture3D = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFramebufferRenderbuffer = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glGetFramebufferAttachmentParameteriv = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGenerateMipmap = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glBlitFramebuffer = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glRenderbufferStorageMultisample = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFramebufferTextureLayer = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glMapBufferRange = downcallHandle(FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glFlushMappedBufferRange = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
-        public static final MethodHandle MH_glBindVertexArray = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT));
-        public static final MethodHandle MH_glDeleteVertexArrays = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glGenVertexArrays = downcallHandle(FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
-        public static final MethodHandle MH_glIsVertexArray = downcallHandle(FunctionDescriptor.of(ValueLayout.JAVA_BYTE, ValueLayout.JAVA_INT));
-        public final MemorySegment PFN_glColorMaski;
-        public final MemorySegment PFN_glGetBooleani_v;
-        public final MemorySegment PFN_glGetIntegeri_v;
-        public final MemorySegment PFN_glEnablei;
-        public final MemorySegment PFN_glDisablei;
-        public final MemorySegment PFN_glIsEnabledi;
-        public final MemorySegment PFN_glBeginTransformFeedback;
-        public final MemorySegment PFN_glEndTransformFeedback;
-        public final MemorySegment PFN_glBindBufferRange;
-        public final MemorySegment PFN_glBindBufferBase;
-        public final MemorySegment PFN_glTransformFeedbackVaryings;
-        public final MemorySegment PFN_glGetTransformFeedbackVarying;
-        public final MemorySegment PFN_glClampColor;
-        public final MemorySegment PFN_glBeginConditionalRender;
-        public final MemorySegment PFN_glEndConditionalRender;
-        public final MemorySegment PFN_glVertexAttribIPointer;
-        public final MemorySegment PFN_glGetVertexAttribIiv;
-        public final MemorySegment PFN_glGetVertexAttribIuiv;
-        public final MemorySegment PFN_glVertexAttribI1i;
-        public final MemorySegment PFN_glVertexAttribI2i;
-        public final MemorySegment PFN_glVertexAttribI3i;
-        public final MemorySegment PFN_glVertexAttribI4i;
-        public final MemorySegment PFN_glVertexAttribI1ui;
-        public final MemorySegment PFN_glVertexAttribI2ui;
-        public final MemorySegment PFN_glVertexAttribI3ui;
-        public final MemorySegment PFN_glVertexAttribI4ui;
-        public final MemorySegment PFN_glVertexAttribI1iv;
-        public final MemorySegment PFN_glVertexAttribI2iv;
-        public final MemorySegment PFN_glVertexAttribI3iv;
-        public final MemorySegment PFN_glVertexAttribI4iv;
-        public final MemorySegment PFN_glVertexAttribI1uiv;
-        public final MemorySegment PFN_glVertexAttribI2uiv;
-        public final MemorySegment PFN_glVertexAttribI3uiv;
-        public final MemorySegment PFN_glVertexAttribI4uiv;
-        public final MemorySegment PFN_glVertexAttribI4bv;
-        public final MemorySegment PFN_glVertexAttribI4sv;
-        public final MemorySegment PFN_glVertexAttribI4ubv;
-        public final MemorySegment PFN_glVertexAttribI4usv;
-        public final MemorySegment PFN_glGetUniformuiv;
-        public final MemorySegment PFN_glBindFragDataLocation;
-        public final MemorySegment PFN_glGetFragDataLocation;
-        public final MemorySegment PFN_glUniform1ui;
-        public final MemorySegment PFN_glUniform2ui;
-        public final MemorySegment PFN_glUniform3ui;
-        public final MemorySegment PFN_glUniform4ui;
-        public final MemorySegment PFN_glUniform1uiv;
-        public final MemorySegment PFN_glUniform2uiv;
-        public final MemorySegment PFN_glUniform3uiv;
-        public final MemorySegment PFN_glUniform4uiv;
-        public final MemorySegment PFN_glTexParameterIiv;
-        public final MemorySegment PFN_glTexParameterIuiv;
-        public final MemorySegment PFN_glGetTexParameterIiv;
-        public final MemorySegment PFN_glGetTexParameterIuiv;
-        public final MemorySegment PFN_glClearBufferiv;
-        public final MemorySegment PFN_glClearBufferuiv;
-        public final MemorySegment PFN_glClearBufferfv;
-        public final MemorySegment PFN_glClearBufferfi;
-        public final MemorySegment PFN_glGetStringi;
-        public final MemorySegment PFN_glIsRenderbuffer;
-        public final MemorySegment PFN_glBindRenderbuffer;
-        public final MemorySegment PFN_glDeleteRenderbuffers;
-        public final MemorySegment PFN_glGenRenderbuffers;
-        public final MemorySegment PFN_glRenderbufferStorage;
-        public final MemorySegment PFN_glGetRenderbufferParameteriv;
-        public final MemorySegment PFN_glIsFramebuffer;
-        public final MemorySegment PFN_glBindFramebuffer;
-        public final MemorySegment PFN_glDeleteFramebuffers;
-        public final MemorySegment PFN_glGenFramebuffers;
-        public final MemorySegment PFN_glCheckFramebufferStatus;
-        public final MemorySegment PFN_glFramebufferTexture1D;
-        public final MemorySegment PFN_glFramebufferTexture2D;
-        public final MemorySegment PFN_glFramebufferTexture3D;
-        public final MemorySegment PFN_glFramebufferRenderbuffer;
-        public final MemorySegment PFN_glGetFramebufferAttachmentParameteriv;
-        public final MemorySegment PFN_glGenerateMipmap;
-        public final MemorySegment PFN_glBlitFramebuffer;
-        public final MemorySegment PFN_glRenderbufferStorageMultisample;
-        public final MemorySegment PFN_glFramebufferTextureLayer;
-        public final MemorySegment PFN_glMapBufferRange;
-        public final MemorySegment PFN_glFlushMappedBufferRange;
-        public final MemorySegment PFN_glBindVertexArray;
-        public final MemorySegment PFN_glDeleteVertexArrays;
-        public final MemorySegment PFN_glGenVertexArrays;
-        public final MemorySegment PFN_glIsVertexArray;
-        private Handles(GLLoadFunc func) {
-            PFN_glColorMaski = func.invoke("glColorMaski", "glColorMaskIndexedEXT", "glColorMaskiEXT", "glColorMaskiOES");
-            PFN_glGetBooleani_v = func.invoke("glGetBooleani_v", "glGetBooleanIndexedvEXT");
-            PFN_glGetIntegeri_v = func.invoke("glGetIntegeri_v", "glGetIntegerIndexedvEXT");
-            PFN_glEnablei = func.invoke("glEnablei", "glEnableIndexedEXT", "glEnableiEXT", "glEnableiNV", "glEnableiOES");
-            PFN_glDisablei = func.invoke("glDisablei", "glDisableIndexedEXT", "glDisableiEXT", "glDisableiNV", "glDisableiOES");
-            PFN_glIsEnabledi = func.invoke("glIsEnabledi", "glIsEnabledIndexedEXT", "glIsEnablediEXT", "glIsEnablediNV", "glIsEnablediOES");
-            PFN_glBeginTransformFeedback = func.invoke("glBeginTransformFeedback", "glBeginTransformFeedbackEXT", "glBeginTransformFeedbackNV");
-            PFN_glEndTransformFeedback = func.invoke("glEndTransformFeedback", "glEndTransformFeedbackEXT", "glEndTransformFeedbackNV");
-            PFN_glBindBufferRange = func.invoke("glBindBufferRange", "glBindBufferRangeEXT", "glBindBufferRangeNV");
-            PFN_glBindBufferBase = func.invoke("glBindBufferBase", "glBindBufferBaseEXT", "glBindBufferBaseNV");
-            PFN_glTransformFeedbackVaryings = func.invoke("glTransformFeedbackVaryings", "glTransformFeedbackVaryingsEXT");
-            PFN_glGetTransformFeedbackVarying = func.invoke("glGetTransformFeedbackVarying", "glGetTransformFeedbackVaryingEXT");
-            PFN_glClampColor = func.invoke("glClampColor", "glClampColorARB");
-            PFN_glBeginConditionalRender = func.invoke("glBeginConditionalRender", "glBeginConditionalRenderNV");
-            PFN_glEndConditionalRender = func.invoke("glEndConditionalRender", "glEndConditionalRenderNV", "glEndConditionalRenderNVX");
-            PFN_glVertexAttribIPointer = func.invoke("glVertexAttribIPointer", "glVertexAttribIPointerEXT");
-            PFN_glGetVertexAttribIiv = func.invoke("glGetVertexAttribIiv", "glGetVertexAttribIivEXT");
-            PFN_glGetVertexAttribIuiv = func.invoke("glGetVertexAttribIuiv", "glGetVertexAttribIuivEXT");
-            PFN_glVertexAttribI1i = func.invoke("glVertexAttribI1i", "glVertexAttribI1iEXT");
-            PFN_glVertexAttribI2i = func.invoke("glVertexAttribI2i", "glVertexAttribI2iEXT");
-            PFN_glVertexAttribI3i = func.invoke("glVertexAttribI3i", "glVertexAttribI3iEXT");
-            PFN_glVertexAttribI4i = func.invoke("glVertexAttribI4i", "glVertexAttribI4iEXT");
-            PFN_glVertexAttribI1ui = func.invoke("glVertexAttribI1ui", "glVertexAttribI1uiEXT");
-            PFN_glVertexAttribI2ui = func.invoke("glVertexAttribI2ui", "glVertexAttribI2uiEXT");
-            PFN_glVertexAttribI3ui = func.invoke("glVertexAttribI3ui", "glVertexAttribI3uiEXT");
-            PFN_glVertexAttribI4ui = func.invoke("glVertexAttribI4ui", "glVertexAttribI4uiEXT");
-            PFN_glVertexAttribI1iv = func.invoke("glVertexAttribI1iv", "glVertexAttribI1ivEXT");
-            PFN_glVertexAttribI2iv = func.invoke("glVertexAttribI2iv", "glVertexAttribI2ivEXT");
-            PFN_glVertexAttribI3iv = func.invoke("glVertexAttribI3iv", "glVertexAttribI3ivEXT");
-            PFN_glVertexAttribI4iv = func.invoke("glVertexAttribI4iv", "glVertexAttribI4ivEXT");
-            PFN_glVertexAttribI1uiv = func.invoke("glVertexAttribI1uiv", "glVertexAttribI1uivEXT");
-            PFN_glVertexAttribI2uiv = func.invoke("glVertexAttribI2uiv", "glVertexAttribI2uivEXT");
-            PFN_glVertexAttribI3uiv = func.invoke("glVertexAttribI3uiv", "glVertexAttribI3uivEXT");
-            PFN_glVertexAttribI4uiv = func.invoke("glVertexAttribI4uiv", "glVertexAttribI4uivEXT");
-            PFN_glVertexAttribI4bv = func.invoke("glVertexAttribI4bv", "glVertexAttribI4bvEXT");
-            PFN_glVertexAttribI4sv = func.invoke("glVertexAttribI4sv", "glVertexAttribI4svEXT");
-            PFN_glVertexAttribI4ubv = func.invoke("glVertexAttribI4ubv", "glVertexAttribI4ubvEXT");
-            PFN_glVertexAttribI4usv = func.invoke("glVertexAttribI4usv", "glVertexAttribI4usvEXT");
-            PFN_glGetUniformuiv = func.invoke("glGetUniformuiv", "glGetUniformuivEXT");
-            PFN_glBindFragDataLocation = func.invoke("glBindFragDataLocation", "glBindFragDataLocationEXT");
-            PFN_glGetFragDataLocation = func.invoke("glGetFragDataLocation", "glGetFragDataLocationEXT");
-            PFN_glUniform1ui = func.invoke("glUniform1ui", "glUniform1uiEXT");
-            PFN_glUniform2ui = func.invoke("glUniform2ui", "glUniform2uiEXT");
-            PFN_glUniform3ui = func.invoke("glUniform3ui", "glUniform3uiEXT");
-            PFN_glUniform4ui = func.invoke("glUniform4ui", "glUniform4uiEXT");
-            PFN_glUniform1uiv = func.invoke("glUniform1uiv", "glUniform1uivEXT");
-            PFN_glUniform2uiv = func.invoke("glUniform2uiv", "glUniform2uivEXT");
-            PFN_glUniform3uiv = func.invoke("glUniform3uiv", "glUniform3uivEXT");
-            PFN_glUniform4uiv = func.invoke("glUniform4uiv", "glUniform4uivEXT");
-            PFN_glTexParameterIiv = func.invoke("glTexParameterIiv", "glTexParameterIivEXT", "glTexParameterIivOES");
-            PFN_glTexParameterIuiv = func.invoke("glTexParameterIuiv", "glTexParameterIuivEXT", "glTexParameterIuivOES");
-            PFN_glGetTexParameterIiv = func.invoke("glGetTexParameterIiv", "glGetTexParameterIivEXT", "glGetTexParameterIivOES");
-            PFN_glGetTexParameterIuiv = func.invoke("glGetTexParameterIuiv", "glGetTexParameterIuivEXT", "glGetTexParameterIuivOES");
-            PFN_glClearBufferiv = func.invoke("glClearBufferiv");
-            PFN_glClearBufferuiv = func.invoke("glClearBufferuiv");
-            PFN_glClearBufferfv = func.invoke("glClearBufferfv");
-            PFN_glClearBufferfi = func.invoke("glClearBufferfi");
-            PFN_glGetStringi = func.invoke("glGetStringi");
-            PFN_glIsRenderbuffer = func.invoke("glIsRenderbuffer", "glIsRenderbufferEXT");
-            PFN_glBindRenderbuffer = func.invoke("glBindRenderbuffer");
-            PFN_glDeleteRenderbuffers = func.invoke("glDeleteRenderbuffers", "glDeleteRenderbuffersEXT");
-            PFN_glGenRenderbuffers = func.invoke("glGenRenderbuffers", "glGenRenderbuffersEXT");
-            PFN_glRenderbufferStorage = func.invoke("glRenderbufferStorage", "glRenderbufferStorageEXT");
-            PFN_glGetRenderbufferParameteriv = func.invoke("glGetRenderbufferParameteriv", "glGetRenderbufferParameterivEXT");
-            PFN_glIsFramebuffer = func.invoke("glIsFramebuffer", "glIsFramebufferEXT");
-            PFN_glBindFramebuffer = func.invoke("glBindFramebuffer");
-            PFN_glDeleteFramebuffers = func.invoke("glDeleteFramebuffers", "glDeleteFramebuffersEXT");
-            PFN_glGenFramebuffers = func.invoke("glGenFramebuffers", "glGenFramebuffersEXT");
-            PFN_glCheckFramebufferStatus = func.invoke("glCheckFramebufferStatus", "glCheckFramebufferStatusEXT");
-            PFN_glFramebufferTexture1D = func.invoke("glFramebufferTexture1D", "glFramebufferTexture1DEXT");
-            PFN_glFramebufferTexture2D = func.invoke("glFramebufferTexture2D", "glFramebufferTexture2DEXT");
-            PFN_glFramebufferTexture3D = func.invoke("glFramebufferTexture3D", "glFramebufferTexture3DEXT");
-            PFN_glFramebufferRenderbuffer = func.invoke("glFramebufferRenderbuffer", "glFramebufferRenderbufferEXT");
-            PFN_glGetFramebufferAttachmentParameteriv = func.invoke("glGetFramebufferAttachmentParameteriv", "glGetFramebufferAttachmentParameterivEXT");
-            PFN_glGenerateMipmap = func.invoke("glGenerateMipmap", "glGenerateMipmapEXT");
-            PFN_glBlitFramebuffer = func.invoke("glBlitFramebuffer", "glBlitFramebufferEXT", "glBlitFramebufferNV");
-            PFN_glRenderbufferStorageMultisample = func.invoke("glRenderbufferStorageMultisample", "glRenderbufferStorageMultisampleEXT", "glRenderbufferStorageMultisampleNV");
-            PFN_glFramebufferTextureLayer = func.invoke("glFramebufferTextureLayer", "glFramebufferTextureLayerARB", "glFramebufferTextureLayerEXT");
-            PFN_glMapBufferRange = func.invoke("glMapBufferRange", "glMapBufferRangeEXT");
-            PFN_glFlushMappedBufferRange = func.invoke("glFlushMappedBufferRange", "glFlushMappedBufferRangeAPPLE", "glFlushMappedBufferRangeEXT");
-            PFN_glBindVertexArray = func.invoke("glBindVertexArray", "glBindVertexArrayOES");
-            PFN_glDeleteVertexArrays = func.invoke("glDeleteVertexArrays", "glDeleteVertexArraysAPPLE", "glDeleteVertexArraysOES");
-            PFN_glGenVertexArrays = func.invoke("glGenVertexArrays", "glGenVertexArraysAPPLE", "glGenVertexArraysOES");
-            PFN_glIsVertexArray = func.invoke("glIsVertexArray", "glIsVertexArrayAPPLE", "glIsVertexArrayOES");
-        }
-    }
-
-    public GL30(GLLoadFunc func) {
-        super(func);
-        this.handles = new Handles(func);
-    }
-
-    /// Invokes `glColorMaski`.
-    /// ```
-    /// void glColorMaski((unsigned int) GLuint index, GLboolean r, GLboolean g, GLboolean b, GLboolean a);
-    /// ```
-    public void ColorMaski(int index, boolean r, boolean g, boolean b, boolean a) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glColorMaski)) throw new GLSymbolNotFoundError("Symbol not found: glColorMaski");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glColorMaski", index, r, g, b, a); }
-        Handles.MH_glColorMaski.invokeExact(handles.PFN_glColorMaski, index, ((r) ? (byte)1 : (byte)0), ((g) ? (byte)1 : (byte)0), ((b) ? (byte)1 : (byte)0), ((a) ? (byte)1 : (byte)0)); }
-        catch (Throwable e) { throw new RuntimeException("error in ColorMaski", e); }
-    }
-
-    /// Invokes `glGetBooleani_v`.
-    /// ```
-    /// void glGetBooleani_v((unsigned int) GLenum target, (unsigned int) GLuint index, GLboolean* data);
-    /// ```
-    public void GetBooleani_v(int target, int index, @NonNull MemorySegment data) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetBooleani_v)) throw new GLSymbolNotFoundError("Symbol not found: glGetBooleani_v");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetBooleani_v", target, index, data); }
-        Handles.MH_glGetBooleani_v.invokeExact(handles.PFN_glGetBooleani_v, target, index, data); }
-        catch (Throwable e) { throw new RuntimeException("error in GetBooleani_v", e); }
-    }
-
-    /// Invokes `glGetIntegeri_v`.
-    /// ```
-    /// void glGetIntegeri_v((unsigned int) GLenum target, (unsigned int) GLuint index, GLint* data);
-    /// ```
-    public void GetIntegeri_v(int target, int index, @NonNull MemorySegment data) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetIntegeri_v)) throw new GLSymbolNotFoundError("Symbol not found: glGetIntegeri_v");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetIntegeri_v", target, index, data); }
-        Handles.MH_glGetIntegeri_v.invokeExact(handles.PFN_glGetIntegeri_v, target, index, data); }
-        catch (Throwable e) { throw new RuntimeException("error in GetIntegeri_v", e); }
-    }
-
-    /// Invokes `glEnablei`.
-    /// ```
-    /// void glEnablei((unsigned int) GLenum target, (unsigned int) GLuint index);
-    /// ```
-    public void Enablei(int target, int index) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glEnablei)) throw new GLSymbolNotFoundError("Symbol not found: glEnablei");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glEnablei", target, index); }
-        Handles.MH_glEnablei.invokeExact(handles.PFN_glEnablei, target, index); }
-        catch (Throwable e) { throw new RuntimeException("error in Enablei", e); }
-    }
-
-    /// Invokes `glDisablei`.
-    /// ```
-    /// void glDisablei((unsigned int) GLenum target, (unsigned int) GLuint index);
-    /// ```
-    public void Disablei(int target, int index) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDisablei)) throw new GLSymbolNotFoundError("Symbol not found: glDisablei");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDisablei", target, index); }
-        Handles.MH_glDisablei.invokeExact(handles.PFN_glDisablei, target, index); }
-        catch (Throwable e) { throw new RuntimeException("error in Disablei", e); }
-    }
-
-    /// Invokes `glIsEnabledi`.
-    /// ```
-    /// GLboolean glIsEnabledi((unsigned int) GLenum target, (unsigned int) GLuint index);
-    /// ```
-    public boolean IsEnabledi(int target, int index) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glIsEnabledi)) throw new GLSymbolNotFoundError("Symbol not found: glIsEnabledi");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glIsEnabledi", target, index); }
-        return (((byte) Handles.MH_glIsEnabledi.invokeExact(handles.PFN_glIsEnabledi, target, index)) != 0); }
-        catch (Throwable e) { throw new RuntimeException("error in IsEnabledi", e); }
-    }
-
-    /// Invokes `glBeginTransformFeedback`.
-    /// ```
-    /// void glBeginTransformFeedback((unsigned int) GLenum primitiveMode);
-    /// ```
-    public void BeginTransformFeedback(int primitiveMode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBeginTransformFeedback)) throw new GLSymbolNotFoundError("Symbol not found: glBeginTransformFeedback");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBeginTransformFeedback", primitiveMode); }
-        Handles.MH_glBeginTransformFeedback.invokeExact(handles.PFN_glBeginTransformFeedback, primitiveMode); }
-        catch (Throwable e) { throw new RuntimeException("error in BeginTransformFeedback", e); }
-    }
-
-    /// Invokes `glEndTransformFeedback`.
-    /// ```
-    /// void glEndTransformFeedback();
-    /// ```
-    public void EndTransformFeedback() {
-        if (MemoryUtil.isNullPointer(handles.PFN_glEndTransformFeedback)) throw new GLSymbolNotFoundError("Symbol not found: glEndTransformFeedback");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glEndTransformFeedback"); }
-        Handles.MH_glEndTransformFeedback.invokeExact(handles.PFN_glEndTransformFeedback); }
-        catch (Throwable e) { throw new RuntimeException("error in EndTransformFeedback", e); }
-    }
-
-    /// Invokes `glBindBufferRange`.
-    /// ```
-    /// void glBindBufferRange((unsigned int) GLenum target, (unsigned int) GLuint index, (unsigned int) GLuint buffer, ((signed long long) khronos_intptr_t) GLintptr offset, ((signed long long) khronos_ssize_t) GLsizeiptr size);
-    /// ```
-    public void BindBufferRange(int target, int index, int buffer, long offset, long size) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindBufferRange)) throw new GLSymbolNotFoundError("Symbol not found: glBindBufferRange");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindBufferRange", target, index, buffer, offset, size); }
-        Handles.MH_glBindBufferRange.invokeExact(handles.PFN_glBindBufferRange, target, index, buffer, offset, size); }
-        catch (Throwable e) { throw new RuntimeException("error in BindBufferRange", e); }
-    }
-
-    /// Invokes `glBindBufferBase`.
-    /// ```
-    /// void glBindBufferBase((unsigned int) GLenum target, (unsigned int) GLuint index, (unsigned int) GLuint buffer);
-    /// ```
-    public void BindBufferBase(int target, int index, int buffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindBufferBase)) throw new GLSymbolNotFoundError("Symbol not found: glBindBufferBase");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindBufferBase", target, index, buffer); }
-        Handles.MH_glBindBufferBase.invokeExact(handles.PFN_glBindBufferBase, target, index, buffer); }
-        catch (Throwable e) { throw new RuntimeException("error in BindBufferBase", e); }
-    }
-
-    /// Invokes `glTransformFeedbackVaryings`.
-    /// ```
-    /// void glTransformFeedbackVaryings((unsigned int) GLuint program, (int) GLsizei count, const GLchar* const * varyings, (unsigned int) GLenum bufferMode);
-    /// ```
-    public void TransformFeedbackVaryings(int program, int count, @NonNull MemorySegment varyings, int bufferMode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTransformFeedbackVaryings)) throw new GLSymbolNotFoundError("Symbol not found: glTransformFeedbackVaryings");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTransformFeedbackVaryings", program, count, varyings, bufferMode); }
-        Handles.MH_glTransformFeedbackVaryings.invokeExact(handles.PFN_glTransformFeedbackVaryings, program, count, varyings, bufferMode); }
-        catch (Throwable e) { throw new RuntimeException("error in TransformFeedbackVaryings", e); }
-    }
-
-    /// Invokes `glGetTransformFeedbackVarying`.
-    /// ```
-    /// void glGetTransformFeedbackVarying((unsigned int) GLuint program, (unsigned int) GLuint index, (int) GLsizei bufSize, GLsizei* length, GLsizei* size, GLenum* type, GLchar* name);
-    /// ```
-    public void GetTransformFeedbackVarying(int program, int index, int bufSize, @NonNull MemorySegment length, @NonNull MemorySegment size, @NonNull MemorySegment type, @NonNull MemorySegment name) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTransformFeedbackVarying)) throw new GLSymbolNotFoundError("Symbol not found: glGetTransformFeedbackVarying");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTransformFeedbackVarying", program, index, bufSize, length, size, type, name); }
-        Handles.MH_glGetTransformFeedbackVarying.invokeExact(handles.PFN_glGetTransformFeedbackVarying, program, index, bufSize, length, size, type, name); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTransformFeedbackVarying", e); }
-    }
-
-    /// Invokes `glClampColor`.
-    /// ```
-    /// void glClampColor((unsigned int) GLenum target, (unsigned int) GLenum clamp);
-    /// ```
-    public void ClampColor(int target, int clamp) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClampColor)) throw new GLSymbolNotFoundError("Symbol not found: glClampColor");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClampColor", target, clamp); }
-        Handles.MH_glClampColor.invokeExact(handles.PFN_glClampColor, target, clamp); }
-        catch (Throwable e) { throw new RuntimeException("error in ClampColor", e); }
-    }
-
-    /// Invokes `glBeginConditionalRender`.
-    /// ```
-    /// void glBeginConditionalRender((unsigned int) GLuint id, (unsigned int) GLenum mode);
-    /// ```
-    public void BeginConditionalRender(int id, int mode) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBeginConditionalRender)) throw new GLSymbolNotFoundError("Symbol not found: glBeginConditionalRender");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBeginConditionalRender", id, mode); }
-        Handles.MH_glBeginConditionalRender.invokeExact(handles.PFN_glBeginConditionalRender, id, mode); }
-        catch (Throwable e) { throw new RuntimeException("error in BeginConditionalRender", e); }
-    }
-
-    /// Invokes `glEndConditionalRender`.
-    /// ```
-    /// void glEndConditionalRender();
-    /// ```
-    public void EndConditionalRender() {
-        if (MemoryUtil.isNullPointer(handles.PFN_glEndConditionalRender)) throw new GLSymbolNotFoundError("Symbol not found: glEndConditionalRender");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glEndConditionalRender"); }
-        Handles.MH_glEndConditionalRender.invokeExact(handles.PFN_glEndConditionalRender); }
-        catch (Throwable e) { throw new RuntimeException("error in EndConditionalRender", e); }
-    }
-
-    /// Invokes `glVertexAttribIPointer`.
-    /// ```
-    /// void glVertexAttribIPointer((unsigned int) GLuint index, (int) GLint size, (unsigned int) GLenum type, (int) GLsizei stride, const void* pointer);
-    /// ```
-    public void VertexAttribIPointer(int index, int size, int type, int stride, @NonNull MemorySegment pointer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribIPointer)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribIPointer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribIPointer", index, size, type, stride, pointer); }
-        Handles.MH_glVertexAttribIPointer.invokeExact(handles.PFN_glVertexAttribIPointer, index, size, type, stride, pointer); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribIPointer", e); }
-    }
-
-    /// Invokes `glGetVertexAttribIiv`.
-    /// ```
-    /// void glGetVertexAttribIiv((unsigned int) GLuint index, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetVertexAttribIiv(int index, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetVertexAttribIiv)) throw new GLSymbolNotFoundError("Symbol not found: glGetVertexAttribIiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetVertexAttribIiv", index, pname, params); }
-        Handles.MH_glGetVertexAttribIiv.invokeExact(handles.PFN_glGetVertexAttribIiv, index, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetVertexAttribIiv", e); }
-    }
-
-    /// Invokes `glGetVertexAttribIuiv`.
-    /// ```
-    /// void glGetVertexAttribIuiv((unsigned int) GLuint index, (unsigned int) GLenum pname, GLuint* params);
-    /// ```
-    public void GetVertexAttribIuiv(int index, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetVertexAttribIuiv)) throw new GLSymbolNotFoundError("Symbol not found: glGetVertexAttribIuiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetVertexAttribIuiv", index, pname, params); }
-        Handles.MH_glGetVertexAttribIuiv.invokeExact(handles.PFN_glGetVertexAttribIuiv, index, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetVertexAttribIuiv", e); }
-    }
-
-    /// Invokes `glVertexAttribI1i`.
-    /// ```
-    /// void glVertexAttribI1i((unsigned int) GLuint index, (int) GLint x);
-    /// ```
-    public void VertexAttribI1i(int index, int x) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI1i)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI1i");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI1i", index, x); }
-        Handles.MH_glVertexAttribI1i.invokeExact(handles.PFN_glVertexAttribI1i, index, x); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI1i", e); }
-    }
-
-    /// Invokes `glVertexAttribI2i`.
-    /// ```
-    /// void glVertexAttribI2i((unsigned int) GLuint index, (int) GLint x, (int) GLint y);
-    /// ```
-    public void VertexAttribI2i(int index, int x, int y) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI2i)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI2i");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI2i", index, x, y); }
-        Handles.MH_glVertexAttribI2i.invokeExact(handles.PFN_glVertexAttribI2i, index, x, y); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI2i", e); }
-    }
-
-    /// Invokes `glVertexAttribI3i`.
-    /// ```
-    /// void glVertexAttribI3i((unsigned int) GLuint index, (int) GLint x, (int) GLint y, (int) GLint z);
-    /// ```
-    public void VertexAttribI3i(int index, int x, int y, int z) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI3i)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI3i");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI3i", index, x, y, z); }
-        Handles.MH_glVertexAttribI3i.invokeExact(handles.PFN_glVertexAttribI3i, index, x, y, z); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI3i", e); }
-    }
-
-    /// Invokes `glVertexAttribI4i`.
-    /// ```
-    /// void glVertexAttribI4i((unsigned int) GLuint index, (int) GLint x, (int) GLint y, (int) GLint z, (int) GLint w);
-    /// ```
-    public void VertexAttribI4i(int index, int x, int y, int z, int w) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI4i)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI4i");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI4i", index, x, y, z, w); }
-        Handles.MH_glVertexAttribI4i.invokeExact(handles.PFN_glVertexAttribI4i, index, x, y, z, w); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI4i", e); }
-    }
-
-    /// Invokes `glVertexAttribI1ui`.
-    /// ```
-    /// void glVertexAttribI1ui((unsigned int) GLuint index, (unsigned int) GLuint x);
-    /// ```
-    public void VertexAttribI1ui(int index, int x) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI1ui)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI1ui");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI1ui", index, x); }
-        Handles.MH_glVertexAttribI1ui.invokeExact(handles.PFN_glVertexAttribI1ui, index, x); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI1ui", e); }
-    }
-
-    /// Invokes `glVertexAttribI2ui`.
-    /// ```
-    /// void glVertexAttribI2ui((unsigned int) GLuint index, (unsigned int) GLuint x, (unsigned int) GLuint y);
-    /// ```
-    public void VertexAttribI2ui(int index, int x, int y) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI2ui)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI2ui");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI2ui", index, x, y); }
-        Handles.MH_glVertexAttribI2ui.invokeExact(handles.PFN_glVertexAttribI2ui, index, x, y); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI2ui", e); }
-    }
-
-    /// Invokes `glVertexAttribI3ui`.
-    /// ```
-    /// void glVertexAttribI3ui((unsigned int) GLuint index, (unsigned int) GLuint x, (unsigned int) GLuint y, (unsigned int) GLuint z);
-    /// ```
-    public void VertexAttribI3ui(int index, int x, int y, int z) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI3ui)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI3ui");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI3ui", index, x, y, z); }
-        Handles.MH_glVertexAttribI3ui.invokeExact(handles.PFN_glVertexAttribI3ui, index, x, y, z); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI3ui", e); }
-    }
-
-    /// Invokes `glVertexAttribI4ui`.
-    /// ```
-    /// void glVertexAttribI4ui((unsigned int) GLuint index, (unsigned int) GLuint x, (unsigned int) GLuint y, (unsigned int) GLuint z, (unsigned int) GLuint w);
-    /// ```
-    public void VertexAttribI4ui(int index, int x, int y, int z, int w) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI4ui)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI4ui");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI4ui", index, x, y, z, w); }
-        Handles.MH_glVertexAttribI4ui.invokeExact(handles.PFN_glVertexAttribI4ui, index, x, y, z, w); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI4ui", e); }
-    }
-
-    /// Invokes `glVertexAttribI1iv`.
-    /// ```
-    /// void glVertexAttribI1iv((unsigned int) GLuint index, const GLint* v);
-    /// ```
-    public void VertexAttribI1iv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI1iv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI1iv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI1iv", index, v); }
-        Handles.MH_glVertexAttribI1iv.invokeExact(handles.PFN_glVertexAttribI1iv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI1iv", e); }
-    }
-
-    /// Invokes `glVertexAttribI2iv`.
-    /// ```
-    /// void glVertexAttribI2iv((unsigned int) GLuint index, const GLint* v);
-    /// ```
-    public void VertexAttribI2iv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI2iv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI2iv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI2iv", index, v); }
-        Handles.MH_glVertexAttribI2iv.invokeExact(handles.PFN_glVertexAttribI2iv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI2iv", e); }
-    }
-
-    /// Invokes `glVertexAttribI3iv`.
-    /// ```
-    /// void glVertexAttribI3iv((unsigned int) GLuint index, const GLint* v);
-    /// ```
-    public void VertexAttribI3iv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI3iv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI3iv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI3iv", index, v); }
-        Handles.MH_glVertexAttribI3iv.invokeExact(handles.PFN_glVertexAttribI3iv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI3iv", e); }
-    }
-
-    /// Invokes `glVertexAttribI4iv`.
-    /// ```
-    /// void glVertexAttribI4iv((unsigned int) GLuint index, const GLint* v);
-    /// ```
-    public void VertexAttribI4iv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI4iv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI4iv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI4iv", index, v); }
-        Handles.MH_glVertexAttribI4iv.invokeExact(handles.PFN_glVertexAttribI4iv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI4iv", e); }
-    }
-
-    /// Invokes `glVertexAttribI1uiv`.
-    /// ```
-    /// void glVertexAttribI1uiv((unsigned int) GLuint index, const GLuint* v);
-    /// ```
-    public void VertexAttribI1uiv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI1uiv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI1uiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI1uiv", index, v); }
-        Handles.MH_glVertexAttribI1uiv.invokeExact(handles.PFN_glVertexAttribI1uiv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI1uiv", e); }
-    }
-
-    /// Invokes `glVertexAttribI2uiv`.
-    /// ```
-    /// void glVertexAttribI2uiv((unsigned int) GLuint index, const GLuint* v);
-    /// ```
-    public void VertexAttribI2uiv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI2uiv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI2uiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI2uiv", index, v); }
-        Handles.MH_glVertexAttribI2uiv.invokeExact(handles.PFN_glVertexAttribI2uiv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI2uiv", e); }
-    }
-
-    /// Invokes `glVertexAttribI3uiv`.
-    /// ```
-    /// void glVertexAttribI3uiv((unsigned int) GLuint index, const GLuint* v);
-    /// ```
-    public void VertexAttribI3uiv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI3uiv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI3uiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI3uiv", index, v); }
-        Handles.MH_glVertexAttribI3uiv.invokeExact(handles.PFN_glVertexAttribI3uiv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI3uiv", e); }
-    }
-
-    /// Invokes `glVertexAttribI4uiv`.
-    /// ```
-    /// void glVertexAttribI4uiv((unsigned int) GLuint index, const GLuint* v);
-    /// ```
-    public void VertexAttribI4uiv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI4uiv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI4uiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI4uiv", index, v); }
-        Handles.MH_glVertexAttribI4uiv.invokeExact(handles.PFN_glVertexAttribI4uiv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI4uiv", e); }
-    }
-
-    /// Invokes `glVertexAttribI4bv`.
-    /// ```
-    /// void glVertexAttribI4bv((unsigned int) GLuint index, const GLbyte* v);
-    /// ```
-    public void VertexAttribI4bv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI4bv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI4bv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI4bv", index, v); }
-        Handles.MH_glVertexAttribI4bv.invokeExact(handles.PFN_glVertexAttribI4bv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI4bv", e); }
-    }
-
-    /// Invokes `glVertexAttribI4sv`.
-    /// ```
-    /// void glVertexAttribI4sv((unsigned int) GLuint index, const GLshort* v);
-    /// ```
-    public void VertexAttribI4sv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI4sv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI4sv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI4sv", index, v); }
-        Handles.MH_glVertexAttribI4sv.invokeExact(handles.PFN_glVertexAttribI4sv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI4sv", e); }
-    }
-
-    /// Invokes `glVertexAttribI4ubv`.
-    /// ```
-    /// void glVertexAttribI4ubv((unsigned int) GLuint index, const GLubyte* v);
-    /// ```
-    public void VertexAttribI4ubv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI4ubv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI4ubv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI4ubv", index, v); }
-        Handles.MH_glVertexAttribI4ubv.invokeExact(handles.PFN_glVertexAttribI4ubv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI4ubv", e); }
-    }
-
-    /// Invokes `glVertexAttribI4usv`.
-    /// ```
-    /// void glVertexAttribI4usv((unsigned int) GLuint index, const GLushort* v);
-    /// ```
-    public void VertexAttribI4usv(int index, @NonNull MemorySegment v) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glVertexAttribI4usv)) throw new GLSymbolNotFoundError("Symbol not found: glVertexAttribI4usv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glVertexAttribI4usv", index, v); }
-        Handles.MH_glVertexAttribI4usv.invokeExact(handles.PFN_glVertexAttribI4usv, index, v); }
-        catch (Throwable e) { throw new RuntimeException("error in VertexAttribI4usv", e); }
-    }
-
-    /// Invokes `glGetUniformuiv`.
-    /// ```
-    /// void glGetUniformuiv((unsigned int) GLuint program, (int) GLint location, GLuint* params);
-    /// ```
-    public void GetUniformuiv(int program, int location, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetUniformuiv)) throw new GLSymbolNotFoundError("Symbol not found: glGetUniformuiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetUniformuiv", program, location, params); }
-        Handles.MH_glGetUniformuiv.invokeExact(handles.PFN_glGetUniformuiv, program, location, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetUniformuiv", e); }
-    }
-
-    /// Invokes `glBindFragDataLocation`.
-    /// ```
-    /// void glBindFragDataLocation((unsigned int) GLuint program, (unsigned int) GLuint color, const GLchar* name);
-    /// ```
-    public void BindFragDataLocation(int program, int color, @NonNull MemorySegment name) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindFragDataLocation)) throw new GLSymbolNotFoundError("Symbol not found: glBindFragDataLocation");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindFragDataLocation", program, color, name); }
-        Handles.MH_glBindFragDataLocation.invokeExact(handles.PFN_glBindFragDataLocation, program, color, name); }
-        catch (Throwable e) { throw new RuntimeException("error in BindFragDataLocation", e); }
-    }
-
-    /// Invokes `glGetFragDataLocation`.
-    /// ```
-    /// (int) GLint glGetFragDataLocation((unsigned int) GLuint program, const GLchar* name);
-    /// ```
-    public int GetFragDataLocation(int program, @NonNull MemorySegment name) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetFragDataLocation)) throw new GLSymbolNotFoundError("Symbol not found: glGetFragDataLocation");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetFragDataLocation", program, name); }
-        return (int) Handles.MH_glGetFragDataLocation.invokeExact(handles.PFN_glGetFragDataLocation, program, name); }
-        catch (Throwable e) { throw new RuntimeException("error in GetFragDataLocation", e); }
-    }
-
-    /// Invokes `glUniform1ui`.
-    /// ```
-    /// void glUniform1ui((int) GLint location, (unsigned int) GLuint v0);
-    /// ```
-    public void Uniform1ui(int location, int v0) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glUniform1ui)) throw new GLSymbolNotFoundError("Symbol not found: glUniform1ui");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glUniform1ui", location, v0); }
-        Handles.MH_glUniform1ui.invokeExact(handles.PFN_glUniform1ui, location, v0); }
-        catch (Throwable e) { throw new RuntimeException("error in Uniform1ui", e); }
-    }
-
-    /// Invokes `glUniform2ui`.
-    /// ```
-    /// void glUniform2ui((int) GLint location, (unsigned int) GLuint v0, (unsigned int) GLuint v1);
-    /// ```
-    public void Uniform2ui(int location, int v0, int v1) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glUniform2ui)) throw new GLSymbolNotFoundError("Symbol not found: glUniform2ui");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glUniform2ui", location, v0, v1); }
-        Handles.MH_glUniform2ui.invokeExact(handles.PFN_glUniform2ui, location, v0, v1); }
-        catch (Throwable e) { throw new RuntimeException("error in Uniform2ui", e); }
-    }
-
-    /// Invokes `glUniform3ui`.
-    /// ```
-    /// void glUniform3ui((int) GLint location, (unsigned int) GLuint v0, (unsigned int) GLuint v1, (unsigned int) GLuint v2);
-    /// ```
-    public void Uniform3ui(int location, int v0, int v1, int v2) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glUniform3ui)) throw new GLSymbolNotFoundError("Symbol not found: glUniform3ui");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glUniform3ui", location, v0, v1, v2); }
-        Handles.MH_glUniform3ui.invokeExact(handles.PFN_glUniform3ui, location, v0, v1, v2); }
-        catch (Throwable e) { throw new RuntimeException("error in Uniform3ui", e); }
-    }
-
-    /// Invokes `glUniform4ui`.
-    /// ```
-    /// void glUniform4ui((int) GLint location, (unsigned int) GLuint v0, (unsigned int) GLuint v1, (unsigned int) GLuint v2, (unsigned int) GLuint v3);
-    /// ```
-    public void Uniform4ui(int location, int v0, int v1, int v2, int v3) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glUniform4ui)) throw new GLSymbolNotFoundError("Symbol not found: glUniform4ui");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glUniform4ui", location, v0, v1, v2, v3); }
-        Handles.MH_glUniform4ui.invokeExact(handles.PFN_glUniform4ui, location, v0, v1, v2, v3); }
-        catch (Throwable e) { throw new RuntimeException("error in Uniform4ui", e); }
-    }
-
-    /// Invokes `glUniform1uiv`.
-    /// ```
-    /// void glUniform1uiv((int) GLint location, (int) GLsizei count, const GLuint* value);
-    /// ```
-    public void Uniform1uiv(int location, int count, @NonNull MemorySegment value) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glUniform1uiv)) throw new GLSymbolNotFoundError("Symbol not found: glUniform1uiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glUniform1uiv", location, count, value); }
-        Handles.MH_glUniform1uiv.invokeExact(handles.PFN_glUniform1uiv, location, count, value); }
-        catch (Throwable e) { throw new RuntimeException("error in Uniform1uiv", e); }
-    }
-
-    /// Invokes `glUniform2uiv`.
-    /// ```
-    /// void glUniform2uiv((int) GLint location, (int) GLsizei count, const GLuint* value);
-    /// ```
-    public void Uniform2uiv(int location, int count, @NonNull MemorySegment value) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glUniform2uiv)) throw new GLSymbolNotFoundError("Symbol not found: glUniform2uiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glUniform2uiv", location, count, value); }
-        Handles.MH_glUniform2uiv.invokeExact(handles.PFN_glUniform2uiv, location, count, value); }
-        catch (Throwable e) { throw new RuntimeException("error in Uniform2uiv", e); }
-    }
-
-    /// Invokes `glUniform3uiv`.
-    /// ```
-    /// void glUniform3uiv((int) GLint location, (int) GLsizei count, const GLuint* value);
-    /// ```
-    public void Uniform3uiv(int location, int count, @NonNull MemorySegment value) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glUniform3uiv)) throw new GLSymbolNotFoundError("Symbol not found: glUniform3uiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glUniform3uiv", location, count, value); }
-        Handles.MH_glUniform3uiv.invokeExact(handles.PFN_glUniform3uiv, location, count, value); }
-        catch (Throwable e) { throw new RuntimeException("error in Uniform3uiv", e); }
-    }
-
-    /// Invokes `glUniform4uiv`.
-    /// ```
-    /// void glUniform4uiv((int) GLint location, (int) GLsizei count, const GLuint* value);
-    /// ```
-    public void Uniform4uiv(int location, int count, @NonNull MemorySegment value) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glUniform4uiv)) throw new GLSymbolNotFoundError("Symbol not found: glUniform4uiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glUniform4uiv", location, count, value); }
-        Handles.MH_glUniform4uiv.invokeExact(handles.PFN_glUniform4uiv, location, count, value); }
-        catch (Throwable e) { throw new RuntimeException("error in Uniform4uiv", e); }
-    }
-
-    /// Invokes `glTexParameterIiv`.
-    /// ```
-    /// void glTexParameterIiv((unsigned int) GLenum target, (unsigned int) GLenum pname, const GLint* params);
-    /// ```
-    public void TexParameterIiv(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexParameterIiv)) throw new GLSymbolNotFoundError("Symbol not found: glTexParameterIiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexParameterIiv", target, pname, params); }
-        Handles.MH_glTexParameterIiv.invokeExact(handles.PFN_glTexParameterIiv, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in TexParameterIiv", e); }
-    }
-
-    /// Invokes `glTexParameterIuiv`.
-    /// ```
-    /// void glTexParameterIuiv((unsigned int) GLenum target, (unsigned int) GLenum pname, const GLuint* params);
-    /// ```
-    public void TexParameterIuiv(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glTexParameterIuiv)) throw new GLSymbolNotFoundError("Symbol not found: glTexParameterIuiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glTexParameterIuiv", target, pname, params); }
-        Handles.MH_glTexParameterIuiv.invokeExact(handles.PFN_glTexParameterIuiv, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in TexParameterIuiv", e); }
-    }
-
-    /// Invokes `glGetTexParameterIiv`.
-    /// ```
-    /// void glGetTexParameterIiv((unsigned int) GLenum target, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetTexParameterIiv(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTexParameterIiv)) throw new GLSymbolNotFoundError("Symbol not found: glGetTexParameterIiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTexParameterIiv", target, pname, params); }
-        Handles.MH_glGetTexParameterIiv.invokeExact(handles.PFN_glGetTexParameterIiv, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTexParameterIiv", e); }
-    }
-
-    /// Invokes `glGetTexParameterIuiv`.
-    /// ```
-    /// void glGetTexParameterIuiv((unsigned int) GLenum target, (unsigned int) GLenum pname, GLuint* params);
-    /// ```
-    public void GetTexParameterIuiv(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetTexParameterIuiv)) throw new GLSymbolNotFoundError("Symbol not found: glGetTexParameterIuiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetTexParameterIuiv", target, pname, params); }
-        Handles.MH_glGetTexParameterIuiv.invokeExact(handles.PFN_glGetTexParameterIuiv, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetTexParameterIuiv", e); }
-    }
-
-    /// Invokes `glClearBufferiv`.
-    /// ```
-    /// void glClearBufferiv((unsigned int) GLenum buffer, (int) GLint drawbuffer, const GLint* value);
-    /// ```
-    public void ClearBufferiv(int buffer, int drawbuffer, @NonNull MemorySegment value) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearBufferiv)) throw new GLSymbolNotFoundError("Symbol not found: glClearBufferiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearBufferiv", buffer, drawbuffer, value); }
-        Handles.MH_glClearBufferiv.invokeExact(handles.PFN_glClearBufferiv, buffer, drawbuffer, value); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearBufferiv", e); }
-    }
-
-    /// Invokes `glClearBufferuiv`.
-    /// ```
-    /// void glClearBufferuiv((unsigned int) GLenum buffer, (int) GLint drawbuffer, const GLuint* value);
-    /// ```
-    public void ClearBufferuiv(int buffer, int drawbuffer, @NonNull MemorySegment value) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearBufferuiv)) throw new GLSymbolNotFoundError("Symbol not found: glClearBufferuiv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearBufferuiv", buffer, drawbuffer, value); }
-        Handles.MH_glClearBufferuiv.invokeExact(handles.PFN_glClearBufferuiv, buffer, drawbuffer, value); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearBufferuiv", e); }
-    }
-
-    /// Invokes `glClearBufferfv`.
-    /// ```
-    /// void glClearBufferfv((unsigned int) GLenum buffer, (int) GLint drawbuffer, const GLfloat* value);
-    /// ```
-    public void ClearBufferfv(int buffer, int drawbuffer, @NonNull MemorySegment value) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearBufferfv)) throw new GLSymbolNotFoundError("Symbol not found: glClearBufferfv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearBufferfv", buffer, drawbuffer, value); }
-        Handles.MH_glClearBufferfv.invokeExact(handles.PFN_glClearBufferfv, buffer, drawbuffer, value); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearBufferfv", e); }
-    }
-
-    /// Invokes `glClearBufferfi`.
-    /// ```
-    /// void glClearBufferfi((unsigned int) GLenum buffer, (int) GLint drawbuffer, ((float) khronos_float_t) GLfloat depth, (int) GLint stencil);
-    /// ```
-    public void ClearBufferfi(int buffer, int drawbuffer, float depth, int stencil) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glClearBufferfi)) throw new GLSymbolNotFoundError("Symbol not found: glClearBufferfi");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glClearBufferfi", buffer, drawbuffer, depth, stencil); }
-        Handles.MH_glClearBufferfi.invokeExact(handles.PFN_glClearBufferfi, buffer, drawbuffer, depth, stencil); }
-        catch (Throwable e) { throw new RuntimeException("error in ClearBufferfi", e); }
-    }
-
-    /// Invokes `glGetStringi`.
-    /// ```
-    /// const GLubyte* glGetStringi((unsigned int) GLenum name, (unsigned int) GLuint index);
-    /// ```
-    public @NonNull MemorySegment GetStringi(int name, int index) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetStringi)) throw new GLSymbolNotFoundError("Symbol not found: glGetStringi");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetStringi", name, index); }
-        return (MemorySegment) Handles.MH_glGetStringi.invokeExact(handles.PFN_glGetStringi, name, index); }
-        catch (Throwable e) { throw new RuntimeException("error in GetStringi", e); }
-    }
-
-    /// Invokes `glIsRenderbuffer`.
-    /// ```
-    /// GLboolean glIsRenderbuffer((unsigned int) GLuint renderbuffer);
-    /// ```
-    public boolean IsRenderbuffer(int renderbuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glIsRenderbuffer)) throw new GLSymbolNotFoundError("Symbol not found: glIsRenderbuffer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glIsRenderbuffer", renderbuffer); }
-        return (((byte) Handles.MH_glIsRenderbuffer.invokeExact(handles.PFN_glIsRenderbuffer, renderbuffer)) != 0); }
-        catch (Throwable e) { throw new RuntimeException("error in IsRenderbuffer", e); }
-    }
-
-    /// Invokes `glBindRenderbuffer`.
-    /// ```
-    /// void glBindRenderbuffer((unsigned int) GLenum target, (unsigned int) GLuint renderbuffer);
-    /// ```
-    public void BindRenderbuffer(int target, int renderbuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindRenderbuffer)) throw new GLSymbolNotFoundError("Symbol not found: glBindRenderbuffer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindRenderbuffer", target, renderbuffer); }
-        Handles.MH_glBindRenderbuffer.invokeExact(handles.PFN_glBindRenderbuffer, target, renderbuffer); }
-        catch (Throwable e) { throw new RuntimeException("error in BindRenderbuffer", e); }
-    }
-
-    /// Invokes `glDeleteRenderbuffers`.
-    /// ```
-    /// void glDeleteRenderbuffers((int) GLsizei n, const GLuint* renderbuffers);
-    /// ```
-    public void DeleteRenderbuffers(int n, @NonNull MemorySegment renderbuffers) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDeleteRenderbuffers)) throw new GLSymbolNotFoundError("Symbol not found: glDeleteRenderbuffers");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDeleteRenderbuffers", n, renderbuffers); }
-        Handles.MH_glDeleteRenderbuffers.invokeExact(handles.PFN_glDeleteRenderbuffers, n, renderbuffers); }
-        catch (Throwable e) { throw new RuntimeException("error in DeleteRenderbuffers", e); }
-    }
-
-    /// Invokes `glGenRenderbuffers`.
-    /// ```
-    /// void glGenRenderbuffers((int) GLsizei n, GLuint* renderbuffers);
-    /// ```
-    public void GenRenderbuffers(int n, @NonNull MemorySegment renderbuffers) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGenRenderbuffers)) throw new GLSymbolNotFoundError("Symbol not found: glGenRenderbuffers");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGenRenderbuffers", n, renderbuffers); }
-        Handles.MH_glGenRenderbuffers.invokeExact(handles.PFN_glGenRenderbuffers, n, renderbuffers); }
-        catch (Throwable e) { throw new RuntimeException("error in GenRenderbuffers", e); }
-    }
-
-    /// Invokes `glRenderbufferStorage`.
-    /// ```
-    /// void glRenderbufferStorage((unsigned int) GLenum target, (unsigned int) GLenum internalformat, (int) GLsizei width, (int) GLsizei height);
-    /// ```
-    public void RenderbufferStorage(int target, int internalformat, int width, int height) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glRenderbufferStorage)) throw new GLSymbolNotFoundError("Symbol not found: glRenderbufferStorage");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glRenderbufferStorage", target, internalformat, width, height); }
-        Handles.MH_glRenderbufferStorage.invokeExact(handles.PFN_glRenderbufferStorage, target, internalformat, width, height); }
-        catch (Throwable e) { throw new RuntimeException("error in RenderbufferStorage", e); }
-    }
-
-    /// Invokes `glGetRenderbufferParameteriv`.
-    /// ```
-    /// void glGetRenderbufferParameteriv((unsigned int) GLenum target, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetRenderbufferParameteriv(int target, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetRenderbufferParameteriv)) throw new GLSymbolNotFoundError("Symbol not found: glGetRenderbufferParameteriv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetRenderbufferParameteriv", target, pname, params); }
-        Handles.MH_glGetRenderbufferParameteriv.invokeExact(handles.PFN_glGetRenderbufferParameteriv, target, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetRenderbufferParameteriv", e); }
-    }
-
-    /// Invokes `glIsFramebuffer`.
-    /// ```
-    /// GLboolean glIsFramebuffer((unsigned int) GLuint framebuffer);
-    /// ```
-    public boolean IsFramebuffer(int framebuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glIsFramebuffer)) throw new GLSymbolNotFoundError("Symbol not found: glIsFramebuffer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glIsFramebuffer", framebuffer); }
-        return (((byte) Handles.MH_glIsFramebuffer.invokeExact(handles.PFN_glIsFramebuffer, framebuffer)) != 0); }
-        catch (Throwable e) { throw new RuntimeException("error in IsFramebuffer", e); }
-    }
-
-    /// Invokes `glBindFramebuffer`.
-    /// ```
-    /// void glBindFramebuffer((unsigned int) GLenum target, (unsigned int) GLuint framebuffer);
-    /// ```
-    public void BindFramebuffer(int target, int framebuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindFramebuffer)) throw new GLSymbolNotFoundError("Symbol not found: glBindFramebuffer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindFramebuffer", target, framebuffer); }
-        Handles.MH_glBindFramebuffer.invokeExact(handles.PFN_glBindFramebuffer, target, framebuffer); }
-        catch (Throwable e) { throw new RuntimeException("error in BindFramebuffer", e); }
-    }
-
-    /// Invokes `glDeleteFramebuffers`.
-    /// ```
-    /// void glDeleteFramebuffers((int) GLsizei n, const GLuint* framebuffers);
-    /// ```
-    public void DeleteFramebuffers(int n, @NonNull MemorySegment framebuffers) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDeleteFramebuffers)) throw new GLSymbolNotFoundError("Symbol not found: glDeleteFramebuffers");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDeleteFramebuffers", n, framebuffers); }
-        Handles.MH_glDeleteFramebuffers.invokeExact(handles.PFN_glDeleteFramebuffers, n, framebuffers); }
-        catch (Throwable e) { throw new RuntimeException("error in DeleteFramebuffers", e); }
-    }
-
-    /// Invokes `glGenFramebuffers`.
-    /// ```
-    /// void glGenFramebuffers((int) GLsizei n, GLuint* framebuffers);
-    /// ```
-    public void GenFramebuffers(int n, @NonNull MemorySegment framebuffers) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGenFramebuffers)) throw new GLSymbolNotFoundError("Symbol not found: glGenFramebuffers");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGenFramebuffers", n, framebuffers); }
-        Handles.MH_glGenFramebuffers.invokeExact(handles.PFN_glGenFramebuffers, n, framebuffers); }
-        catch (Throwable e) { throw new RuntimeException("error in GenFramebuffers", e); }
-    }
-
-    /// Invokes `glCheckFramebufferStatus`.
-    /// ```
-    /// (unsigned int) GLenum glCheckFramebufferStatus((unsigned int) GLenum target);
-    /// ```
-    public int CheckFramebufferStatus(int target) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glCheckFramebufferStatus)) throw new GLSymbolNotFoundError("Symbol not found: glCheckFramebufferStatus");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glCheckFramebufferStatus", target); }
-        return (int) Handles.MH_glCheckFramebufferStatus.invokeExact(handles.PFN_glCheckFramebufferStatus, target); }
-        catch (Throwable e) { throw new RuntimeException("error in CheckFramebufferStatus", e); }
-    }
-
-    /// Invokes `glFramebufferTexture1D`.
-    /// ```
-    /// void glFramebufferTexture1D((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum textarget, (unsigned int) GLuint texture, (int) GLint level);
-    /// ```
-    public void FramebufferTexture1D(int target, int attachment, int textarget, int texture, int level) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferTexture1D)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferTexture1D");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferTexture1D", target, attachment, textarget, texture, level); }
-        Handles.MH_glFramebufferTexture1D.invokeExact(handles.PFN_glFramebufferTexture1D, target, attachment, textarget, texture, level); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferTexture1D", e); }
-    }
-
-    /// Invokes `glFramebufferTexture2D`.
-    /// ```
-    /// void glFramebufferTexture2D((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum textarget, (unsigned int) GLuint texture, (int) GLint level);
-    /// ```
-    public void FramebufferTexture2D(int target, int attachment, int textarget, int texture, int level) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferTexture2D)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferTexture2D");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferTexture2D", target, attachment, textarget, texture, level); }
-        Handles.MH_glFramebufferTexture2D.invokeExact(handles.PFN_glFramebufferTexture2D, target, attachment, textarget, texture, level); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferTexture2D", e); }
-    }
-
-    /// Invokes `glFramebufferTexture3D`.
-    /// ```
-    /// void glFramebufferTexture3D((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum textarget, (unsigned int) GLuint texture, (int) GLint level, (int) GLint zoffset);
-    /// ```
-    public void FramebufferTexture3D(int target, int attachment, int textarget, int texture, int level, int zoffset) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferTexture3D)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferTexture3D");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferTexture3D", target, attachment, textarget, texture, level, zoffset); }
-        Handles.MH_glFramebufferTexture3D.invokeExact(handles.PFN_glFramebufferTexture3D, target, attachment, textarget, texture, level, zoffset); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferTexture3D", e); }
-    }
-
-    /// Invokes `glFramebufferRenderbuffer`.
-    /// ```
-    /// void glFramebufferRenderbuffer((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum renderbuffertarget, (unsigned int) GLuint renderbuffer);
-    /// ```
-    public void FramebufferRenderbuffer(int target, int attachment, int renderbuffertarget, int renderbuffer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferRenderbuffer)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferRenderbuffer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferRenderbuffer", target, attachment, renderbuffertarget, renderbuffer); }
-        Handles.MH_glFramebufferRenderbuffer.invokeExact(handles.PFN_glFramebufferRenderbuffer, target, attachment, renderbuffertarget, renderbuffer); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferRenderbuffer", e); }
-    }
-
-    /// Invokes `glGetFramebufferAttachmentParameteriv`.
-    /// ```
-    /// void glGetFramebufferAttachmentParameteriv((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLenum pname, GLint* params);
-    /// ```
-    public void GetFramebufferAttachmentParameteriv(int target, int attachment, int pname, @NonNull MemorySegment params) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGetFramebufferAttachmentParameteriv)) throw new GLSymbolNotFoundError("Symbol not found: glGetFramebufferAttachmentParameteriv");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGetFramebufferAttachmentParameteriv", target, attachment, pname, params); }
-        Handles.MH_glGetFramebufferAttachmentParameteriv.invokeExact(handles.PFN_glGetFramebufferAttachmentParameteriv, target, attachment, pname, params); }
-        catch (Throwable e) { throw new RuntimeException("error in GetFramebufferAttachmentParameteriv", e); }
-    }
-
-    /// Invokes `glGenerateMipmap`.
-    /// ```
-    /// void glGenerateMipmap((unsigned int) GLenum target);
-    /// ```
-    public void GenerateMipmap(int target) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGenerateMipmap)) throw new GLSymbolNotFoundError("Symbol not found: glGenerateMipmap");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGenerateMipmap", target); }
-        Handles.MH_glGenerateMipmap.invokeExact(handles.PFN_glGenerateMipmap, target); }
-        catch (Throwable e) { throw new RuntimeException("error in GenerateMipmap", e); }
-    }
-
-    /// Invokes `glBlitFramebuffer`.
-    /// ```
-    /// void glBlitFramebuffer((int) GLint srcX0, (int) GLint srcY0, (int) GLint srcX1, (int) GLint srcY1, (int) GLint dstX0, (int) GLint dstY0, (int) GLint dstX1, (int) GLint dstY1, (unsigned int) GLbitfield mask, (unsigned int) GLenum filter);
-    /// ```
-    public void BlitFramebuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBlitFramebuffer)) throw new GLSymbolNotFoundError("Symbol not found: glBlitFramebuffer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBlitFramebuffer", srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter); }
-        Handles.MH_glBlitFramebuffer.invokeExact(handles.PFN_glBlitFramebuffer, srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter); }
-        catch (Throwable e) { throw new RuntimeException("error in BlitFramebuffer", e); }
-    }
-
-    /// Invokes `glRenderbufferStorageMultisample`.
-    /// ```
-    /// void glRenderbufferStorageMultisample((unsigned int) GLenum target, (int) GLsizei samples, (unsigned int) GLenum internalformat, (int) GLsizei width, (int) GLsizei height);
-    /// ```
-    public void RenderbufferStorageMultisample(int target, int samples, int internalformat, int width, int height) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glRenderbufferStorageMultisample)) throw new GLSymbolNotFoundError("Symbol not found: glRenderbufferStorageMultisample");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glRenderbufferStorageMultisample", target, samples, internalformat, width, height); }
-        Handles.MH_glRenderbufferStorageMultisample.invokeExact(handles.PFN_glRenderbufferStorageMultisample, target, samples, internalformat, width, height); }
-        catch (Throwable e) { throw new RuntimeException("error in RenderbufferStorageMultisample", e); }
-    }
-
-    /// Invokes `glFramebufferTextureLayer`.
-    /// ```
-    /// void glFramebufferTextureLayer((unsigned int) GLenum target, (unsigned int) GLenum attachment, (unsigned int) GLuint texture, (int) GLint level, (int) GLint layer);
-    /// ```
-    public void FramebufferTextureLayer(int target, int attachment, int texture, int level, int layer) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFramebufferTextureLayer)) throw new GLSymbolNotFoundError("Symbol not found: glFramebufferTextureLayer");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFramebufferTextureLayer", target, attachment, texture, level, layer); }
-        Handles.MH_glFramebufferTextureLayer.invokeExact(handles.PFN_glFramebufferTextureLayer, target, attachment, texture, level, layer); }
-        catch (Throwable e) { throw new RuntimeException("error in FramebufferTextureLayer", e); }
-    }
-
-    /// Invokes `glMapBufferRange`.
-    /// ```
-    /// void* glMapBufferRange((unsigned int) GLenum target, ((signed long long) khronos_intptr_t) GLintptr offset, ((signed long long) khronos_ssize_t) GLsizeiptr length, (unsigned int) GLbitfield access);
-    /// ```
-    public @NonNull MemorySegment MapBufferRange(int target, long offset, long length, int access) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glMapBufferRange)) throw new GLSymbolNotFoundError("Symbol not found: glMapBufferRange");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glMapBufferRange", target, offset, length, access); }
-        return (MemorySegment) Handles.MH_glMapBufferRange.invokeExact(handles.PFN_glMapBufferRange, target, offset, length, access); }
-        catch (Throwable e) { throw new RuntimeException("error in MapBufferRange", e); }
-    }
-
-    /// Invokes `glFlushMappedBufferRange`.
-    /// ```
-    /// void glFlushMappedBufferRange((unsigned int) GLenum target, ((signed long long) khronos_intptr_t) GLintptr offset, ((signed long long) khronos_ssize_t) GLsizeiptr length);
-    /// ```
-    public void FlushMappedBufferRange(int target, long offset, long length) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glFlushMappedBufferRange)) throw new GLSymbolNotFoundError("Symbol not found: glFlushMappedBufferRange");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glFlushMappedBufferRange", target, offset, length); }
-        Handles.MH_glFlushMappedBufferRange.invokeExact(handles.PFN_glFlushMappedBufferRange, target, offset, length); }
-        catch (Throwable e) { throw new RuntimeException("error in FlushMappedBufferRange", e); }
-    }
-
-    /// Invokes `glBindVertexArray`.
-    /// ```
-    /// void glBindVertexArray((unsigned int) GLuint array);
-    /// ```
-    public void BindVertexArray(int array) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glBindVertexArray)) throw new GLSymbolNotFoundError("Symbol not found: glBindVertexArray");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glBindVertexArray", array); }
-        Handles.MH_glBindVertexArray.invokeExact(handles.PFN_glBindVertexArray, array); }
-        catch (Throwable e) { throw new RuntimeException("error in BindVertexArray", e); }
-    }
-
-    /// Invokes `glDeleteVertexArrays`.
-    /// ```
-    /// void glDeleteVertexArrays((int) GLsizei n, const GLuint* arrays);
-    /// ```
-    public void DeleteVertexArrays(int n, @NonNull MemorySegment arrays) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glDeleteVertexArrays)) throw new GLSymbolNotFoundError("Symbol not found: glDeleteVertexArrays");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glDeleteVertexArrays", n, arrays); }
-        Handles.MH_glDeleteVertexArrays.invokeExact(handles.PFN_glDeleteVertexArrays, n, arrays); }
-        catch (Throwable e) { throw new RuntimeException("error in DeleteVertexArrays", e); }
-    }
-
-    /// Invokes `glGenVertexArrays`.
-    /// ```
-    /// void glGenVertexArrays((int) GLsizei n, GLuint* arrays);
-    /// ```
-    public void GenVertexArrays(int n, @NonNull MemorySegment arrays) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glGenVertexArrays)) throw new GLSymbolNotFoundError("Symbol not found: glGenVertexArrays");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glGenVertexArrays", n, arrays); }
-        Handles.MH_glGenVertexArrays.invokeExact(handles.PFN_glGenVertexArrays, n, arrays); }
-        catch (Throwable e) { throw new RuntimeException("error in GenVertexArrays", e); }
-    }
-
-    /// Invokes `glIsVertexArray`.
-    /// ```
-    /// GLboolean glIsVertexArray((unsigned int) GLuint array);
-    /// ```
-    public boolean IsVertexArray(int array) {
-        if (MemoryUtil.isNullPointer(handles.PFN_glIsVertexArray)) throw new GLSymbolNotFoundError("Symbol not found: glIsVertexArray");
-        try { if (TRACE_DOWNCALLS) { traceDowncall("glIsVertexArray", array); }
-        return (((byte) Handles.MH_glIsVertexArray.invokeExact(handles.PFN_glIsVertexArray, array)) != 0); }
-        catch (Throwable e) { throw new RuntimeException("error in IsVertexArray", e); }
-    }
+
+    @FFMDefinition("void glColorMaski(GLuint index, GLboolean r, GLboolean g, GLboolean b, GLboolean a)")
+    void ColorMaski(int index, boolean r, boolean g, boolean b, boolean a);
+
+    @FFMDefinition("void glGetBooleani_v(GLenum target, GLuint index, GLboolean* data)")
+    void GetBooleani_v(int target, int index, @FFMNullable MemorySegment data);
+
+    @FFMDefinition("void glGetIntegeri_v(GLenum target, GLuint index, GLint* data)")
+    void GetIntegeri_v(int target, int index, @FFMNullable MemorySegment data);
+
+    @FFMDefinition("void glEnablei(GLenum target, GLuint index)")
+    void Enablei(int target, int index);
+
+    @FFMDefinition("void glDisablei(GLenum target, GLuint index)")
+    void Disablei(int target, int index);
+
+    @FFMDefinition("GLboolean glIsEnabledi(GLenum target, GLuint index)")
+    boolean IsEnabledi(int target, int index);
+
+    @FFMDefinition("void glBeginTransformFeedback(GLenum primitiveMode)")
+    void BeginTransformFeedback(int primitiveMode);
+
+    @FFMDefinition("void glEndTransformFeedback()")
+    void EndTransformFeedback();
+
+    @FFMDefinition("void glBindBufferRange(GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size)")
+    void BindBufferRange(int target, int index, int buffer, long offset, long size);
+
+    @FFMDefinition("void glBindBufferBase(GLenum target, GLuint index, GLuint buffer)")
+    void BindBufferBase(int target, int index, int buffer);
+
+    @FFMDefinition("void glTransformFeedbackVaryings(GLuint program, GLsizei count, const GLchar* const * varyings, GLenum bufferMode)")
+    void TransformFeedbackVaryings(int program, int count, @FFMNullable MemorySegment varyings, int bufferMode);
+
+    @FFMDefinition("void glGetTransformFeedbackVarying(GLuint program, GLuint index, GLsizei bufSize, GLsizei* length, GLsizei* size, GLenum* type, GLchar* name)")
+    void GetTransformFeedbackVarying(int program, int index, int bufSize, @FFMNullable MemorySegment length, @FFMNullable MemorySegment size, @FFMNullable MemorySegment type, @FFMNullable MemorySegment name);
+
+    @FFMDefinition("void glClampColor(GLenum target, GLenum clamp)")
+    void ClampColor(int target, int clamp);
+
+    @FFMDefinition("void glBeginConditionalRender(GLuint id, GLenum mode)")
+    void BeginConditionalRender(int id, int mode);
+
+    @FFMDefinition("void glEndConditionalRender()")
+    void EndConditionalRender();
+
+    @FFMDefinition("void glVertexAttribIPointer(GLuint index, GLint size, GLenum type, GLsizei stride, const void* pointer)")
+    void VertexAttribIPointer(int index, int size, int type, int stride, @FFMNullable MemorySegment pointer);
+
+    @FFMDefinition("void glGetVertexAttribIiv(GLuint index, GLenum pname, GLint* params)")
+    void GetVertexAttribIiv(int index, int pname, @FFMNullable MemorySegment params);
+
+    @FFMDefinition("void glGetVertexAttribIuiv(GLuint index, GLenum pname, GLuint* params)")
+    void GetVertexAttribIuiv(int index, int pname, @FFMNullable MemorySegment params);
+
+    @FFMDefinition("void glVertexAttribI1i(GLuint index, GLint x)")
+    void VertexAttribI1i(int index, int x);
+
+    @FFMDefinition("void glVertexAttribI2i(GLuint index, GLint x, GLint y)")
+    void VertexAttribI2i(int index, int x, int y);
+
+    @FFMDefinition("void glVertexAttribI3i(GLuint index, GLint x, GLint y, GLint z)")
+    void VertexAttribI3i(int index, int x, int y, int z);
+
+    @FFMDefinition("void glVertexAttribI4i(GLuint index, GLint x, GLint y, GLint z, GLint w)")
+    void VertexAttribI4i(int index, int x, int y, int z, int w);
+
+    @FFMDefinition("void glVertexAttribI1ui(GLuint index, GLuint x)")
+    void VertexAttribI1ui(int index, int x);
+
+    @FFMDefinition("void glVertexAttribI2ui(GLuint index, GLuint x, GLuint y)")
+    void VertexAttribI2ui(int index, int x, int y);
+
+    @FFMDefinition("void glVertexAttribI3ui(GLuint index, GLuint x, GLuint y, GLuint z)")
+    void VertexAttribI3ui(int index, int x, int y, int z);
+
+    @FFMDefinition("void glVertexAttribI4ui(GLuint index, GLuint x, GLuint y, GLuint z, GLuint w)")
+    void VertexAttribI4ui(int index, int x, int y, int z, int w);
+
+    @FFMDefinition("void glVertexAttribI1iv(GLuint index, const GLint* v)")
+    void VertexAttribI1iv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI2iv(GLuint index, const GLint* v)")
+    void VertexAttribI2iv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI3iv(GLuint index, const GLint* v)")
+    void VertexAttribI3iv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI4iv(GLuint index, const GLint* v)")
+    void VertexAttribI4iv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI1uiv(GLuint index, const GLuint* v)")
+    void VertexAttribI1uiv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI2uiv(GLuint index, const GLuint* v)")
+    void VertexAttribI2uiv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI3uiv(GLuint index, const GLuint* v)")
+    void VertexAttribI3uiv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI4uiv(GLuint index, const GLuint* v)")
+    void VertexAttribI4uiv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI4bv(GLuint index, const GLbyte* v)")
+    void VertexAttribI4bv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI4sv(GLuint index, const GLshort* v)")
+    void VertexAttribI4sv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI4ubv(GLuint index, const GLubyte* v)")
+    void VertexAttribI4ubv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glVertexAttribI4usv(GLuint index, const GLushort* v)")
+    void VertexAttribI4usv(int index, @FFMNullable MemorySegment v);
+
+    @FFMDefinition("void glGetUniformuiv(GLuint program, GLint location, GLuint* params)")
+    void GetUniformuiv(int program, int location, @FFMNullable MemorySegment params);
+
+    @FFMDefinition("void glBindFragDataLocation(GLuint program, GLuint color, const GLchar* name)")
+    void BindFragDataLocation(int program, int color, @FFMNullable MemorySegment name);
+
+    @FFMDefinition("GLint glGetFragDataLocation(GLuint program, const GLchar* name)")
+    int GetFragDataLocation(int program, @FFMNullable MemorySegment name);
+
+    @FFMDefinition("void glUniform1ui(GLint location, GLuint v0)")
+    void Uniform1ui(int location, int v0);
+
+    @FFMDefinition("void glUniform2ui(GLint location, GLuint v0, GLuint v1)")
+    void Uniform2ui(int location, int v0, int v1);
+
+    @FFMDefinition("void glUniform3ui(GLint location, GLuint v0, GLuint v1, GLuint v2)")
+    void Uniform3ui(int location, int v0, int v1, int v2);
+
+    @FFMDefinition("void glUniform4ui(GLint location, GLuint v0, GLuint v1, GLuint v2, GLuint v3)")
+    void Uniform4ui(int location, int v0, int v1, int v2, int v3);
+
+    @FFMDefinition("void glUniform1uiv(GLint location, GLsizei count, const GLuint* value)")
+    void Uniform1uiv(int location, int count, @FFMNullable MemorySegment value);
+
+    @FFMDefinition("void glUniform2uiv(GLint location, GLsizei count, const GLuint* value)")
+    void Uniform2uiv(int location, int count, @FFMNullable MemorySegment value);
+
+    @FFMDefinition("void glUniform3uiv(GLint location, GLsizei count, const GLuint* value)")
+    void Uniform3uiv(int location, int count, @FFMNullable MemorySegment value);
+
+    @FFMDefinition("void glUniform4uiv(GLint location, GLsizei count, const GLuint* value)")
+    void Uniform4uiv(int location, int count, @FFMNullable MemorySegment value);
+
+    @FFMDefinition("void glTexParameterIiv(GLenum target, GLenum pname, const GLint* params)")
+    void TexParameterIiv(int target, int pname, @FFMNullable MemorySegment params);
+
+    @FFMDefinition("void glTexParameterIuiv(GLenum target, GLenum pname, const GLuint* params)")
+    void TexParameterIuiv(int target, int pname, @FFMNullable MemorySegment params);
+
+    @FFMDefinition("void glGetTexParameterIiv(GLenum target, GLenum pname, GLint* params)")
+    void GetTexParameterIiv(int target, int pname, @FFMNullable MemorySegment params);
+
+    @FFMDefinition("void glGetTexParameterIuiv(GLenum target, GLenum pname, GLuint* params)")
+    void GetTexParameterIuiv(int target, int pname, @FFMNullable MemorySegment params);
+
+    @FFMDefinition("void glClearBufferiv(GLenum buffer, GLint drawbuffer, const GLint* value)")
+    void ClearBufferiv(int buffer, int drawbuffer, @FFMNullable MemorySegment value);
+
+    @FFMDefinition("void glClearBufferuiv(GLenum buffer, GLint drawbuffer, const GLuint* value)")
+    void ClearBufferuiv(int buffer, int drawbuffer, @FFMNullable MemorySegment value);
+
+    @FFMDefinition("void glClearBufferfv(GLenum buffer, GLint drawbuffer, const GLfloat* value)")
+    void ClearBufferfv(int buffer, int drawbuffer, @FFMNullable MemorySegment value);
+
+    @FFMDefinition("void glClearBufferfi(GLenum buffer, GLint drawbuffer, GLfloat depth, GLint stencil)")
+    void ClearBufferfi(int buffer, int drawbuffer, float depth, int stencil);
+
+    @FFMDefinition("const GLubyte* glGetStringi(GLenum name, GLuint index)")
+    MemorySegment GetStringi(int name, int index);
+
+    @FFMDefinition("GLboolean glIsRenderbuffer(GLuint renderbuffer)")
+    boolean IsRenderbuffer(int renderbuffer);
+
+    @FFMDefinition("void glBindRenderbuffer(GLenum target, GLuint renderbuffer)")
+    void BindRenderbuffer(int target, int renderbuffer);
+
+    @FFMDefinition("void glDeleteRenderbuffers(GLsizei n, const GLuint* renderbuffers)")
+    void DeleteRenderbuffers(int n, @FFMNullable MemorySegment renderbuffers);
+
+    @FFMDefinition("void glGenRenderbuffers(GLsizei n, GLuint* renderbuffers)")
+    void GenRenderbuffers(int n, @FFMNullable MemorySegment renderbuffers);
+
+    @FFMDefinition("void glRenderbufferStorage(GLenum target, GLenum internalformat, GLsizei width, GLsizei height)")
+    void RenderbufferStorage(int target, int internalformat, int width, int height);
+
+    @FFMDefinition("void glGetRenderbufferParameteriv(GLenum target, GLenum pname, GLint* params)")
+    void GetRenderbufferParameteriv(int target, int pname, @FFMNullable MemorySegment params);
+
+    @FFMDefinition("GLboolean glIsFramebuffer(GLuint framebuffer)")
+    boolean IsFramebuffer(int framebuffer);
+
+    @FFMDefinition("void glBindFramebuffer(GLenum target, GLuint framebuffer)")
+    void BindFramebuffer(int target, int framebuffer);
+
+    @FFMDefinition("void glDeleteFramebuffers(GLsizei n, const GLuint* framebuffers)")
+    void DeleteFramebuffers(int n, @FFMNullable MemorySegment framebuffers);
+
+    @FFMDefinition("void glGenFramebuffers(GLsizei n, GLuint* framebuffers)")
+    void GenFramebuffers(int n, @FFMNullable MemorySegment framebuffers);
+
+    @FFMDefinition("GLenum glCheckFramebufferStatus(GLenum target)")
+    int CheckFramebufferStatus(int target);
+
+    @FFMDefinition("void glFramebufferTexture1D(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level)")
+    void FramebufferTexture1D(int target, int attachment, int textarget, int texture, int level);
+
+    @FFMDefinition("void glFramebufferTexture2D(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level)")
+    void FramebufferTexture2D(int target, int attachment, int textarget, int texture, int level);
+
+    @FFMDefinition("void glFramebufferTexture3D(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level, GLint zoffset)")
+    void FramebufferTexture3D(int target, int attachment, int textarget, int texture, int level, int zoffset);
+
+    @FFMDefinition("void glFramebufferRenderbuffer(GLenum target, GLenum attachment, GLenum renderbuffertarget, GLuint renderbuffer)")
+    void FramebufferRenderbuffer(int target, int attachment, int renderbuffertarget, int renderbuffer);
+
+    @FFMDefinition("void glGetFramebufferAttachmentParameteriv(GLenum target, GLenum attachment, GLenum pname, GLint* params)")
+    void GetFramebufferAttachmentParameteriv(int target, int attachment, int pname, @FFMNullable MemorySegment params);
+
+    @FFMDefinition("void glGenerateMipmap(GLenum target)")
+    void GenerateMipmap(int target);
+
+    @FFMDefinition("void glBlitFramebuffer(GLint srcX0, GLint srcY0, GLint srcX1, GLint srcY1, GLint dstX0, GLint dstY0, GLint dstX1, GLint dstY1, GLbitfield mask, GLenum filter)")
+    void BlitFramebuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter);
+
+    @FFMDefinition("void glRenderbufferStorageMultisample(GLenum target, GLsizei samples, GLenum internalformat, GLsizei width, GLsizei height)")
+    void RenderbufferStorageMultisample(int target, int samples, int internalformat, int width, int height);
+
+    @FFMDefinition("void glFramebufferTextureLayer(GLenum target, GLenum attachment, GLuint texture, GLint level, GLint layer)")
+    void FramebufferTextureLayer(int target, int attachment, int texture, int level, int layer);
+
+    @FFMDefinition("void* glMapBufferRange(GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access)")
+    MemorySegment MapBufferRange(int target, long offset, long length, int access);
+
+    @FFMDefinition("void glFlushMappedBufferRange(GLenum target, GLintptr offset, GLsizeiptr length)")
+    void FlushMappedBufferRange(int target, long offset, long length);
+
+    @FFMDefinition("void glBindVertexArray(GLuint array)")
+    void BindVertexArray(int array);
+
+    @FFMDefinition("void glDeleteVertexArrays(GLsizei n, const GLuint* arrays)")
+    void DeleteVertexArrays(int n, @FFMNullable MemorySegment arrays);
+
+    @FFMDefinition("void glGenVertexArrays(GLsizei n, GLuint* arrays)")
+    void GenVertexArrays(int n, @FFMNullable MemorySegment arrays);
+
+    @FFMDefinition("GLboolean glIsVertexArray(GLuint array)")
+    boolean IsVertexArray(int array);
 
 }

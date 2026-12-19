@@ -29,6 +29,7 @@ import overrungl.demo.util.IOUtil;
 import overrungl.glfw.GLFWErrorCallback;
 import overrungl.glfw.GLFWImage;
 import overrungl.opengl.GL;
+import overrungl.opengl.GL10;
 import overrungl.util.MemoryUtil;
 
 import java.io.IOException;
@@ -39,8 +40,8 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static overrungl.demo.Libraries.glfw;
 import static overrungl.demo.Libraries.stbi;
 import static overrungl.glfw.GLFW.*;
-import static overrungl.opengl.GL.GL_COLOR_BUFFER_BIT;
-import static overrungl.opengl.GL.GL_DEPTH_BUFFER_BIT;
+import static overrungl.opengl.GL10.GL_COLOR_BUFFER_BIT;
+import static overrungl.opengl.GL10.GL_DEPTH_BUFFER_BIT;
 import static overrungl.stb.STBImage.STBI_rgb_alpha;
 
 /**
@@ -52,7 +53,7 @@ import static overrungl.stb.STBImage.STBI_rgb_alpha;
 public final class GLFWWindowIconTest {
     private Arena windowArena;
     private MemorySegment window;
-    private GL gl;
+    private GL10 gl;
 
     public void run() {
         try (var arena = Arena.ofShared()) {
@@ -124,7 +125,7 @@ public final class GLFWWindowIconTest {
     }
 
     private void load() {
-        gl = new GL(glfw::GetProcAddress);
+        gl = GL.load(GL10.class, glfw::GetProcAddress);
 
         gl.ClearColor(0.4f, 0.6f, 0.9f, 1.0f);
     }

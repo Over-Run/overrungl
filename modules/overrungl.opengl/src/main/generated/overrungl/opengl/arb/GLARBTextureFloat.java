@@ -1,7 +1,17 @@
 // This file is auto-generated. DO NOT EDIT!
 package overrungl.opengl.arb;
+import java.lang.foreign.*;
+import java.lang.invoke.*;
+import org.jspecify.annotations.*;
+import overrungl.util.*;
+import org.lwjgl.system.ffm.*;
+import overrungl.opengl.*;
+import static overrungl.internal.RuntimeHelper.*;
 /// `GL_ARB_texture_float`
-public final class GLARBTextureFloat {
+@FFMCharset(FFMCharset.Type.UTF8)
+@FFMPrefix("gl")
+@NullMarked
+public interface GLARBTextureFloat {
     public static final int GL_TEXTURE_RED_TYPE_ARB = 0x8C10;
     public static final int GL_TEXTURE_GREEN_TYPE_ARB = 0x8C11;
     public static final int GL_TEXTURE_BLUE_TYPE_ARB = 0x8C12;
@@ -22,8 +32,5 @@ public final class GLARBTextureFloat {
     public static final int GL_INTENSITY16F_ARB = 0x881D;
     public static final int GL_LUMINANCE16F_ARB = 0x881E;
     public static final int GL_LUMINANCE_ALPHA16F_ARB = 0x881F;
-
-    private GLARBTextureFloat() {
-    }
 
 }

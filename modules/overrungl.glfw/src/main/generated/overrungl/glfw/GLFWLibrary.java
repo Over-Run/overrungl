@@ -13,7 +13,33 @@ public final class GLFWLibrary {
 
     static {
         var cfg = ffmConfigBuilder(MethodHandles.lookup()).build();
-        ffmConfig(GLFWLibrary.class.getClassLoader().getDefinedPackage("overrungl.glfw"), cfg);
+        ffmConfig(overrungl.glfw.GLFWAllocateFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWReallocateFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWDeallocateFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWErrorFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWWindowPosFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWWindowSizeFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWWindowCloseFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWWindowRefreshFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWWindowFocusFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWWindowIconifyFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWWindowMaximizeFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWFramebufferSizeFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWWindowContentScaleFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWMouseButtonFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWCursorPosFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWCursorEnterFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWScrollFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWKeyFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWCharFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWDropFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWMonitorFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWJoystickFun.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWVidMode.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWGammaRamp.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWImage.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWGamepadState.class, cfg);
+        ffmConfig(overrungl.glfw.GLFWAllocator.class, cfg);
     }
 
     /// Initializes this class.
